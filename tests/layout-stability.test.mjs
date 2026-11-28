@@ -320,3 +320,33 @@ test("after a page change the sidebar scrolls only to a task the reader cannot s
   assert.match(script, /if \(row\.top >= view\.top && row\.bottom <= view\.bottom\) return;\s*\}\s*const reduced/);
   assert.match(script, /scrollIntoView\(\{ block: "nearest"/);
 });
+
+test("the Tools dialog contains long results without moving the page shell", async () => {
+  const rules = await themeRules();
+  const backdrop = rules.find((rule) =>
+    rule.media === null && rule.selectors.includes(".tools-backdrop"),
+  );
+  assert.equal(declaration(backdrop.body, "position"), "fixed");
+  assert.equal(declaration(backdrop.body, "inset"), "0");
+
+  const dialog = rules.find((rule) =>
+    rule.media === null && rule.selectors.includes(".tools-dialog"),
+  );
+  assert.match(declaration(dialog.body, "max-height"), /dvh/);
+
+  const body = rules.find((rule) =>
+    rule.media === null && rule.selectors.includes(".tools-dialog-body"),
+  );
+  assert.equal(declaration(body.body, "overflow-y"), "auto");
+  assert.equal(declaration(body.body, "overscroll-behavior"), "contain");
+
+  const trigger = rules.find((rule) =>
+    rule.media === null && rule.selectors.includes(".tools-launcher-wrap"),
+  );
+  assert.equal(declaration(trigger.body, "margin-inline-end"), "auto");
+
+  const narrow = rules.find((rule) =>
+    /max-width: 640px/.test(rule.media ?? "") && rule.selectors.includes(".tools-dialog"),
+  );
+  assert.ok(narrow, "the dialog has a narrow-screen layout");
+});

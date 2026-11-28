@@ -1,0 +1,151 @@
+<script setup>
+import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+
+import SuidReviewTool from "./SuidReviewTool.vue";
+
+const open = ref(false);
+const view = ref("picker");
+const triggerRef = ref(null);
+const dialogRef = ref(null);
+let previousOverflow = "";
+
+function focusEntry() {
+  nextTick(() => {
+    dialogRef.value?.querySelector("[data-tool-entry]")?.focus();
+  });
+}
+
+function openDialog() {
+  view.value = "picker";
+  open.value = true;
+  previousOverflow = document.documentElement.style.overflow;
+  document.documentElement.style.overflow = "hidden";
+  focusEntry();
+}
+
+function closeDialog() {
+  if (!open.value) return;
+  open.value = false;
+  document.documentElement.style.overflow = previousOverflow;
+  nextTick(() => triggerRef.value?.focus());
+}
+
+function selectTool(tool) {
+  if (tool !== "suid") return;
+  view.value = "suid";
+  focusEntry();
+}
+
+function showPicker() {
+  view.value = "picker";
+  focusEntry();
+}
+
+function onKeydown(event) {
+  if (!open.value) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeDialog();
+    return;
+  }
+  if (event.key !== "Tab" || !dialogRef.value) return;
+  const focusable = [...dialogRef.value.querySelectorAll(
+    'button:not([disabled]), textarea:not([disabled]), input:not([disabled]), summary, [href], [tabindex]:not([tabindex="-1"])',
+  )];
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable.at(-1);
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+onMounted(() => window.addEventListener("keydown", onKeydown));
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown);
+  document.documentElement.style.overflow = previousOverflow;
+});
+</script>
+
+<template>
+  <div class="tools-launcher-wrap">
+    <button
+      ref="triggerRef"
+      type="button"
+      class="tools-launcher"
+      aria-haspopup="dialog"
+      aria-controls="tools-dialog"
+      :aria-expanded="String(open)"
+      @click="open ? closeDialog() : openDialog()"
+    >
+      <svg viewBox="0 0 18 18" aria-hidden="true">
+        <path d="M3 5.25h12M3 9h12M3 12.75h12" />
+        <circle cx="6" cy="5.25" r="1.4" />
+        <circle cx="11.5" cy="9" r="1.4" />
+        <circle cx="8" cy="12.75" r="1.4" />
+      </svg>
+      <span>Tools</span>
+    </button>
+
+    <Teleport to="body">
+      <div v-if="open" class="tools-backdrop" @click.self="closeDialog()">
+        <section
+          id="tools-dialog"
+          ref="dialogRef"
+          class="tools-dialog"
+          :class="{ 'tools-dialog-reviewer': view === 'suid' }"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tools-dialog-title"
+        >
+          <button
+            type="button"
+            class="tools-close"
+            aria-label="Close tools"
+            title="Close (Esc)"
+            @click="closeDialog()"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m4 4 8 8M12 4l-8 8" />
+            </svg>
+          </button>
+
+          <div class="tools-dialog-body">
+            <div v-if="view === 'picker'" class="tools-picker">
+              <header class="tools-picker-head">
+                <h2 id="tools-dialog-title">Tools</h2>
+                <p>Small local utilities for evidence you already collected.</p>
+              </header>
+              <button
+                type="button"
+                class="tools-picker-row"
+                data-tool-entry
+                @click="selectTool('suid')"
+              >
+                <span class="tools-picker-mark" aria-hidden="true">
+                  <svg viewBox="0 0 20 20">
+                    <path d="M4 4.5h12v11H4zM7 8h6M7 11h4" />
+                  </svg>
+                </span>
+                <span class="tools-picker-copy">
+                  <strong>SUID / SGID review</strong>
+                  <span>Sort pasted Linux file inventory locally.</span>
+                </span>
+                <svg class="tools-picker-arrow" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="m6 3 5 5-5 5" />
+                </svg>
+              </button>
+            </div>
+
+            <SuidReviewTool v-else @back="showPicker" />
+          </div>
+        </section>
+      </div>
+    </Teleport>
+  </div>
+</template>

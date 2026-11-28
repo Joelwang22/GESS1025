@@ -6,6 +6,7 @@ import PlaceholderSettings from "./components/PlaceholderSettings.vue";
 import SidebarToggle from "./components/SidebarToggle.vue";
 import TaskDirectory from "./components/TaskDirectory.vue";
 import TaskHeader from "./components/TaskHeader.vue";
+import ToolsLauncher from "./components/ToolsLauncher.vue";
 import { installCopy } from "./copy.js";
 import { installPlaceholders } from "./placeholders.js";
 import { installSidebarPorts } from "./sidebar-ports.js";
@@ -19,7 +20,7 @@ export default {
   extends: DefaultTheme,
   Layout() {
     return h(DefaultTheme.Layout, null, {
-      "nav-bar-content-before": () => h(SidebarToggle),
+      "nav-bar-content-before": () => [h(SidebarToggle), h(ToolsLauncher)],
       "nav-bar-content-after": () => h(PlaceholderSettings),
       "doc-before": () => h(TaskHeader),
     });

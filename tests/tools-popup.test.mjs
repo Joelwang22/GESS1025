@@ -41,6 +41,8 @@ test("the SUID reviewer keeps local review controls and exposes no execution act
   assert.match(reviewer, />\s*Review lines\s*</);
   assert.match(reviewer, />\s*Clear\s*</);
   assert.match(reviewer, /reviewSuidOutput\(input\.value\)/);
+  assert.match(reviewer, /class="suid-review-status"[\s\S]*role="status"[\s\S]*aria-live="polite"/);
+  assert.doesNotMatch(reviewer, /class="suid-results"[^>]*aria-live/);
   assert.match(reviewer, /Baseline-looking/);
   assert.doesNotMatch(reviewer, /<button[^>]*>\s*(?:Run|Send|Execute|Exploit)(?:\s|<)/i);
 });

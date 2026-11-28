@@ -6,12 +6,14 @@ import {
   reviewSuidOutput,
   SUID_REVIEW_MAX_CHARACTERS,
 } from "../tools/suid-review.js";
+import { suidReviewStatus } from "../tools/suid-status.js";
 import SuidReviewFinding from "./SuidReviewFinding.vue";
 
 defineEmits(["back"]);
 
 const input = ref("");
 const result = ref(null);
+const statusMessage = ref("");
 
 const priorityLabels = {
   priority: "Priority review",
@@ -33,15 +35,18 @@ const baselineGroups = computed(() =>
 
 function review() {
   result.value = reviewSuidOutput(input.value);
+  statusMessage.value = result.value.error ? "" : suidReviewStatus(result.value);
 }
 
 function clear() {
   input.value = "";
   result.value = null;
+  statusMessage.value = "";
 }
 
 function onInput() {
   result.value = null;
+  statusMessage.value = "";
 }
 </script>
 
@@ -71,6 +76,15 @@ function onInput() {
         </p>
       </details>
     </div>
+
+    <p
+      class="suid-review-status"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {{ statusMessage }}
+    </p>
 
     <form class="suid-tool-form" @submit.prevent="review">
       <label for="suid-search-output">SUID search output or metadata-rich listing</label>
@@ -102,7 +116,7 @@ function onInput() {
       {{ result.error }}
     </p>
 
-    <div v-if="result && !result.error" class="suid-results" aria-live="polite">
+    <div v-if="result && !result.error" class="suid-results">
       <div class="suid-summary" aria-label="Review summary">
         <span v-for="(label, priority) in priorityLabels" :key="priority">
           <strong>{{ result.counts[priority] }}</strong> {{ label }}

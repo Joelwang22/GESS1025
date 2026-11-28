@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 
+import { visibleFocusableElements } from "../tools/dialog-focus.js";
 import SuidReviewTool from "./SuidReviewTool.vue";
 
 const open = ref(false);
@@ -49,9 +50,7 @@ function onKeydown(event) {
     return;
   }
   if (event.key !== "Tab" || !dialogRef.value) return;
-  const focusable = [...dialogRef.value.querySelectorAll(
-    'button:not([disabled]), textarea:not([disabled]), input:not([disabled]), summary, [href], [tabindex]:not([tabindex="-1"])',
-  )];
+  const focusable = visibleFocusableElements(dialogRef.value);
   if (!focusable.length) return;
   const first = focusable[0];
   const last = focusable.at(-1);

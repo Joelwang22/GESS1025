@@ -368,6 +368,18 @@
   margin-top: 1rem;
 }
 
+.suid-review-status {
+  margin: 0.75rem 0 0;
+  color: var(--rb-ink-2);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.suid-review-status:empty {
+  margin: 0;
+}
+
 .suid-tool-form > label {
   color: var(--rb-ink);
   font-size: 13px;

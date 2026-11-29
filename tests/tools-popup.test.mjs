@@ -26,12 +26,31 @@ test("every dialog exit restores the Tools trigger and the review view has a bac
   const launcher = await read("site/.vitepress/theme/components/ToolsLauncher.vue");
 
   assert.match(launcher, /function closeDialog/);
-  assert.match(launcher, /triggerRef\.value\?\.focus\(\)/);
+  assert.match(launcher, /returnFocusElement \?\? triggerRef\.value/);
+  assert.match(launcher, /focusTarget\?\.focus\(\)/);
   assert.match(launcher, /event\.key === "Escape"[\s\S]*closeDialog\(\)/);
   assert.match(launcher, /@click\.self="closeDialog\(\)"/);
   assert.match(launcher, /aria-label="Close tools"[\s\S]*@click="closeDialog\(\)"/);
   assert.match(launcher, /@back="showPicker"/);
   assert.match(launcher, /data-tool-entry/);
+});
+
+test("LPRIV-04 opens the SUID reviewer directly from below its heading", async () => {
+  const [generator, theme, launcher, shortcut] = await Promise.all([
+    read("scripts/checklist.mjs"),
+    read("site/.vitepress/theme/index.js"),
+    read("site/.vitepress/theme/components/ToolsLauncher.vue"),
+    read("site/.vitepress/theme/components/SuidReviewButton.vue"),
+  ]);
+
+  assert.match(generator, /task\.id === "LPRIV-04"[\s\S]*<SuidReviewButton \/>/);
+  assert.match(theme, /app\.component\("SuidReviewButton", SuidReviewButton\)/);
+  assert.match(shortcut, />\s*Review SUID \/ SGID output\s*</);
+  assert.match(shortcut, /aria-haspopup="dialog"/);
+  assert.match(shortcut, /checklist:open-tool/);
+  assert.match(launcher, /addEventListener\("checklist:open-tool"/);
+  assert.match(launcher, /event\.detail\?\.tool !== "suid"/);
+  assert.match(launcher, /openDialog\("suid"/);
 });
 
 test("the SUID reviewer keeps local review controls and exposes no execution action", async () => {

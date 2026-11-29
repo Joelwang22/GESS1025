@@ -9,6 +9,7 @@ const view = ref("picker");
 const triggerRef = ref(null);
 const dialogRef = ref(null);
 let previousOverflow = "";
+let returnFocusElement = null;
 
 function focusEntry() {
   nextTick(() => {
@@ -16,11 +17,14 @@ function focusEntry() {
   });
 }
 
-function openDialog() {
-  view.value = "picker";
+function openDialog(nextView = "picker", returnFocus = triggerRef.value) {
+  view.value = nextView;
+  returnFocusElement = returnFocus;
+  if (!open.value) {
+    previousOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+  }
   open.value = true;
-  previousOverflow = document.documentElement.style.overflow;
-  document.documentElement.style.overflow = "hidden";
   focusEntry();
 }
 
@@ -28,7 +32,15 @@ function closeDialog() {
   if (!open.value) return;
   open.value = false;
   document.documentElement.style.overflow = previousOverflow;
-  nextTick(() => triggerRef.value?.focus());
+  const focusTarget = returnFocusElement ?? triggerRef.value;
+  returnFocusElement = null;
+  nextTick(() => focusTarget?.focus());
+}
+
+function onOpenTool(event) {
+  if (event.detail?.tool !== "suid") return;
+  const returnFocus = event.detail?.returnFocus;
+  openDialog("suid", returnFocus instanceof HTMLElement ? returnFocus : triggerRef.value);
 }
 
 function selectTool(tool) {
@@ -63,10 +75,14 @@ function onKeydown(event) {
   }
 }
 
-onMounted(() => window.addEventListener("keydown", onKeydown));
+onMounted(() => {
+  window.addEventListener("keydown", onKeydown);
+  window.addEventListener("checklist:open-tool", onOpenTool);
+});
 
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKeydown);
+  window.removeEventListener("checklist:open-tool", onOpenTool);
   document.documentElement.style.overflow = previousOverflow;
 });
 </script>

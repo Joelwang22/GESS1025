@@ -895,6 +895,7 @@ function operatorTaskPage(task, module, route, index, routes) {
         }
       : false;
   const body = escapeVuePlaceholders(task.working);
+  const pageTool = task.id === "LPRIV-04" ? "<SuidReviewButton />\n\n" : "";
   return `${frontmatter(`${task.id}. ${task.title}`, `Linux privilege escalation operator page ${task.id}`, {
     taskId: task.id,
     moduleId: module.id,
@@ -910,7 +911,7 @@ function operatorTaskPage(task, module, route, index, routes) {
     routesIn: route.inbound.map(brief),
     prev: pager(previous),
     next: pager(next),
-  })}# ${task.id}. ${task.title}\n\n${body}\n`;
+  })}# ${task.id}. ${task.title}\n\n${pageTool}${body}\n`;
 }
 
 function redirectPage(id, target) {

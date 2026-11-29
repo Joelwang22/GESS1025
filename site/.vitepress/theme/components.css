@@ -161,6 +161,44 @@
   stroke-linecap: round;
 }
 
+.vp-doc .suid-review-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  margin: 0.1rem 0 1.1rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--rb-rule-strong);
+  border-radius: var(--rb-radius-s);
+  background: var(--rb-paper);
+  color: var(--rb-ink);
+  font-family: var(--vp-font-family-base);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.vp-doc .suid-review-shortcut:hover {
+  border-color: var(--rb-ink);
+  background: var(--rb-panel);
+}
+
+.vp-doc .suid-review-shortcut:focus-visible {
+  outline: 2px solid var(--rb-route);
+  outline-offset: 3px;
+}
+
+.vp-doc .suid-review-shortcut svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .tools-backdrop {
   position: fixed;
   inset: 0;

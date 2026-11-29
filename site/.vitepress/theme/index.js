@@ -3,6 +3,7 @@ import { inBrowser } from "vitepress";
 import DefaultTheme from "vitepress/theme";
 
 import PlaceholderSettings from "./components/PlaceholderSettings.vue";
+import ServiceReviewButton from "./components/ServiceReviewButton.vue";
 import SidebarToggle from "./components/SidebarToggle.vue";
 import SuidReviewButton from "./components/SuidReviewButton.vue";
 import TaskDirectory from "./components/TaskDirectory.vue";
@@ -27,6 +28,7 @@ export default {
     });
   },
   enhanceApp({ app, router }) {
+    app.component("ServiceReviewButton", ServiceReviewButton);
     app.component("SuidReviewButton", SuidReviewButton);
     app.component("TaskDirectory", TaskDirectory);
     if (inBrowser) {

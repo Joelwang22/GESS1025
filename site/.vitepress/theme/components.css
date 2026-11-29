@@ -161,7 +161,8 @@
   stroke-linecap: round;
 }
 
-.vp-doc .suid-review-shortcut {
+.vp-doc .suid-review-shortcut,
+.vp-doc .service-review-shortcut {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -179,17 +180,20 @@
   cursor: pointer;
 }
 
-.vp-doc .suid-review-shortcut:hover {
+.vp-doc .suid-review-shortcut:hover,
+.vp-doc .service-review-shortcut:hover {
   border-color: var(--rb-ink);
   background: var(--rb-panel);
 }
 
-.vp-doc .suid-review-shortcut:focus-visible {
+.vp-doc .suid-review-shortcut:focus-visible,
+.vp-doc .service-review-shortcut:focus-visible {
   outline: 2px solid var(--rb-route);
   outline-offset: 3px;
 }
 
-.vp-doc .suid-review-shortcut svg {
+.vp-doc .suid-review-shortcut svg,
+.vp-doc .service-review-shortcut svg {
   width: 18px;
   height: 18px;
   fill: none;
@@ -284,7 +288,8 @@
 }
 
 .tools-picker-head h2,
-.suid-tool-intro h2 {
+.suid-tool-intro h2,
+.service-tool-intro h2 {
   margin: 0;
   color: var(--rb-ink);
   font-size: 1.375rem;
@@ -629,6 +634,352 @@
   padding-inline-start: 0.5rem;
 }
 
+/* Windows service reviewer */
+
+.service-tool {
+  padding: 1.1rem 1.25rem 1.5rem;
+}
+
+.service-tool-intro {
+  padding-bottom: 0.9rem;
+  border-bottom: 2px solid var(--rb-ink);
+}
+
+.service-tool-intro p {
+  max-width: 72ch;
+  margin: 0.35rem 3rem 0 0;
+  color: var(--rb-ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.service-collection {
+  margin-top: 0.85rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--rb-rule-strong);
+  border-radius: var(--rb-radius-s);
+  background: var(--rb-desk);
+}
+
+.service-collection summary,
+.service-follow-up summary,
+.service-baseline summary {
+  color: var(--rb-ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.service-collection p,
+.service-follow-up p,
+.service-baseline > p,
+.service-no-signals,
+.service-evidence-note {
+  margin: 0.55rem 0 0;
+  color: var(--rb-ink-2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.service-collection pre,
+.service-follow-up pre {
+  margin: 0.65rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--rb-plate-rule);
+  border-radius: var(--rb-radius-s);
+  background: var(--rb-plate);
+  color: var(--rb-plate-ink);
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.service-collection code,
+.service-follow-up code,
+.service-finding code {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.92em;
+}
+
+.service-review-status {
+  margin: 0.75rem 0 0;
+  color: var(--rb-ink-2);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.service-review-status:empty {
+  margin: 0;
+}
+
+.service-tool-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+
+.service-input-label {
+  color: var(--rb-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.service-input-label {
+  margin-top: 0.2rem;
+}
+
+.service-tool-form textarea {
+  width: 100%;
+  min-height: 12rem;
+  resize: vertical;
+  padding: 0.75rem;
+  border: 1px solid var(--rb-rule-strong);
+  border-radius: var(--rb-radius-s);
+  background: var(--rb-desk);
+  color: var(--rb-ink);
+  caret-color: var(--rb-route);
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.service-tool-form textarea::placeholder {
+  color: var(--rb-ink-3);
+}
+
+.service-tool-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.service-review-submit,
+.service-review-clear {
+  min-height: 36px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--rb-ink);
+  border-radius: var(--rb-radius-s);
+  font-family: var(--vp-font-family-base);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.service-review-submit {
+  background: var(--rb-ink);
+  color: var(--rb-paper);
+}
+
+.service-review-clear {
+  background: transparent;
+  color: var(--rb-ink);
+}
+
+.service-review-submit:hover:not(:disabled),
+.service-review-clear:hover:not(:disabled) {
+  border-color: var(--rb-ink-2);
+  background: var(--rb-ink-2);
+  color: var(--rb-paper);
+}
+
+.service-review-submit:disabled,
+.service-review-clear:disabled {
+  border-color: var(--rb-rule);
+  background: var(--rb-desk);
+  color: var(--rb-ink-3);
+  cursor: not-allowed;
+}
+
+.service-tool-alert,
+.service-empty {
+  margin: 1rem 0 0;
+  padding: 0.75rem;
+  border: 1px solid var(--rb-ink);
+  background: var(--rb-desk);
+  color: var(--rb-ink);
+  font-size: 14px;
+}
+
+.service-results {
+  margin-top: 1.25rem;
+}
+
+.service-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--rb-rule-strong);
+}
+
+.service-summary span {
+  padding: 0.28rem 0.48rem;
+  border: 1px solid var(--rb-rule-strong);
+  border-radius: var(--rb-radius-s);
+  background: var(--rb-desk);
+  color: var(--rb-ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.service-summary strong {
+  color: var(--rb-ink);
+}
+
+.service-evidence-note {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--rb-rule-strong);
+  background: var(--rb-desk);
+}
+
+.service-findings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service-finding {
+  margin: 1rem 0 0;
+  padding: 0.85rem;
+  border: 1px solid var(--rb-rule-strong);
+  border-radius: var(--rb-radius-s);
+  background: var(--rb-paper);
+  color: var(--rb-ink);
+}
+
+.service-finding[data-priority="priority"] {
+  border-color: var(--rb-ink);
+}
+
+.service-finding[data-priority="baseline"] {
+  background: var(--rb-desk);
+}
+
+.service-finding-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+}
+
+.service-finding-head > div {
+  min-width: 0;
+}
+
+.service-finding-head strong {
+  color: var(--rb-ink-2);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+}
+
+.service-finding-head h3 {
+  margin: 0.1rem 0 0;
+  color: var(--rb-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.service-finding-head > span {
+  flex: none;
+  color: var(--rb-ink-3);
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+}
+
+.service-finding-path {
+  display: block;
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--rb-plate-rule);
+  border-radius: var(--rb-radius-s);
+  background: var(--rb-plate);
+  color: var(--rb-plate-ink);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.service-finding-path-empty {
+  color: var(--rb-plate-ink-2);
+  font-family: var(--vp-font-family-mono);
+}
+
+.service-finding-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+  margin: 0.65rem 0;
+}
+
+.service-finding-facts > div {
+  display: flex;
+  gap: 0.3rem;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.service-finding-facts dt {
+  color: var(--rb-ink-3);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.service-finding-facts dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--rb-ink-2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.service-signals {
+  display: grid;
+  gap: 0;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rb-rule);
+  list-style: none;
+}
+
+.service-signals li {
+  display: grid;
+  grid-template-columns: minmax(11rem, 0.38fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rb-rule);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.service-signals strong {
+  color: var(--rb-ink);
+}
+
+.service-signals span {
+  color: var(--rb-ink-2);
+}
+
+.service-follow-up {
+  margin-top: 0.75rem;
+}
+
+.service-tool-alert ul {
+  margin: 0.35rem 0 0;
+  padding-inline-start: 1.2rem;
+}
+
+.service-baseline {
+  margin-top: 1rem;
+  padding: 0.85rem;
+  border: 1px solid var(--rb-rule-strong);
+  background: var(--rb-desk);
+}
+
 @media (max-width: 640px) {
   .tools-backdrop {
     place-items: end center;
@@ -650,6 +1001,7 @@
   }
 
   .suid-tool,
+  .service-tool,
   .tools-picker {
     padding-inline: 0.9rem;
   }
@@ -659,6 +1011,16 @@
     flex-direction: column;
     gap: 0.15rem;
   }
+
+  .service-signals li {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .service-finding-head {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
 }
 
 @media (max-width: 959px), (pointer: coarse) {
@@ -667,7 +1029,9 @@
   .tools-back,
   .tools-picker-row,
   .suid-review-submit,
-  .suid-review-clear {
+  .suid-review-clear,
+  .service-review-submit,
+  .service-review-clear {
     min-height: 44px;
   }
 
@@ -679,7 +1043,10 @@
 @media (forced-colors: active) {
   .tools-dialog,
   .suid-finding,
-  .suid-finding-path {
+  .suid-finding-path,
+  .service-finding,
+  .service-finding-path,
+  .service-collection {
     border-color: CanvasText;
   }
 }

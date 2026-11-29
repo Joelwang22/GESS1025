@@ -1095,17 +1095,6 @@ KRB5CCNAME='<CCACHE>' impacket-mssqlclient -windows-auth -k -no-pass '<DOMAIN>/<
 
 # windows
 
-Stage the reviewed driver/loader, Incognito, UACME and SharpDPAPI binaries.
-
-Disposable lab with a reset. WIN-01 must confirm host and architecture, WIN-07 both policy hives.
-Installed application leads pass through WIN-06 and WIN-17 before any
-product-specific privilege attempt.
-
-Angle-bracket labels in this lane are evidence blanks. Replace the entire label,
-including `<` and `>`, with the observed value named beside the command. Do not
-type the label literally or guess. If the source command has not produced that
-value yet, skip the dependent command and keep enumerating.
-
 ## WIN-01. Identify this Windows shell
 
 Enter when: you have a new Windows shell or changed token.
@@ -1171,11 +1160,6 @@ current CMD process:
 set "PATH=%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\Wbem;%SystemRoot%\System32\WindowsPowerShell\v1.0;%PATH%"
 ```
 
-Match the hostname to the assigned target and read the actual token, not the username.
-Shell choice decides which command form to use; the token decides the route.
-PowerShell being absent or blocked does not stop enumeration because WIN-16,
-WIN-02, WIN-06 and WIN-17 include CMD paths.
-
 If `whoami` returns `nt authority\system`, keep the hostname and `whoami /all`
 output as the privilege result. File collection is optional. Run the next block
 only when current lab or exam instructions explicitly require a file and its
@@ -1187,10 +1171,6 @@ Get-Item -LiteralPath '<EXACT_REQUIRED_FILE_PATH>' | Select-Object FullName, Len
 certutil.exe -hashfile "<EXACT_REQUIRED_FILE_PATH>" SHA256
 Get-Content -LiteralPath '<EXACT_REQUIRED_FILE_PATH>'
 ```
-
-Keep the hostname and `whoami /all` output as privilege evidence. If the optional
-file block applies, also keep its exact path and hash. Do not recurse profiles or
-collect unrelated credential stores.
 
 | Result | Next |
 | --- | --- |
@@ -1245,8 +1225,6 @@ dir "C:\Program Files (x86)" /ad /b
 | Denied or ambiguous | **PAUSE-COVERAGE**. |
 
 ## WIN-02. Choose one Windows lead without overwriting a scan file
-
-Enter with WIN-01's token. Use one reviewed WinPEAS copy if you have it, otherwise the native checks:
 
 Carry values forward from the enumeration output instead of inventing them:
 

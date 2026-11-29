@@ -296,7 +296,8 @@ test("the Windows privilege lane explains where evidence placeholders come from"
   const consumer = checklist.tasks.find(({ id }) => id === "WIN-17");
   const dllLoad = checklist.tasks.find(({ id }) => id === "WPRIV-11");
 
-  assert.match(source, /Angle-bracket labels in this lane are evidence blanks/);
+  assert.doesNotMatch(source, /Stage the reviewed driver\/loader|Disposable lab with a reset|Angle-bracket labels in this lane/);
+  assert.doesNotMatch(chooseLead.working, /Enter with WIN-01's token/);
   assert.match(inspectPath.working, /If none is known, skip these commands/);
   assert.match(chooseLead.working, /Use the service name, not its display name/);
   assert.match(chooseLead.working, /PaperStream example is `FJTWSVIC`/);
@@ -321,6 +322,7 @@ test("the checklist never assumes a required file or path is known in advance", 
   assert.match(windowsIdentity.working, /File collection is optional/);
   assert.match(windowsIdentity.working, /explicitly require a file and its\s+exact path has already been confirmed/);
   assert.match(windowsIdentity.working, /Otherwise skip it without guessing/);
+  assert.doesNotMatch(windowsIdentity.working, /Match the hostname to the assigned target|Keep the hostname and `whoami \/all` output as privilege evidence/);
   assert.match(linuxIdentity.working, /Otherwise skip this block/);
   assert.match(linuxIdentity.working, /<EXACT_REQUIRED_FILE_PATH>/);
 });

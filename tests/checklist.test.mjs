@@ -249,6 +249,9 @@ test("the Windows application lane maps a product to a privileged DLL consumer",
   assert.match(consumer.working, /Copy a writable one into\s+`<CANDIDATE_PATH_DIRECTORY>`/);
   assert.match(consumer.working, /Select-String '<DOCUMENTED_PIPE>'/);
   assert.match(consumer.working, /A matching line confirms that the documented pipe exists/);
+  assert.match(consumer.working, /Stay on \*\*WIN-17\*\* when the candidate maps/);
+  assert.match(consumer.working, /then run\s+the machine `PATH` and named-pipe checks below/);
+  assert.match(consumer.working, /all match, go\s+to \*\*WPRIV-11\*\*/);
   assert.match(consumer.working, /do not fuzz it/i);
   assert.match(dllLoad.working, /objdump -p '<DLL_NAME>'/);
   assert.match(dllLoad.working, /destination exists; stop/);

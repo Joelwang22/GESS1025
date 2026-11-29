@@ -1543,8 +1543,10 @@ Get-CimInstance Win32_Service -Filter "Name='$serviceName'" |
   Select-Object Name, DisplayName, State, StartMode, StartName, ProcessId, PathName
 ```
 
-Continue only when the candidate maps to the expected executable and privileged
-account. Copy its non-zero `ProcessId` into `<SERVICE_PID>`.
+Stay on **WIN-17** when the candidate maps to the expected executable and
+privileged account. Copy its non-zero `ProcessId` into `<SERVICE_PID>`, then run
+the machine `PATH` and named-pipe checks below. If the executable or account does
+not match, return to **WIN-02**.
 
 CMD:
 
@@ -1553,8 +1555,10 @@ CMD:
 %SystemRoot%\System32\sc.exe queryex "<SERVICE_NAME>"
 ```
 
-Continue only when `BINARY_PATH_NAME` and `SERVICE_START_NAME` match the reviewed
-candidate. Copy the non-zero `PID` into `<SERVICE_PID>`.
+Stay on **WIN-17** when `BINARY_PATH_NAME` and `SERVICE_START_NAME` match the
+reviewed candidate. Copy the non-zero `PID` into `<SERVICE_PID>`, then run the
+machine `PATH` and named-pipe checks below. If either value does not match, return
+to **WIN-02**.
 
 After `queryex` prints a non-zero PID, copy that number into the next command:
 
@@ -1577,8 +1581,9 @@ $machinePath |
 ```
 
 Choose only a directory printed by this machine `PATH`. Copy a writable one into
-`<CANDIDATE_PATH_DIRECTORY>`. If none is writable by the current token, stop this
-DLL search-order candidate and return to WIN-02.
+`<CANDIDATE_PATH_DIRECTORY>`, stay on **WIN-17**, and run the named-pipe check
+below. If none is writable by the current token, stop this DLL search-order
+candidate and return to **WIN-02**.
 
 CMD reads the machine path from the registry instead of trusting the current
 process's inherited `%PATH%`:
@@ -1590,7 +1595,9 @@ process's inherited `%PATH%`:
 
 Copy one directory from the machine `Path` value into
 `<CANDIDATE_PATH_DIRECTORY>`, then inspect that exact directory. Do not use a
-writable directory that is absent from the machine `PATH`.
+writable directory that is absent from the machine `PATH`. A confirmed writable
+directory stays on **WIN-17** and proceeds to the named-pipe check below; no
+writable directory returns to **WIN-02**.
 
 For a named-pipe candidate, confirm the documented pipe exists. Do not send
 guessed messages to an unknown privileged protocol:
@@ -1604,8 +1611,10 @@ dir \\.\pipe\ | %SystemRoot%\System32\findstr.exe /i "<DOCUMENTED_PIPE>"
 ```
 
 A matching line confirms that the documented pipe exists. It does not prove the
-pipe owner or message format. Follow only the reviewed message procedure; if the
-pipe is absent, stop this candidate.
+pipe owner or message format. If the product, privileged consumer, architecture,
+missing DLL, writable machine-`PATH` directory and reviewed trigger all match, go
+to **WPRIV-11**. If the pipe is absent, use **PAUSE-COVERAGE**. If its owner or
+message format is unknown, use **GAP-WINDOWS** instead of guessing.
 
 Record one row for each prerequisite before treating the candidate as usable:
 

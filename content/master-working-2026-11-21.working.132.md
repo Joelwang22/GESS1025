@@ -15,8 +15,8 @@ first, with all detailed explanations in the later appendix.
 | Permitted SSH account or key for an observed endpoint | **SSH-01 → SSH-02**: verify the host key before login, then verify the assigned host and effective identity inside the session.                                                            | A verified Linux shell goes to **LNX-01**; a verified Windows shell goes to **WIN-01**. Denied or unverified access returns to the observed-service route.                                                               |
 | Verified Linux shell                                  | **LNX-01 → LNX-03**: keep the host and effective identity, then check only the delegated commands that can change the next action.                                                         | Skip namespace diagnostics unless root, restriction or container evidence makes them relevant. Continue to the exact permission or application lead, then reassess or capture proof.                                     |
 | A concrete lead is found                              | Continue the matching service branch: read the relevant file, inspect the application or authenticate with permitted credentials. Use **EXP-01** only when selecting an exploit candidate. | A resulting session goes to **EXP-03** unless the service branch already verified host and identity. A domain credential or graph right opens **AD-09** or **ADCS-01** instead. A domain credential or graph right opens **AD-09** or **ADCS-01** instead. Failed or exhausted leads go to another observed lead or record the specific missing fact before changing branches. |
-| Usable session verified                               | **LNX-01** or **WIN-01** according to the actual host; **AD-01** when domain context is assigned or observed.                                                                              | Follow only the permission, identity or objective leads the host provides.                                                                                                                                               |
-| Objective reached or route exhausted                  | Use the source step's exact objective proof and cleanup instructions.                                                                                                                      | Keep the output tied to host and identity; record any unresolved cleanup or next question. Do not infer completion from a tool success line.                                                                             |
+| Usable session verified                               | **LNX-01** or **WIN-01** according to the actual host; **AD-01** when domain context is assigned or observed.                                                                              | Follow only the permission and identity leads the host provides. Treat file collection as optional unless current instructions explicitly require it and the exact path is confirmed.                                    |
+| Required outcome verified or route exhausted          | Keep the source step's host, identity and result evidence, then follow its cleanup instructions.                                                                                          | Record unresolved cleanup or the next question. Do not infer completion from a tool success line or assume a required file exists.                                                                                      |
 
 This is the default _order of decisions_, not a fixed command sequence or a
 requirement to enumerate every possible service. A branch opens only when the
@@ -36,9 +36,9 @@ SSH-01 only when that one login is permitted. A credential-looking file alone is
 not authorization to test it.
 
 For an ordinary verified non-root Linux shell, **LNX-01 → LNX-03** is the short
-start. If the exercise supplies an exact user-level objective file for this
-identity, check it first in **LNX-01**, then return to LNX-03 if host
-work continues. Open LNX-02 only for root/restriction/container context. With
+start. If current instructions explicitly require a user-level file and this
+shell has already confirmed its exact path, read it in **LNX-01**; otherwise
+continue to LNX-03. Open LNX-02 only for root/restriction/container context. With
 no sudo lead or concrete path, continue at LNX-05 rather than filling a path
 template blindly.
 
@@ -1101,14 +1101,38 @@ Disposable lab with a reset. WIN-01 must confirm host and architecture, WIN-07 b
 Installed application leads pass through WIN-06 and WIN-17 before any
 product-specific privilege attempt.
 
+Angle-bracket labels in this lane are evidence blanks. Replace the entire label,
+including `<` and `>`, with the observed value named beside the command. Do not
+type the label literally or guess. If the source command has not produced that
+value yet, skip the dependent command and keep enumerating.
+
 ## WIN-01. Identify this Windows shell
 
 Enter when: you have a new Windows shell or changed token.
 
-Do not assume the prompt accepts PowerShell. A prompt such as `C:\Users\name>`
-is normally `cmd.exe`; `PS C:\Users\name>` is PowerShell. At a CMD prompt,
-record the shell, inherited path and process architecture before testing identity
-with absolute paths:
+Choose the option that matches the prompt. Both options collect the same host,
+architecture and token evidence.
+
+PowerShell prompt, such as `PS C:\Users\name>`:
+
+```powershell
+$PSVersionTable.PSVersion
+[Environment]::Is64BitProcess
+hostname
+whoami
+whoami /all
+```
+
+If bare executable names fail in PowerShell, repeat the identity checks with
+absolute paths:
+
+```powershell
+& "$env:SystemRoot\System32\hostname.exe"
+& "$env:SystemRoot\System32\whoami.exe"
+& "$env:SystemRoot\System32\whoami.exe" /all
+```
+
+CMD prompt, such as `C:\Users\name>`:
 
 ```cmd
 echo %COMSPEC%
@@ -1147,36 +1171,31 @@ current CMD process:
 set "PATH=%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\Wbem;%SystemRoot%\System32\WindowsPowerShell\v1.0;%PATH%"
 ```
 
-At a PowerShell prompt, record the PowerShell and process architecture before
-reading the same host and token evidence:
-
-```powershell
-$PSVersionTable.PSVersion
-[Environment]::Is64BitProcess
-$env:ComSpec
-& "$env:SystemRoot\System32\hostname.exe"
-& "$env:SystemRoot\System32\whoami.exe" /all
-```
-
 Match the hostname to the assigned target and read the actual token, not the username.
 Shell choice decides which command form to use; the token decides the route.
 PowerShell being absent or blocked does not stop enumeration because WIN-16,
 WIN-02, WIN-06 and WIN-17 include CMD paths.
 
-If `whoami` returns `nt authority\system` and the objective names a file, collect only that objective:
+If `whoami` returns `nt authority\system`, keep the hostname and `whoami /all`
+output as the privilege result. File collection is optional. Run the next block
+only when current lab or exam instructions explicitly require a file and its
+exact path has already been confirmed. Otherwise skip it without guessing a
+profile or filename.
 
 ```powershell
-Get-Item -LiteralPath '<OBJECTIVE_PATH>' | Select-Object FullName, Length, LastWriteTimeUtc
-certutil.exe -hashfile "<OBJECTIVE_PATH>" SHA256
-Get-Content -LiteralPath '<OBJECTIVE_PATH>'
+Get-Item -LiteralPath '<EXACT_REQUIRED_FILE_PATH>' | Select-Object FullName, Length, LastWriteTimeUtc
+certutil.exe -hashfile "<EXACT_REQUIRED_FILE_PATH>" SHA256
+Get-Content -LiteralPath '<EXACT_REQUIRED_FILE_PATH>'
 ```
 
-Keep the hostname, `whoami /all`, exact path and hash as privilege and objective proof. Do not recurse profiles or collect unrelated credential stores.
+Keep the hostname and `whoami /all` output as privilege evidence. If the optional
+file block applies, also keep its exact path and hash. Do not recurse profiles or
+collect unrelated credential stores.
 
 | Result | Next |
 | --- | --- |
 | Ordinary or restricted token | **WIN-16**, then **WIN-02** or **WIN-03**. |
-| SYSTEM on the assigned host | Collect the named objective and proof above; otherwise **WIN-02**. |
+| SYSTEM on the assigned host | Record host and token evidence. Read a file only under the explicit, exact-path condition above; use **WIN-02** only if host review continues. |
 | Elevated admin on a domain member | **AD-14**. |
 | Enabled `SeImpersonatePrivilege` | **WIN-08**. |
 | Enabled `SeRestorePrivilege` / `SeManageVolumePrivilege` | **WIN-09** / **WIN-11**. |
@@ -1187,6 +1206,13 @@ Keep the hostname, `whoami /all`, exact path and hash as privilege and objective
 | Host or token unverified | **EXP-03**. |
 
 ## WIN-16. Inspect one relevant non-standard Windows path
+
+Fill these two blanks only from paths already observed:
+
+| Blank | Use this value |
+| --- | --- |
+| `<OBSERVED_DIRECTORY>` | One exact non-standard directory from a listing or service path, such as `C:\Program Files (x86)\PaperStream IP`. If none is known, skip these commands and use the bounded top-level listing below. |
+| `<RELEVANT_FILE>` | One exact text or configuration file inside that directory. If no file is relevant, omit the second command. |
 
 PowerShell:
 
@@ -1221,6 +1247,14 @@ dir "C:\Program Files (x86)" /ad /b
 ## WIN-02. Choose one Windows lead without overwriting a scan file
 
 Enter with WIN-01's token. Use one reviewed WinPEAS copy if you have it, otherwise the native checks:
+
+Carry values forward from the enumeration output instead of inventing them:
+
+| Blank | Copy from |
+| --- | --- |
+| `<SERVICE_NAME>` | The `Name` column from `Get-CimInstance`, or the `SERVICE_NAME` line from `sc.exe query`. Use the service name, not its display name. A PaperStream example is `FJTWSVIC`. |
+| `<PATH>` | The executable reported in `PathName` or `BINARY_PATH_NAME`. Remove command-line arguments only when the executable boundary is explicit. |
+| `<PARENT>` | The directory containing that exact executable. For `C:\Vendor\App\service.exe`, use `C:\Vendor\App`. |
 
 PowerShell:
 
@@ -1401,6 +1435,16 @@ Use the WIN-04 backup/verify block, replace the file, start the listener, then `
 Enter when WIN-16 or WIN-02 identifies a third-party directory, executable,
 autorun, service or product name.
 
+Use the prior task's output to fill this task:
+
+| Blank | Copy from |
+| --- | --- |
+| `<APP>` | A distinctive product fragment already observed in a directory, service path or autorun, such as `PaperStream`. Do not use a guessed vendor name. |
+| `<MATCHED_PRODUCT_KEY>` | The full `HKEY...` product-key line printed by the preceding `reg.exe query`, not the display name. |
+| `<EXACT_EXE>` | The confirmed executable path from `PathName` or `BINARY_PATH_NAME`, without service arguments. |
+| `<SIGCHECK>` | The absolute path to a reviewed Sigcheck copy. Omit that line when Sigcheck was not staged. |
+| `<PRODUCT>` and `<VERSION>` | The exact product name and version returned by registry or file metadata. |
+
 Read the uninstall registry directly. Do not query `Win32_Product`; that class
 can start MSI consistency checks and repairs.
 
@@ -1474,6 +1518,15 @@ Enter from WIN-06 with one versioned application and one reviewed local
 privilege candidate. Presence and version are not enough. Map the process that
 consumes attacker-controlled input before staging a file.
 
+Fill each blank from the named result:
+
+| Blank | Copy from |
+| --- | --- |
+| `<INSTALL_DIRECTORY>` | `InstallLocation` from WIN-06, or the parent directory containing `<EXACT_EXE>`. Use the directory, not the executable. |
+| `<SERVICE_NAME>` | The service name confirmed in WIN-02 or the reviewed advisory. |
+| `<PID_FROM_QUERYEX>` | The numeric `PID` printed by `sc.exe queryex`. A value of `0` means the service is not running, so skip the PID lookup. |
+| `<CANDIDATE_PATH_DIRECTORY>` | The one directory in the reviewed DLL search order that the current token can write. Do not substitute an unrelated writable directory. |
+
 Find services and running processes whose path belongs to the application:
 
 PowerShell:
@@ -1494,7 +1547,12 @@ PowerShell:
 ```cmd
 %SystemRoot%\System32\sc.exe qc "<SERVICE_NAME>"
 %SystemRoot%\System32\sc.exe queryex "<SERVICE_NAME>"
-%SystemRoot%\System32\tasklist.exe /svc /fi "PID eq <PID>"
+```
+
+After `queryex` prints a non-zero PID, copy that number into the next command:
+
+```cmd
+%SystemRoot%\System32\tasklist.exe /svc /fi "PID eq <PID_FROM_QUERYEX>"
 ```
 
 For a DLL search-order candidate, read the machine path in its actual order and
@@ -1881,6 +1939,19 @@ Enter from WIN-17 only when the exact product version, privileged consumer,
 trigger, missing DLL name, search order, writable directory, required exports
 and process architecture all match. Use a disposable lab with a reset path.
 
+Resolve every blank before building or staging anything:
+
+| Blank | Copy from |
+| --- | --- |
+| `<SERVICE_NAME>` | The privileged consumer confirmed in WIN-17. |
+| `<WRITABLE_SEARCH_DIRECTORY>` | The confirmed writable directory in that consumer's real DLL search order. |
+| `<DLL_NAME>` | The exact missing DLL filename required by the reviewed advisory, such as `UninOldIS.dll` for the PaperStream example. |
+| `<DESTINATION_DLL>` | `<WRITABLE_SEARCH_DIRECTORY>` joined with `<DLL_NAME>`. It must be absent before staging. |
+| `<MATCHING_WINDOWS_PAYLOAD>` | A reviewed payload matching the consumer architecture, such as `windows/x64/shell_reverse_tcp` only for a 64-bit consumer. |
+| `<KALI_IP>`, `<LPORT>` and `<HTTP_PORT>` | The reachable Kali address, callback listener port and temporary HTTP-server port selected for this attempt. |
+| `<STAGE_DLL>` | A new temporary target path outside the final search directory, such as `C:\Windows\Temp\UninOldIS.dll`. |
+| `<REVIEWED_TRIGGER>` and `<ARGUMENTS>` | The exact command and arguments from the reviewed advisory. If the trigger is a pipe message or another protocol action, follow that reviewed procedure instead of inventing a command. |
+
 Before building, record the consumer and destination again:
 
 ```powershell
@@ -1924,8 +1995,7 @@ pipe message, task run and file-open event are not interchangeable:
 & '<REVIEWED_TRIGGER>' '<ARGUMENTS>'
 ```
 
-In a callback, attribute the host and token before collecting the named
-objective:
+In a callback, attribute the host and token before any optional file collection:
 
 ```cmd
 hostname
@@ -5168,12 +5238,12 @@ pwd
 
 Do not reuse the earlier observations after the account, shell or target changes.
 
-If the assigned objective names an exact file that this identity should read,
-read it in this attributed shell and keep its value in private adventure
-evidence:
+If current lab or exam instructions explicitly require a file and this shell has
+already confirmed its exact path, read only that file and keep its value in
+private evidence. Otherwise skip this block:
 
 ```bash
-cat -- '<EXACT_ASSIGNED_OBJECTIVE_FILE>'
+cat -- '<EXACT_REQUIRED_FILE_PATH>'
 ```
 
 Show the target address in the same shell only if the exercise requires it:
@@ -5184,9 +5254,9 @@ ip -4 addr
 
 | Result                                                                                               | Next action                                                                                                                                                      |
 | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host corroborates assignment; exact objective file content is read                                   | Keep value, host and identity in private evidence. If host work continues, return to **LNX-03**. Do not infer proof from the username or search unrelated homes. |
-| Host corroborates assignment; ordinary non-root identity/OS visible, but no exact objective is ready | Keep host, identity and groups; **LNX-03** for sudo. No routine namespace dump.                                                                                  |
-| Effective UID 0                                                                                      | Still **LNX-02**. Container/chroot root is not automatically target-host root or objective proof.                                                                |
+| Host corroborates assignment; explicitly required file and exact path are confirmed                  | Keep value, host and identity in private evidence. If host work continues, return to **LNX-03**. Do not infer a path from the username or search unrelated homes. |
+| Host corroborates assignment; ordinary non-root identity/OS visible                                  | Keep host, identity and groups; **LNX-03** for sudo. Skip file collection unless the condition above is satisfied.                                                |
+| Effective UID 0                                                                                      | Still **LNX-02**. Container/chroot root is not automatically target-host root or proof that the current task is complete.                                         |
 | Different host or local Kali shell                                                                   | **PAUSE-ROUTE**, resolve session attribution before host work.                                                                                                   |
 | Restricted shell, container clues or unexpected identity/execution behavior                          | **LNX-02** for the relevant boundary, then return to host review.                                                                                                |
 | Missing command/denied file                                                                          | Keep the missing fact. Adequate host/identity attribution goes to **LNX-03**; otherwise **EXP-03**.                                                              |
@@ -5221,7 +5291,7 @@ cat "/proc/$$/uid_map"
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Ordinary non-root host context sufficiently corroborated                          | **LNX-03** for delegated commands.                                                                                       |
 | Restricted command path, available Vim and known Bash on the attributed Linux lab | **SHELL-02** for same-user editor recovery. A missing command is not sudo denial or a privilege result.                  |
-| UID 0 and assigned-host boundary sufficiently corroborated                        | Read only the exact assigned objective in this shell if one applies. Root alone is not proof of completion.              |
+| UID 0 and assigned-host boundary sufficiently corroborated                        | Record the identity. Read a file only when current instructions explicitly require it and its exact path is confirmed. Root alone is not proof of completion. |
 | Remapped UID, container/runtime indicators or unusual mount context               | Record the actual boundary; **LNX-03** inside that context. Host escape remains a distinct hypothesis at **GAP-ACCESS**. |
 | Seccomp/NoNewPrivs/capability restrictions                                        | Record fields and inspect concrete rights at **LNX-03** and **LNX-05**; do not assume every execution method works.      |
 | `/proc` unavailable/denied                                                        | Keep uncertainty; **LNX-03** with the restriction recorded. No automatic namespace escape.                               |
@@ -5260,7 +5330,7 @@ lab recovery can use **LPRIV-14**. Its separately labeled stdin form requires
 the exact NOPASSWD append rule and installed `-a` semantics, not the two-file
 arguments. Other consumers remain distinct.
 A listed rule does not mean the
-verification command is allowed or that an objective is met.
+verification command is allowed or that a required result has been verified.
 
 ## LNX-04. Can your identity read, write or replace this exact path?
 
@@ -5579,7 +5649,7 @@ pwd
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Identity/group/context changed on corroborated host | **LNX-01** to retain the new context, then revisit only previously blocked **LNX-03**, **LNX-04** or **LNX-07** questions it changes. Keep old observations. |
 | Specific unresolved configuration/consumer fact     | Its matching **LNX-04**, **LNX-06** or **LNX-07** check, not another whole-host dump.                                                                        |
-| Objective appears reached                           | Read the exact authorized objective file in this attributed shell, as in LNX-01. UID 0 alone is not the entire objective.                                    |
+| Current instructions explicitly require a file and its exact path is confirmed | Read only that file in this attributed shell, as in LNX-01. UID 0 alone does not establish completion.                                                   |
 | No supported host lead                              | **NET-05** for another observed service, or **PAUSE-COVERAGE** with one explicit pending fact and resume condition.                                          |
 | Current session/resource cleanup uncertain          | **PAUSE-RECOVERY**. Close only resources you created; no blanket process kill or filesystem cleanup.                                                         |
 
@@ -5621,12 +5691,12 @@ field before claiming host authority.
 
 | Result | Next choice |
 | --- | --- |
-| Effective identity is the permitted run-as user on the intended host | **LNX-01** in the new context. Root identity plus corroborated host boundary leads to exact objective proof, not automatic objective completion. |
+| Effective identity is the permitted run-as user on the intended host | **LNX-01** in the new context. Record the changed identity; read a file only under LNX-01's explicit, exact-path condition. |
 | Different account, remapped/container UID or restricted context | Keep the actual boundary; **LNX-02**, then the changed-context check for changed rights. |
 | Rule/arguments denied, password unavailable, NOEXEC or policy blocks execution | Record exact failed prerequisite; **LNX-04** for another evidenced right. No sudoers edit, password guessing or forced policy bypass. |
 | Shell starts but host/context is unverified | **EXP-03**. Do not proceed from a root-looking prompt alone. |
 
-After needed proof/custody at exact objective proof and private evidence, `exit` this foreground shell and run `id`
+After retaining the needed host, identity and any explicitly required file evidence, `exit` this foreground shell and run `id`
 in the parent to confirm the return. When the exercise no longer needs sudo's
 cached authentication, `sudo -k` invalidates its timestamp; record any impact on
 other work using that timestamp. No target file, listener or persistence artifact
@@ -5675,7 +5745,7 @@ grep -E '^(Uid|Gid|NoNewPrivs):' /proc/self/status
 ```
 
 An effective UID of zero proves an effective-root process in the observed
-namespace. It does not prove a changed real UID, host escape or objective completion.
+namespace. It does not prove a changed real UID, host escape or completion of the current task.
 
 **Existing owner-SUID GNU Bash**, executable from this context and without a
 blocking nosuid/NoNewPrivs boundary:
@@ -5803,14 +5873,15 @@ If PHP reports an unavailable function, a non-CLI SAPI or an execution error,
 stop this branch at **LNX-09**; do not install an extension or switch to an
 unreviewed executable. If the effective UID is root but real UID remains the
 original user, record both. If the host/namespace differs from the assigned
-objective, use **LNX-02** instead of declaring host-root. If the shell is
-attributed and privileged as required, use exact objective proof and private evidence for the exact
-objective. No target artifact is created by this branch; cleanup in the source step still
+target, use **LNX-02** instead of declaring host-root. If the shell is
+attributed and privileged as required, retain host and identity evidence. Read a
+file only under LNX-01's explicit, exact-path condition. No target artifact is
+created by this branch; cleanup in the source step still
 covers artifacts from earlier access steps.
 
 | Result | Next choice |
 | --- | --- |
-| Effective identity changed under the evidenced mechanism | **LNX-01/02** for the new context; exact objective proof and private evidence for attributed objective proof. |
+| Effective identity changed under the evidenced mechanism | **LNX-01/02** for the new context; retain the attributed host and identity evidence, then apply LNX-01's optional file rule only if it matches. |
 | Effective identity unchanged, Python setuid denied, or PHP execution failed | Retain exact path, error, mount, NoNewPrivs, capability/bounding-set and namespace conditions; **LNX-09**. No claim that every privilege transition is impossible. |
 | Owner is another non-root user | the changed-context check for that actual identity's relevant rights, not host-root. |
 | Binary/option absent or executable is not the matched Bash/GDB/Zsh/Python/PHP form | **LNX-05** and **EXP-01** for the real executable prerequisites. Do not apply a generic recipe blindly. |
@@ -6094,7 +6165,7 @@ cat /proc/self/uid_map
 
 | Result | Next choice |
 | --- | --- |
-| Intended run-as identity on the corroborated target | **LNX-01** in the new context; exact objective proof only for the actual objective. A shell prompt is not proof by itself. |
+| Intended run-as identity on the corroborated target | **LNX-01** in the new context; retain host and identity evidence. A shell prompt is not proof by itself. |
 | Different account or remapped/container UID | **LNX-02**, then the changed-context check for the rights actually obtained. Namespace root is not host root. |
 | Argument/run-as/authentication/NOEXEC/INTERCEPT denial | Keep the failed prerequisite; **LNX-09**. No bypass, sudoers edit or automatic repeat. |
 | Find path missing, interpreter/time/Bash unavailable or local runtime error | Correct the exact prerequisite at **LNX-03** or choose another lead at **LNX-09**. No privilege result is established. |
@@ -6205,7 +6276,7 @@ cat /proc/self/uid_map
 
 | Result | Next choice |
 | --- | --- |
-| Effective UID zero on corroborated assigned host | LNX-01/02, then read only the exact assigned objective if applicable. Real UID may remain the original user; this is not a host escape. |
+| Effective UID zero on corroborated assigned host | **LNX-01/02** for the new context. Read a file only under LNX-01's explicit, exact-path condition. Real UID may remain the original user; this is not a host escape. |
 | Original effective UID, denied launch or wrong host/boundary | No root-access claim; leave the child, clean up and use LNX-09 or PAUSE-ROUTE. |
 | Restoration, artifact custody or consumer state uncertain | PAUSE-RECOVERY; no further attempt or deletion of required backup. |
 
@@ -6269,7 +6340,7 @@ cat /proc/self/uid_map
 
 | Actual result | Next choice |
 | --- | --- |
-| Client opens, shell has the allowed run-as identity on this target | **LNX-01** in the new context; exact objective proof uses exact objective proof and private evidence. SQL account name/grants did not establish that identity. |
+| Client opens, shell has the allowed run-as identity on this target | **LNX-01** in the new context; retain host and identity evidence. SQL account name/grants did not establish that identity. |
 | Client connects but `system`/`\!` is disabled, unsupported or child execution denied | Keep the specific client/policy error; **LNX-09** for another lead. Do not enable `--system-command`, turn off sandbox/NOEXEC, or edit configuration. |
 | SQL login/socket/transport fails before a client prompt | Record that stage; **DB-01/02** for the known SQL context or **LNX-09**. No local shell is established. |
 | A pasted shell command receives a SQL syntax error | Stop pasting shell syntax into SQL. Check the prompt and use only the client metacommand above if permitted. No server change or access proof is implied by the error. |
@@ -6289,7 +6360,8 @@ other artifacts or recovery from earlier tasks.
 ## LPRIV-09. Can the observed SUID encoder read one relevant protected file?
 
 Enter from LNX-05 only for the exact installed owner-SUID **GNU base32**
-executable and one observed regular file relevant to the authorized objective.
+executable and one observed regular file relevant to the current permitted
+investigation.
 This is file-read access, not a shell transition. Do not add SUID bits or choose
 device files, FIFOs, whole directories or unknown growing logs.
 
@@ -6391,7 +6463,7 @@ Read the diff and any error, not the number alone.
 | Result | Next choice |
 | --- | --- |
 | Complete relevant diff and trailing exit 1, no error | Record only the needed file-derived fact under private evidence and changed-context facts, with its target, account and source path. Read authority is not a root shell. |
-| No added content, no error and complete trailing status | An empty file can still show `new file mode` and exit 1. Record no usable content, not a credential or objective. **PAUSE-COVERAGE** for the actual missing fact. |
+| No added content, no error and complete trailing status | An empty file can still show `new file mode` and exit 1. Record no usable content or credential. **PAUSE-COVERAGE** for the actual missing fact. |
 | Error or denial, including an error with exit 1 | Keep rule/run-as/path/authentication failure at **LNX-09**. Do not interpret the number as success, edit sudo policy or try a directory-wide read. |
 | Trailing exit line absent, cut line or uncertain source extent | Bounded partial display only. **PAUSE-COVERAGE** for a narrower file or separately justified read budget. No complete-key or complete-proof claim. |
 | Configuration yields a permitted account/secret lead | Recheck its service and identity context, then **SSH-01**, **DB-01** or **WEB-09** only for the actual permitted endpoint. A historical config is not authentication proof. |
@@ -6460,7 +6532,7 @@ cat /proc/self/uid_map
 
 | Result | Next choice |
 | --- | --- |
-| Expected run-as identity on the corroborated target | **LNX-01/02**, then exact objective proof and private evidence for the actual objective. The script's existence is not proof. |
+| Expected run-as identity on the corroborated target | **LNX-01/02** for the new context; retain host and identity evidence. The script's existence is not proof. |
 | Argument/run-as/authentication/NOEXEC/INTERCEPT denial or runtime error | Record the failed prerequisite at **LNX-09** and clean only your unchanged script below. No policy edit or automatic retry. |
 | Host or shell identity uncertain | **EXP-03**; do not continue from the prompt alone. |
 | File changed, replaced or missing | **PAUSE-RECOVERY**. Preserve unexpected state; do not run or delete an unattributed path. |
@@ -6639,7 +6711,7 @@ If a shell actually opens, use absolute tools there. Do not use its bare
 
 | Observed result | Next choice |
 | --- | --- |
-| Native numeric real/effective UID changes to the executable's owner on the assigned host | **LNX-01** for changed rights; exact objective proof and private evidence for an exact objective. An unchanged group is recorded separately, not assumed root group membership. |
+| Native numeric real/effective UID changes to the executable's owner on the assigned host | **LNX-01** for changed rights; retain host and identity evidence. An unchanged group is recorded separately, not assumed root group membership. |
 | UID is unchanged, shell denied, lookup ignored or program errors | Record the exact failed boundary; **LNX-09** or **PAUSE-COVERAGE** for another observed lead. Spoofed account text is not success. |
 | Remapped UID or namespace/host uncertainty | **LNX-02** or **EXP-03** before treating it as access to the assigned host. |
 | Program behavior differs from reviewed source | Stop this method, keep the mismatch and return to **LNX-09**. Do not replace additional commands or modify the installed binary. |
@@ -6795,7 +6867,7 @@ If a shell opens, check native numeric authority and the assigned host:
 
 | Observed result | Next choice |
 | --- | --- |
-| Verified assigned-host UID zero in this new login | exact objective proof and private evidence for the exact objective, then restore below **before exiting this shell**. This proves the added account works, not the original root password. |
+| Verified assigned-host UID zero in this new login | Retain host and identity evidence, then restore below **before exiting this shell**. This proves the added account works, not the original root password. |
 | Login denied, unavailable TTY, unsupported password policy or wrong identity | **PAUSE-RECOVERY** and the already available root console/reset route. No repeated guessing, shadow edit or newly enabled SSH login. |
 | Host or namespace uncertain | Keep it unverified at **LNX-02/EXP-03**; the account-file change still needs recovery. |
 | Account file diverges, app/system behavior changes or recovery helper refuses | **PAUSE-RECOVERY**. Keep copies and use out-of-band recovery; do not overwrite unknown edits. |
@@ -7050,8 +7122,8 @@ Collection is valid only after same-host admin proof.
 Shell syntax and token are separate facts. A bare `whoami` failure can mean the
 received CMD process has a narrow `PATH`, not that the binary is absent. Absolute
 paths and the `Sysnative` alias establish host, architecture and token before the
-route changes. SYSTEM collection stays limited to the named objective and its
-proof.
+route changes. SYSTEM proves the token change; file collection remains optional
+and requires explicit instructions plus a confirmed exact path.
 
 ## WIN-16. What decides this step?
 
@@ -7815,16 +7887,16 @@ One wordlist and one time budget; a candidate is confirmed in ART-02.
 
 ## LNX-01. Keep the first identity check small
 
-An exact user-level objective can be checked before privilege enumeration when
-this session is already attributed to the assigned host. the exact objective proof supplies the
-file read and denial result; keep proof private without closing the shell.
-If the objective is absent or not assigned, start with LNX-03. Do not infer a
-path from the username or call access proven because a file is named.
+An explicitly required user-level file can be checked before privilege
+enumeration only when this session is attributed to the assigned host and the
+exact path has already been confirmed. Keep any file content private without
+closing the shell. Otherwise start with LNX-03. Do not infer a path from the
+username or call access proven because a filename is familiar.
 
 `id` exposes the current process's identities and groups. `uname` reports kernel/
 machine information while userspace width need not equal a particular vulnerable
-process's width. Correlate host/session evidence before choosing payloads or claiming
-an objective. Request additional details only for that specific question:
+process's width. Correlate host/session evidence before choosing payloads or
+claiming completion. Request additional details only for that specific question:
 
 ```bash
 uname -srm
@@ -8081,7 +8153,7 @@ also interact with extended attributes or concurrently running consumers; record
 those before testing and restore/verify the real state, not only bytes. This
 procedure deliberately avoids manufacturing a SUID binary or persistent root
 job. Confirmed privileged execution still requires a separate reviewed foothold
-method if an interactive session is the next objective.
+method if an interactive session is the next required result.
 
 ## LPRIV-04. A capability is an operation-specific boundary
 

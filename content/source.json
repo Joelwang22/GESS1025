@@ -1,7 +1,7 @@
 {
   "edition": "2026-11-21.working.132",
   "sourceDigest": "ecec4118a4af2cf2dc8f29b82712febe898620d82e82079be85ef91df4a5a731",
-  "snapshotSha256": "83efb8a71b0c1caef5ba2fcaef1a655e34cfc853741f8d27b481f5cf4e388e32",
+  "snapshotSha256": "527da6bf674da7fcf424b8fa7d608bb3f81285a57dca18d966cbfe2b1092584d",
   "expectedTaskCount": 237,
   "sourceRepository": "C:/Users/joelw/Documents/workbench",
   "sourcePath": "docs/checklists/oscp/master-working-2026-11-21.working.132.md",
@@ -10,14 +10,14 @@
     {
       "title": "OSCP practical observation checklist",
       "snapshotPath": "content/references/checklist.md",
-      "snapshotSha256": "9ca58c9a9acb7324d99a0db7b9543741b08bc770c80924a5f5a1e1f3f3dc2dd7",
+      "snapshotSha256": "791d2fad32bf35d8d6a8ebd8afde38c523b3d33dd7a7d2d9820fecc6aa31bfdc",
       "output": "checklist.md",
       "kind": "markdown"
     },
     {
       "title": "Checklist review against completed labs",
       "snapshotPath": "content/references/lab-retrospective.md",
-      "snapshotSha256": "a7eeccd260c3a00504f4d58c2568ee5c617caba4297c83f3e0ea4fab716526ae",
+      "snapshotSha256": "099f67cb320349ce3741e79179ed1b27ea48e0c2a2d8334cca5f5e9cc3d01169",
       "output": "lab-retrospective.md",
       "kind": "markdown"
     },

@@ -270,10 +270,12 @@ test("the Windows lane carries a CMD shell into application attribution", async 
   assert.ok(chooseLead);
   assert.ok(inventory);
   assert.ok(consumer);
+  assert.match(identify.working, /\[Environment\]::Is64BitProcess\nhostname\nwhoami\nwhoami \/all/);
   assert.match(identify.working, /echo %COMSPEC%/);
   assert.match(identify.working, /%SystemRoot%\\Sysnative\\whoami\.exe \/all/);
   assert.match(identify.working, /WindowsPowerShell\\v1\.0\\powershell\.exe/);
   assert.match(identify.working, /Do not use `setx`/);
+  assert.doesNotMatch(identify.working, /At a CMD prompt, record the shell/);
   assert.match(inspectPath.working, /dir "C:\\Program Files" \/ad \/b/);
   assert.match(chooseLead.working, /sc\.exe query state= all/);
   assert.match(chooseLead.working, /CurrentVersion\\Run/);
@@ -283,6 +285,44 @@ test("the Windows lane carries a CMD shell into application attribution", async 
   assert.match(consumer.working, /dir \\\\.\\pipe\\/);
   assert.match(identify.explanation, /bare `whoami` failure/);
   assert.match(consumer.explanation, /inherited `%PATH%`/);
+});
+
+test("the Windows privilege lane explains where evidence placeholders come from", async () => {
+  const source = await readFile(sourcePath, "utf8");
+  const checklist = parseChecklist(source);
+  const inspectPath = checklist.tasks.find(({ id }) => id === "WIN-16");
+  const chooseLead = checklist.tasks.find(({ id }) => id === "WIN-02");
+  const inventory = checklist.tasks.find(({ id }) => id === "WIN-06");
+  const consumer = checklist.tasks.find(({ id }) => id === "WIN-17");
+  const dllLoad = checklist.tasks.find(({ id }) => id === "WPRIV-11");
+
+  assert.match(source, /Angle-bracket labels in this lane are evidence blanks/);
+  assert.match(inspectPath.working, /If none is known, skip these commands/);
+  assert.match(chooseLead.working, /Use the service name, not its display name/);
+  assert.match(chooseLead.working, /PaperStream example is `FJTWSVIC`/);
+  assert.match(inventory.working, /full `HKEY\.\.\.` product-key line/);
+  assert.match(consumer.working, /<PID_FROM_QUERYEX>/);
+  assert.match(consumer.working, /value of `0` means the service is not running/);
+  assert.match(dllLoad.working, /joined with `<DLL_NAME>`/);
+  assert.match(dllLoad.working, /If the trigger is a pipe message/);
+});
+
+test("the checklist never assumes a required file or path is known in advance", async () => {
+  const source = await readFile(sourcePath, "utf8");
+  const referenceFiles = await Promise.all([
+    readFile(path.join(repositoryRoot, "content/references/checklist.md"), "utf8"),
+    readFile(path.join(repositoryRoot, "content/references/lab-retrospective.md"), "utf8"),
+  ]);
+  const checklist = parseChecklist(source);
+  const windowsIdentity = checklist.tasks.find(({ id }) => id === "WIN-01");
+  const linuxIdentity = checklist.tasks.find(({ id }) => id === "LNX-01");
+
+  assert.doesNotMatch([source, ...referenceFiles].join("\n"), /\bobjective\b|OBJECTIVE_PATH/i);
+  assert.match(windowsIdentity.working, /File collection is optional/);
+  assert.match(windowsIdentity.working, /explicitly require a file and its\s+exact path has already been confirmed/);
+  assert.match(windowsIdentity.working, /Otherwise skip it without guessing/);
+  assert.match(linuxIdentity.working, /Otherwise skip this block/);
+  assert.match(linuxIdentity.working, /<EXACT_REQUIRED_FILE_PATH>/);
 });
 
 test("the WordPress lane keeps WPScan enumeration, credential, and Site Editor paths", async () => {

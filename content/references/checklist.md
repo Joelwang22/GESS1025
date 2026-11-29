@@ -74,7 +74,7 @@ Record the tested ports and response. Inspect DNS or SNMP only when supported by
 
 Select a reachable service with an observable lead: an application page, named share, domain clue or supplied access context. Answer its first question before launching more tools. If every service is blocked, revisit scan coverage and connection errors.
 
-Record one next question and why it matters. Service count, scan length and number of completed checks do not measure progress toward the exercise objective.
+Record one next question and why it matters. Service count, scan length and number of completed checks do not measure progress toward a result required by the current instructions.
 
 ## HTTP 80 443 and other web ports
 
@@ -263,7 +263,7 @@ uname -a
 
 Note effective identity, groups, architecture and whether the session appears containerized or restricted. A hostname alone does not prove you are on the intended target; correlate it with the assigned address and connection evidence.
 
-Record the context. Administrative-looking output from a different container or host is not the exercise objective. Continue with the relevant configuration checks below.
+Record the context. Administrative-looking output from a different container or host does not prove access to the assigned target. Continue with the relevant configuration checks below.
 
 ### LNX-002 Review privilege and ownership boundaries
 
@@ -285,7 +285,7 @@ Record the one configuration relationship worth verifying. A new local web servi
 
 Check whether installed-software details, OS build, file permissions and application context answer the current question. Compare any advisory against exact prerequisites before treating it as relevant. Version text alone may omit distribution fixes or configuration differences.
 
-Record what is observed, what remains a hypothesis and why a check is deferred. Revisit when a new identity or configuration fact changes access. Preserve proof and reporting evidence through EVID-001 when the exercise objective is independently verified.
+Record what is observed, what remains a hypothesis and why a check is deferred. Revisit when a new identity or configuration fact changes access. Preserve proof and reporting evidence through EVID-001 only after a result required by the current instructions is independently verified.
 
 ## Windows host observations
 
@@ -321,11 +321,11 @@ A configuration value may be obsolete or belong to another service. Store sensit
 
 Record the supported relationship and where it was observed. Domain context leads to AD-001; a local application endpoint leads to its service section. Neither relationship automatically grants access.
 
-### WIN-004 Review host gaps and objective evidence
+### WIN-004 Review host gaps and required evidence
 
 Check whether OS/build, token, application configuration and permission observations support the next question. Compare relevant advisory prerequisites with the actual system. A version match alone does not establish applicability.
 
-Keep blocked inspection and untested coverage separate from negative results. Revisit specific checks when the identity or token changes. If the required objective is verified, follow EVID-001 rather than assuming that a tool's success message supplies adequate proof.
+Keep blocked inspection and untested coverage separate from negative results. Revisit specific checks when the identity or token changes. If a result required by the current instructions is verified, follow EVID-001 rather than assuming that a tool's success message supplies adequate proof.
 
 ## Active Directory context and relationships
 
@@ -361,7 +361,7 @@ When a new authorized identity or verified access context becomes available, ide
 
 A successful action on one host does not establish access to another. A route or listener does not grant scope. Do not repeat all collection or all service checks automatically.
 
-Record the changed context and the small set of checks worth revisiting. Keep unverified relationships unresolved and preserve objective evidence separately through EVID-001.
+Record the changed context and the small set of checks worth revisiting. Keep unverified relationships unresolved and preserve required evidence separately through EVID-001.
 
 ## Evidence and reassessment
 
@@ -373,13 +373,13 @@ Optional note pattern: endpoint and access context; request/action; observed res
 
 Capture the exact target/context, action, relevant output and interpretation while they are available. Keep enough detail to reproduce the finding. Separate observed facts from your explanation and unresolved assumptions.
 
-For exam objectives, follow the current control-panel instructions and official proof requirements. Proof must come from its original location in an interactive target shell; retain the required screenshot with the target IP and submit through the control panel as required. A screenshot of a tool saying success is not a substitute.
+For an exam, follow the current control-panel instructions and official proof requirements. Do not assume a required file or path. When the current instructions require one, proof must come from its original location in an interactive target shell; retain the required screenshot with the target IP and submit through the control panel as required. A screenshot of a tool saying success is not a substitute.
 
 Record evidence locations in protected notes. Follow exam restrictions on target-file handling. Do not bulk-download unrelated target data. Review sensitive output before copying it into general notes or reusable examples.
 
-After the assigned objective is independently verified, record the target,
+After a result required by the current instructions is independently verified, record the target,
 identity, route and evidence location, then stop optional enumeration that
-cannot change the required outcome. A completed objective does not erase
+cannot change the required outcome. A verified result does not erase
 untested coverage; keep it in the practice review without extending the live
 target work.
 
@@ -395,9 +395,9 @@ Record the blocked question and revisit reason. In practice labs, optionally rec
 
 Confirm that the notes identify the correct target, distinguish identities, include important failed attempts and explain the verified result. Check that evidence opens and that the narrative does not rely on remembered steps.
 
-For an exam, recheck P1's current reporting/submission requirements and the target's instructions. Do not treat a completed checklist as proof that every objective or reporting requirement is satisfied. This document does not replace the official submission procedure.
+For an exam, recheck P1's current reporting/submission requirements and the target's instructions. Do not treat a completed checklist as proof that every required result or reporting requirement is satisfied. This document does not replace the official submission procedure.
 
-Keep the final status precise: objective verified, partially verified, blocked or unfinished. Preserve unresolved coverage for practice review instead of silently marking it complete.
+Keep the final status precise: required result verified, partially verified, blocked or unfinished. Preserve unresolved coverage for practice review instead of silently marking it complete.
 
 ## Sources and policy references
 

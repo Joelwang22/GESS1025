@@ -76,7 +76,7 @@ reproduced here. This is a coverage record, not a walkthrough answer key.
 
 Supported means the reviewed notes contain a relevant observation and the
 checklist's core interpretation fits it. It does not mean the whole item, every
-outcome or an exam objective passed. Partial means relevant material exists but
+outcome or a required exam result verified. Partial means relevant material exists but
 instructions, context or corroboration are insufficient. Untested means this
 review did not establish a suitable case. Absence in this review is not proof
 that the source documents contain no such material in uninspected screenshots.
@@ -108,7 +108,7 @@ that the source documents contain no such material in uninspected screenshots.
 | WIN-001 | Untested | No corroborated Windows session/token case selected. |
 | WIN-002 | Untested | No corroborated Windows service/task case selected. |
 | WIN-003 | Untested | No corroborated Windows application/permission case selected. |
-| WIN-004 | Untested | No corroborated Windows objective/gap case selected. |
+| WIN-004 | Untested | No corroborated Windows result or gap case selected. |
 | AD-001 | Untested | No corroborated domain-context case selected. Lab names beginning DC do not establish Active Directory coverage. |
 | AD-002 | Untested | No corroborated directory-object/collection case selected. |
 | AD-003 | Untested | No corroborated domain-relationship prerequisite case selected. |

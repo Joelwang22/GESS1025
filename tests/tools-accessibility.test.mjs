@@ -29,6 +29,19 @@ test("a completed service review announces one bounded summary", () => {
   assert.ok(status.length < 140);
 });
 
+test("service status has no obsolete audit-coverage branch", () => {
+  const status = serviceReviewStatus({
+    format: "audit-json",
+    records: [{}],
+    counts: { priority: 0, investigate: 0, context: 1, unclassified: 0, baseline: 0 },
+  });
+
+  assert.equal(
+    status,
+    "Review complete. 1 record: 0 priority, 0 investigate, 1 context, 0 unclassified, 0 baseline-looking.",
+  );
+});
+
 test("a completed review produces one bounded summary announcement", () => {
   const status = suidReviewStatus({
     lines: [{}, {}, {}],

@@ -1254,6 +1254,12 @@ Get-CimInstance Win32_Service -Filter "Name='$serviceName'" |
   Select-Object Name, DisplayName, State, StartMode, StartName, ProcessId, PathName
 ```
 
+| Result | Next page |
+| --- | --- |
+| Third-party application service | **WIN-06**. |
+| Service executable or parent may be writable | Stay on **WIN-02** and run the ACL block below. If your token can modify the file or parent, go to **WIN-04**. |
+| No useful service lead | Choose another service, task or autorun and stay on **WIN-02**. |
+
 CMD:
 
 ```cmd
@@ -1263,6 +1269,12 @@ CMD:
 %SystemRoot%\System32\reg.exe query "HKLM\Software\Microsoft\Windows\CurrentVersion\Run"
 %SystemRoot%\System32\reg.exe query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
 ```
+
+| Result | Next page |
+| --- | --- |
+| Third-party application service | **WIN-06**. |
+| Service executable or parent may be writable | Stay on **WIN-02** and run the ACL block below. If your token can modify the file or parent, go to **WIN-04**. |
+| No useful service lead | Choose another service, task or autorun and stay on **WIN-02**. |
 
 For one candidate path, check the file and parent ACL:
 

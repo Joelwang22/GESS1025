@@ -146,7 +146,7 @@ test("the home page is the module directory; the old directory URL forwards to i
   assert.match(moved, /\[home page\]\(\.\.\/\)/);
   assert.match(moved, /search: false/);
   assert.doesNotMatch(moved, /<TaskDirectory/);
-  assert.match(source, /52f7877ef1bbdc749cb88217b7406461421ea7fd2436853a8814e2a1766b8a6e/);
+  assert.match(source, /70006fb923d9226c1137fda90fecee4f42fb79b64807b71e677a35e42bb1621b/);
   assert.match(source, /Published pages \| 232/);
 });
 
@@ -543,6 +543,26 @@ test("links every source route mark derived from the corpus", async () => {
   assert.match(web01, /\*\*\[WEB-08\]\(\.\/web-08\)\*\*/);
   assert.match(lnx09, /^redirectTarget: "\.\/lpriv-14\.html"$/m);
   assert.match(rexp04, /\*\*\[SHELL-01\]\(\.\/shell-01\)\/\[EXP-03\]\(\.\/exp-03\)\*\*/);
+});
+
+test("WIN-02 places service-result routes directly below both shell blocks", async () => {
+  const page = await text("site/generated/tasks/win-02.md");
+  const powerShellStart = page.indexOf("$serviceName = '<SERVICE_NAME>'");
+  const cmdStart = page.indexOf("\nCMD:\n", powerShellStart);
+  const aclStart = page.indexOf("\nFor one candidate path, check the file and parent ACL:", cmdStart);
+
+  assert.ok(powerShellStart >= 0);
+  assert.ok(cmdStart > powerShellStart);
+  assert.ok(aclStart > cmdStart);
+
+  for (const section of [
+    page.slice(powerShellStart, cmdStart),
+    page.slice(cmdStart, aclStart),
+  ]) {
+    assert.match(section, /\| Third-party application service \| \*\*\[WIN-06\]\(\.\/win-06\)\*\*\. \|/);
+    assert.match(section, /ACL block below.*\*\*\[WIN-04\]\(\.\/win-04\)\*\*/s);
+    assert.match(section, /No useful service lead.*stay on \*\*\[WIN-02\]\(\.\/win-02\)\*\*/s);
+  }
 });
 
 test("task pages carry station frontmatter and verbatim module context", async () => {

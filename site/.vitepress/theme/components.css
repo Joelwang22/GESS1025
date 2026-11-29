@@ -255,8 +255,7 @@
   line-height: 1.25;
 }
 
-.tools-picker-head p,
-.suid-tool-intro p {
+.tools-picker-head p {
   max-width: 68ch;
   margin: 0.35rem 0 0;
   color: var(--rb-ink-2);
@@ -346,21 +345,6 @@
   border-bottom: 2px solid var(--rb-ink);
 }
 
-.suid-method-note {
-  margin-top: 0.65rem;
-}
-
-.suid-method-note summary {
-  color: var(--rb-ink);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.suid-method-note p {
-  margin-top: 0.45rem;
-}
-
 .suid-tool-form {
   display: flex;
   flex-direction: column;
@@ -380,20 +364,6 @@
   margin: 0;
 }
 
-.suid-tool-form > label {
-  color: var(--rb-ink);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.suid-input-help {
-  margin: 0;
-  color: var(--rb-ink-2);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.suid-input-help code,
 .suid-finding code {
   font-family: var(--vp-font-family-mono);
   font-size: 0.92em;

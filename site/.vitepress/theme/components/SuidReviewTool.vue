@@ -61,20 +61,6 @@ function onInput() {
 
     <div class="suid-tool-intro">
       <h2 id="tools-dialog-title">SUID / SGID review</h2>
-      <p>
-        Paste a SUID or SGID file search. The review stays in this browser and
-        sorts structural anomalies above baseline-looking records.
-      </p>
-      <details class="suid-method-note">
-        <summary>When to use this review</summary>
-        <p>
-          Run it after gaining a Linux foothold, alongside sudo and file
-          capability review. Prefer separate <code>find -ls</code> inventories
-          for permission masks <code>-4000</code> and <code>-2000</code>.
-          Review every Priority and Investigate row. Baseline-looking means
-          compare with the host package baseline, not safe.
-        </p>
-      </details>
     </div>
 
     <p
@@ -87,17 +73,12 @@ function onInput() {
     </p>
 
     <form class="suid-tool-form" @submit.prevent="review">
-      <label for="suid-search-output">SUID search output or metadata-rich listing</label>
-      <p id="suid-input-help" class="suid-input-help">
-        GNU <code>find -ls</code> output retains mode, ownership, link, size,
-        timestamp, and pathname context. Maximum 500 non-empty lines.
-      </p>
       <textarea
         id="suid-search-output"
         v-model="input"
         rows="10"
         :maxlength="SUID_REVIEW_MAX_CHARACTERS + 1"
-        aria-describedby="suid-input-help"
+        aria-label="SUID or SGID inventory"
         placeholder="12345 48 -rwsr-xr-x 1 root root 47520 Aug 14 00:00 /usr/bin/example"
         spellcheck="false"
         @input="onInput"

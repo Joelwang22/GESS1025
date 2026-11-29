@@ -37,7 +37,15 @@ test("every dialog exit restores the Tools trigger and the review view has a bac
 test("the SUID reviewer keeps local review controls and exposes no execution action", async () => {
   const reviewer = await read("site/.vitepress/theme/components/SuidReviewTool.vue");
 
-  assert.match(reviewer, /SUID search output or metadata-rich listing/);
+  for (const removedCopy of [
+    "Paste a SUID or SGID file search",
+    "When to use this review",
+    "SUID search output or metadata-rich listing",
+    "GNU <code>find -ls<\/code> output retains mode",
+  ]) {
+    assert.doesNotMatch(reviewer, new RegExp(removedCopy));
+  }
+  assert.match(reviewer, /aria-label="SUID or SGID inventory"/);
   assert.match(reviewer, />\s*Review lines\s*</);
   assert.match(reviewer, />\s*Clear\s*</);
   assert.match(reviewer, /reviewSuidOutput\(input\.value\)/);

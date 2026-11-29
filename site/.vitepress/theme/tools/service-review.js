@@ -1,16 +1,29 @@
-export const SERVICE_REVIEW_MAX_CHARACTERS = 8_000_000;
+export const SERVICE_REVIEW_MAX_CHARACTERS = 250_000;
 export const SERVICE_REVIEW_MAX_RECORDS = 2_000;
 
 export const SERVICE_REVIEW_SIGNAL_LABELS = {
-  "user-writable-location": "Executable is in a user-writable location",
-  "temporary-location": "Executable is in a temporary directory",
-  "network-path": "Executable is loaded from a network path",
-  "relative-path": "Executable path is relative or unresolved",
+  "user-writable-location": "Image is under a user profile or Public directory",
+  "programdata-location": "Image is under ProgramData",
+  "temporary-location": "Image is in a temporary directory",
+  "persistence-prone-location": "Image is in an unusual persistence-prone directory",
+  "network-path": "Image is loaded from a network path",
+  "device-path": "Image uses a device or extended-length path",
+  "relative-path": "Image path is relative",
+  "environment-path": "Image path contains an unexpanded environment variable",
+  "path-traversal": "Image path contains traversal components",
+  "alternate-data-stream": "Image path names an alternate data stream",
+  "unicode-control": "Command line contains a Unicode direction control",
+  "double-extension": "Image name uses a misleading double extension",
+  "non-service-payload": "Command points to a document or archive",
+  "masquerading-image": "Image name resembles a Windows binary",
   "unquoted-path": "Privileged service has an unquoted path with spaces",
   "script-host": "Service starts a shell, script host, or proxy binary",
   "encoded-or-download-command": "Command line contains encoded or download behavior",
   "script-payload": "Service command points to a script",
-  "path-traversal": "Path contains traversal components",
+  "hidden-window": "Command requests hidden or minimized execution",
+  "policy-bypass": "Command relaxes PowerShell execution policy",
+  "inline-command": "Shell or interpreter receives an inline command",
+  "command-chaining": "Command line uses chaining, pipes, or redirection",
   "unexpected-system-service-image": "Built-in service name points to an unexpected image",
   "defense-service-stopped": "Security service is stopped",
   "privileged-third-party": "Third-party service runs as LocalSystem",
@@ -18,23 +31,6 @@ export const SERVICE_REVIEW_SIGNAL_LABELS = {
   "missing-path": "No service command line was supplied",
   "truncated-path": "PowerShell truncated the service command line",
   "unbalanced-quote": "Service command line has an unbalanced quote",
-  "binary-missing": "Configured service image is missing",
-  "binary-writable": "Current token can replace the service image",
-  "binary-directory-writable": "Current token can create files beside the service image",
-  "service-change-config": "Current token can reconfigure the service",
-  "service-security-writable": "Current token can change the service security descriptor",
-  "service-control": "Current token can start and stop the service",
-  "service-registry-writable": "Current token can change the service registry configuration",
-  "service-dll-missing": "Hosted service DLL is missing",
-  "service-dll-writable": "Current token can replace the hosted service DLL",
-  "service-dll-directory-writable": "Current token can create files beside the hosted service DLL",
-  "unquoted-path-exploitable": "An unquoted-path candidate is writable",
-  "invalid-signature": "Service image has an invalid or untrusted signature",
-  "unsigned-privileged-image": "Privileged service image is unsigned",
-  "registry-image-mismatch": "CIM and registry image paths disagree",
-  "failure-command": "Service failure handling starts another command",
-  "interactive-service": "Privileged service can interact with the desktop",
-  "audit-incomplete": "Collector could not read part of this service",
 };
 
 const HIGH_PRIVILEGE_ACCOUNTS = new Set([
@@ -105,11 +101,29 @@ const BASELINE_WINDOWS_IMAGES = new Set([
   "wmiapsrv.exe",
 ]);
 
+const MASQUERADING_IMAGES = new Set([
+  "expl0rer.exe",
+  "lsasss.exe",
+  "lssas.exe",
+  "rundl132.exe",
+  "scvhost.exe",
+  "svch0st.exe",
+  "svhost.exe",
+]);
+
+const EXECUTABLE_SUFFIXES = "exe|com|scr|bat|cmd|ps1|vbs|vbe|js|jse|hta|dll|sys|doc|docx|xls|xlsx|ppt|pptx|pdf|txt|zip|rar|7z";
 const SCRIPT_SUFFIX = /\.(?:bat|cmd|hta|js|jse|ps1|vbs|vbe|wsf)(?:\s|$)/i;
-const DOWNLOAD_BEHAVIOR = /(?:-enc(?:odedcommand)?\b|frombase64string\b|downloadstring\b|invoke-webrequest\b|\biwr\b|\bcurl(?:\.exe)?\b|https?:\/\/)/i;
+const NON_SERVICE_SUFFIX = /\.(?:doc|docx|xls|xlsx|ppt|pptx|pdf|txt|jpg|jpeg|png|gif|zip|rar|7z)$/i;
+const DOUBLE_EXTENSION = /\.(?:docx?|xlsx?|pptx?|pdf|txt|jpe?g|png|gif|zip|rar|7z)\.(?:exe|com|scr|bat|cmd|ps1|vbs|js)$/i;
+const DOWNLOAD_BEHAVIOR = /(?:-enc(?:odedcommand)?\b|frombase64string\b|downloadstring\b|invoke-webrequest\b|\biwr\b|\bcurl(?:\.exe)?\b|\bwget(?:\.exe)?\b|https?:\/\/)/i;
 const USER_WRITABLE_LOCATION = /^(?:[a-z]:\\users\\|[a-z]:\\documents and settings\\|%(?:appdata|localappdata|userprofile|public|temp|tmp)%\\)/i;
+const PROGRAMDATA_LOCATION = /^(?:[a-z]:\\programdata\\|%programdata%\\)/i;
 const TEMPORARY_LOCATION = /(?:^|\\)(?:temp|tmp)(?:\\|$)|^%(?:temp|tmp)%\\/i;
-const STANDARD_PROGRAM_LOCATION = /^(?:[a-z]:\\program files(?: \(x86\))?\\|[a-z]:\\windows\\)/i;
+const PERSISTENCE_PRONE_LOCATION = /(?:^|\\)(?:\$recycle\.bin|windows\\tasks|system32\\spool|inetpub\\wwwroot|xampp\\htdocs|wamp(?:64)?\\www)(?:\\|$)/i;
+const ENVIRONMENT_PATH = /%[^%]+%|^\$env:/i;
+const DEVICE_PATH = /^(?:\\\\[.?]\\|\\device\\)/i;
+const UNICODE_DIRECTION_CONTROL = /[\u202A-\u202E\u2066-\u2069]/;
+const STANDARD_PROGRAM_LOCATION = /^[a-z]:\\program files(?: \(x86\))?\\/i;
 
 function normalizeAccount(value) {
   return String(value ?? "").trim().toLowerCase().replaceAll("/", "\\");
@@ -124,56 +138,13 @@ function property(record, names) {
   return "";
 }
 
-function objectProperty(record, names) {
-  const value = property(record, names);
-  return value && typeof value === "object" && !Array.isArray(value) ? value : null;
-}
-
-function arrayValue(value) {
-  if (Array.isArray(value)) return value;
-  if (value === "" || value === null || value === undefined) return [];
-  return [value];
-}
-
-function booleanValue(value) {
-  return value === true || String(value).toLowerCase() === "true";
-}
-
 function normalizeRecord(record, sourceLine = null) {
-  const registry = objectProperty(record, ["Registry"]);
-  const binary = objectProperty(record, ["Binary"]);
-  const serviceDll = objectProperty(record, ["ServiceDll", "HostedDll"]);
-  const serviceSecurity = objectProperty(record, ["ServiceSecurity", "Security"]);
-  const unquotedCandidates = arrayValue(property(record, ["UnquotedCandidates"])).filter(
-    (candidate) => candidate && typeof candidate === "object",
-  );
-  const auditErrors = arrayValue(property(record, ["AuditErrors", "Errors"]))
-    .map((error) => String(error ?? "").trim())
-    .filter(Boolean);
-  const auditEnriched = Boolean(
-    registry || binary || serviceDll || serviceSecurity || unquotedCandidates.length || auditErrors.length,
-  );
-
   return {
-    kind: String(property(record, ["Kind"]) || "Service").trim(),
     name: String(property(record, ["Name"]) ?? "").trim(),
-    displayName: String(property(record, ["DisplayName", "Display Name"]) ?? "").trim(),
-    description: String(property(record, ["Description"]) ?? "").trim(),
     state: String(property(record, ["State"]) ?? "").trim(),
     startMode: String(property(record, ["StartMode", "Start Mode"]) ?? "").trim(),
     startName: String(property(record, ["StartName", "Start Name", "Log On As"]) ?? "").trim(),
     pathName: String(property(record, ["PathName", "Path Name", "Binary Path Name"]) ?? "").trim(),
-    processId: String(property(record, ["ProcessId", "Process ID", "PID"]) ?? "").trim(),
-    serviceType: String(property(record, ["ServiceType", "Service Type"]) ?? "").trim(),
-    desktopInteract: booleanValue(property(record, ["DesktopInteract"])),
-    registry,
-    binary,
-    serviceDll,
-    serviceSecurity,
-    unquotedCandidates,
-    auditErrors,
-    auditComplete: auditEnriched && booleanValue(property(record, ["AuditComplete"])),
-    auditEnriched,
     sourceLine,
   };
 }
@@ -183,43 +154,14 @@ function parseJson(input) {
   if (!trimmed.startsWith("[") && !trimmed.startsWith("{")) return null;
   try {
     const parsed = JSON.parse(trimmed);
-    if (parsed && !Array.isArray(parsed) && typeof parsed === "object") {
-      const services = arrayValue(property(parsed, ["Services"]));
-      const drivers = arrayValue(property(parsed, ["Drivers"]));
-      const schema = String(property(parsed, ["Schema"]) ?? "");
-      if (schema === "oscp-service-audit" || services.length || drivers.length) {
-        const records = [
-          ...services.map((record) => ({ Kind: "Service", ...record })),
-          ...drivers.map((record) => ({ Kind: "Driver", ...record })),
-        ];
-        if (!records.every((record) => record && typeof record === "object" && !Array.isArray(record))) {
-          return { error: "The audit JSON contains an invalid service or driver record." };
-        }
-        return {
-          format: "audit-json",
-          records: records.map((record) => normalizeRecord(record)),
-          auditMetadata: {
-            schema,
-            schemaVersion: String(property(parsed, ["SchemaVersion"]) ?? ""),
-            collectedAtUtc: String(property(parsed, ["CollectedAtUtc"]) ?? ""),
-            computerName: String(property(parsed, ["ComputerName"]) ?? ""),
-            token: objectProperty(parsed, ["Token"]),
-            hashesSkipped: booleanValue(property(parsed, ["HashesSkipped"])),
-            driversSkipped: booleanValue(property(parsed, ["DriversSkipped"])),
-            collectorErrors: arrayValue(property(parsed, ["CollectorErrors"]))
-              .map((error) => String(error ?? "").trim())
-              .filter(Boolean),
-          },
-        };
-      }
-    }
     const records = Array.isArray(parsed) ? parsed : [parsed];
     if (!records.every((record) => record && typeof record === "object" && !Array.isArray(record))) {
       return { error: "The JSON must contain service objects." };
     }
     return { format: "json", records: records.map((record) => normalizeRecord(record)) };
-  } catch {
-    return { error: "The input starts like JSON but could not be parsed. Paste complete ConvertTo-Json output." };
+  }
+  catch {
+    return { error: "The input starts like JSON but could not be parsed." };
   }
 }
 
@@ -234,24 +176,22 @@ function parseCsvRows(input) {
       if (character === '"' && input[index + 1] === '"') {
         field += '"';
         index += 1;
-      } else if (character === '"') {
-        quoted = false;
-      } else {
-        field += character;
       }
-    } else if (character === '"') {
-      quoted = true;
-    } else if (character === ",") {
+      else if (character === '"') quoted = false;
+      else field += character;
+    }
+    else if (character === '"') quoted = true;
+    else if (character === ",") {
       row.push(field);
       field = "";
-    } else if (character === "\n") {
+    }
+    else if (character === "\n") {
       row.push(field.replace(/\r$/, ""));
       rows.push(row);
       row = [];
       field = "";
-    } else {
-      field += character;
     }
+    else field += character;
   }
   row.push(field.replace(/\r$/, ""));
   if (row.some((value) => value.length)) rows.push(row);
@@ -262,12 +202,15 @@ function parseCsv(input) {
   const firstLine = input.split(/\r?\n/, 1)[0] ?? "";
   if (!firstLine.includes(",") || !/\bName\b/i.test(firstLine)) return null;
   const { rows, quoted } = parseCsvRows(input);
-  if (quoted) return { error: "The CSV ends inside a quoted field. Paste the complete export." };
+  if (quoted) return { error: "The CSV ends inside a quoted field." };
   const headers = rows.shift()?.map((header) => header.replace(/^\uFEFF/, "").trim()) ?? [];
   if (!headers.some((header) => header.toLowerCase() === "name")) return null;
   const records = rows
     .filter((row) => row.some((value) => value.trim()))
-    .map((row, index) => normalizeRecord(Object.fromEntries(headers.map((header, column) => [header, row[column] ?? ""])), index + 2));
+    .map((row, index) => normalizeRecord(
+      Object.fromEntries(headers.map((header, column) => [header, row[column] ?? ""])),
+      index + 2,
+    ));
   return { format: "csv", records };
 }
 
@@ -284,12 +227,13 @@ function parseTable(input) {
   if (headerIndex === -1) {
     return { error: "No supported service table, CSV, or JSON records were found." };
   }
-  const header = lines[headerIndex];
-  const columns = [...header.matchAll(/\S+/g)].map((match) => ({ name: match[0], start: match.index }));
+
+  const columns = [...lines[headerIndex].matchAll(/\S+/g)]
+    .map((match) => ({ name: match[0], start: match.index }));
   const records = [];
   for (let index = headerIndex + 2; index < lines.length; index += 1) {
     const line = lines[index];
-    if (!line.trim()) continue;
+    if (!line.trim() || /^PS [A-Z]:\\/i.test(line)) continue;
     const record = {};
     for (let column = 0; column < columns.length; column += 1) {
       const start = columns[column].start;
@@ -310,10 +254,9 @@ function executableFromCommand(command) {
       ? { executable: value.slice(1), unbalancedQuote: true }
       : { executable: value.slice(1, endQuote), unbalancedQuote: false };
   }
-  const executableMatch = value.match(/^(.+?\.(?:exe|com|bat|cmd|ps1|vbs|vbe|js|jse|hta|dll|sys))(?=\s|$)/i);
-  if (executableMatch) return { executable: executableMatch[1], unbalancedQuote: false };
-  const firstToken = value.match(/^\S+/)?.[0] ?? value;
-  return { executable: firstToken, unbalancedQuote: false };
+  const match = value.match(new RegExp(`^(.+?\\.(?:${EXECUTABLE_SUFFIXES}))(?=\\s|$)`, "i"));
+  if (match) return { executable: match[1], unbalancedQuote: false };
+  return { executable: value.match(/^\S+/)?.[0] ?? value, unbalancedQuote: false };
 }
 
 function basename(path) {
@@ -321,7 +264,7 @@ function basename(path) {
 }
 
 function isAbsoluteWindowsPath(path) {
-  return /^[a-z]:\\/i.test(path) || /^\\\\/.test(path);
+  return /^[a-z]:\\/i.test(path) || /^\\\\/.test(path) || /^\\device\\/i.test(path);
 }
 
 function isCanonicalBaselineImage(path, image) {
@@ -337,37 +280,18 @@ function isCanonicalBaselineImage(path, image) {
 }
 
 function hasUnquotedSpaceRisk(command, executable) {
-  if (!command || command.trimStart().startsWith('"')) return false;
-  return /\s/.test(executable) && /^[a-z]:\\/i.test(executable);
+  return Boolean(command) && !command.trimStart().startsWith('"') && /\s/.test(executable) && /^[a-z]:\\/i.test(executable);
 }
 
-function nestedText(record, names) {
-  return String(property(record, names) ?? "").trim();
-}
-
-function nestedBoolean(record, names) {
-  return booleanValue(property(record, names));
-}
-
-function normalizedCommand(value) {
-  return String(value ?? "").trim().replaceAll("/", "\\").replace(/\s+/g, " ").toLowerCase();
-}
-
-function isMicrosoftSigned(binary) {
-  return (
-    nestedText(binary, ["SignatureStatus"]).toLowerCase() === "valid" &&
-    /\bmicrosoft\b/i.test(nestedText(binary, ["Signer"]))
-  );
-}
-
-function writableUnquotedCandidates(record) {
-  return record.unquotedCandidates.filter((candidate) =>
-    nestedBoolean(candidate, ["CanCreateOrReplace", "Writable"]),
-  );
+function hasAlternateDataStream(path) {
+  const withoutDrive = path.replace(/^(?:\\\\\?\\)?[a-z]:/i, "");
+  return /:[^\\/]+$/.test(withoutDrive);
 }
 
 function addSignal(signals, id, weight, detail) {
-  signals.push({ id, label: SERVICE_REVIEW_SIGNAL_LABELS[id], weight, detail });
+  if (!signals.some((signal) => signal.id === id)) {
+    signals.push({ id, label: SERVICE_REVIEW_SIGNAL_LABELS[id], weight, detail });
+  }
 }
 
 function classify(record) {
@@ -375,194 +299,139 @@ function classify(record) {
   const command = record.pathName.trim();
   const account = normalizeAccount(record.startName);
   const highPrivilege = HIGH_PRIVILEGE_ACCOUNTS.has(account);
-  const builtInAccount = SERVICE_ACCOUNTS.has(account);
-  const truncated = /\.\.\.$/.test(command) || /\u2026$/.test(command);
-  const { executable, unbalancedQuote } = executableFromCommand(command);
-  const collectedExecutable = nestedText(record.binary, ["ExpandedPath", "FullName"]);
-  const normalizedExecutable = (collectedExecutable || executable).replaceAll("/", "\\");
-  const image = basename(normalizedExecutable);
+  const builtInAccount = SERVICE_ACCOUNTS.has(account) || account.startsWith("nt service\\");
+  const truncated = /(?:\.\.\.|\u2026)$/.test(command);
+  const parsed = executableFromCommand(command);
+  const unbalancedQuote = !truncated && parsed.unbalancedQuote;
+  const executable = parsed.executable.replaceAll("/", "\\");
+  const image = basename(executable);
   const lowerCommand = command.toLowerCase();
 
   if (!command) {
-    addSignal(signals, "missing-path", 0, "The service inventory did not include a command line, so its image cannot be assessed.");
+    addSignal(signals, "missing-path", 0, "The table did not include a command line, so the image is unknown.");
   }
   if (truncated) {
-    addSignal(signals, "truncated-path", 0, "Format-Table replaced part of the command line with an ellipsis. Recollect as JSON or CSV before judging this row.");
+    addSignal(signals, "truncated-path", 0, "PowerShell replaced part of the command line with an ellipsis. Confirm the full PathName before judging this row.");
   }
   if (unbalancedQuote) {
-    addSignal(signals, "unbalanced-quote", 30, "The command begins with a quote but has no closing quote in the supplied value.");
+    addSignal(signals, "unbalanced-quote", 0, "The supplied command begins with a quote but has no closing quote. Confirm the complete PathName.");
   }
 
-  const pathEvidenceUsable = command && !truncated && !unbalancedQuote;
+  const pathEvidenceUsable = Boolean(command) && !truncated && !unbalancedQuote;
   if (pathEvidenceUsable) {
-    if (/^\\\\/.test(normalizedExecutable)) {
-      addSignal(signals, "network-path", 65, "Windows must retrieve the service image from a UNC path. Confirm why a boot or background service depends on a remote share.");
-    } else if (!isAbsoluteWindowsPath(normalizedExecutable)) {
-      addSignal(signals, "relative-path", 55, "Windows must resolve this image from environment or working-directory state. Record the resolved file before trusting the service.");
+    if (DEVICE_PATH.test(executable)) {
+      addSignal(signals, "device-path", 45, "Device and extended-length paths bypass ordinary path presentation. Resolve the exact target and compare it with the installed product.");
     }
-    if (USER_WRITABLE_LOCATION.test(normalizedExecutable)) {
-      addSignal(signals, "user-writable-location", 75, "The image sits under a user profile or another commonly user-controlled directory. Check the file and parent-directory ACLs.");
+    else if (/^\\\\/.test(executable)) {
+      addSignal(signals, "network-path", 55, "The service image is retrieved from a UNC share. Confirm the share, availability, and intended trust boundary.");
     }
-    if (TEMPORARY_LOCATION.test(normalizedExecutable)) {
-      addSignal(signals, "temporary-location", 65, "Long-lived services rarely need to execute from a temporary directory. Verify provenance and persistence intent.");
+    else if (ENVIRONMENT_PATH.test(executable)) {
+      addSignal(signals, "environment-path", 40, "The table contains an unexpanded environment variable. Resolve it in the service context before comparing the path.");
     }
-    if (hasUnquotedSpaceRisk(command, normalizedExecutable) && highPrivilege) {
-      addSignal(signals, "unquoted-path", 25, "The privileged command is unquoted and its executable path contains spaces. This is not proof of malware or exploitability; the collector must find a writable candidate first.");
+    else if (!isAbsoluteWindowsPath(executable)) {
+      addSignal(signals, "relative-path", 45, "Windows must resolve this image from search or working-directory state. Confirm the full resolved path.");
+    }
+
+    if (USER_WRITABLE_LOCATION.test(executable)) {
+      addSignal(signals, "user-writable-location", 70, "The image is under a user profile or Public directory. Confirm the intended owner and installation source.");
+    }
+    if (PROGRAMDATA_LOCATION.test(executable)) {
+      addSignal(signals, "programdata-location", 25, "ProgramData is commonly used by legitimate software and persistence alike. Attribute the file to an installed product.");
+    }
+    if (TEMPORARY_LOCATION.test(executable)) {
+      addSignal(signals, "temporary-location", 60, "Long-lived services rarely need to execute from a temporary directory. Confirm provenance and persistence intent.");
+    }
+    if (PERSISTENCE_PRONE_LOCATION.test(executable)) {
+      addSignal(signals, "persistence-prone-location", 60, "The image is under a recycle, task, spool, or web-content directory that is unusual for a service image.");
+    }
+    if (/(?:^|\\)\.\.(?:\\|$)/.test(executable)) {
+      addSignal(signals, "path-traversal", 35, "Canonicalize the image path before comparing it with a package or host baseline.");
+    }
+    if (hasAlternateDataStream(executable)) {
+      addSignal(signals, "alternate-data-stream", 70, "The image appears to name a file stream rather than an ordinary file path. Confirm the resolved target.");
+    }
+    if (UNICODE_DIRECTION_CONTROL.test(command)) {
+      addSignal(signals, "unicode-control", 80, "A direction-control character can disguise the displayed filename. Inspect the raw value and file name carefully.");
+    }
+    if (DOUBLE_EXTENSION.test(image)) {
+      addSignal(signals, "double-extension", 60, "The executable name places a document or archive extension before its executable suffix.");
+    }
+    if (NON_SERVICE_SUFFIX.test(image)) {
+      addSignal(signals, "non-service-payload", 55, "The configured target is a document, image, or archive rather than a normal service image.");
+    }
+    if (MASQUERADING_IMAGES.has(image)) {
+      addSignal(signals, "masquerading-image", 75, "The image name closely imitates a familiar Windows binary. Verify the exact spelling and origin.");
+    }
+    if (hasUnquotedSpaceRisk(command, executable) && highPrivilege) {
+      addSignal(signals, "unquoted-path", 35, "The LocalSystem command is unquoted and its image path contains spaces. The table alone does not establish exploitability; inspect the resolved path separately.");
     }
     if (PROXY_OR_SCRIPT_HOSTS.has(image)) {
-      addSignal(signals, "script-host", 45, "The service starts through a command shell, script host, or proxy binary. Review the complete arguments and every referenced payload.");
+      addSignal(signals, "script-host", 40, "The service starts through a shell, script host, or proxy binary. Review the full arguments and referenced payload.");
     }
-    if (DOWNLOAD_BEHAVIOR.test(lowerCommand)) {
-      addSignal(signals, "encoded-or-download-command", 80, "The command line contains encoded execution or network retrieval syntax. Capture the full command and investigate its origin.");
+    if (DOWNLOAD_BEHAVIOR.test(command)) {
+      addSignal(signals, "encoded-or-download-command", 75, "The command contains encoded execution or network retrieval syntax. Capture and attribute the complete command.");
     }
-    if (SCRIPT_SUFFIX.test(normalizedExecutable) || SCRIPT_SUFFIX.test(command)) {
-      addSignal(signals, "script-payload", 45, "The service ultimately points to a script. Review the script, interpreter, imports, and writable dependencies.");
+    if (SCRIPT_SUFFIX.test(executable) || SCRIPT_SUFFIX.test(command)) {
+      addSignal(signals, "script-payload", 45, "The service points to a script. Review the script and every referenced dependency.");
     }
-    if (/(?:^|\\)\.\.(?:\\|$)/.test(normalizedExecutable)) {
-      addSignal(signals, "path-traversal", 30, "Canonicalize the executable path before comparing it with a package or host baseline.");
+    if (/(?:-(?:windowstyle|w)\s+hidden\b|\/min\b)/i.test(command)) {
+      addSignal(signals, "hidden-window", 25, "The command explicitly requests hidden or minimized execution.");
+    }
+    if (/(?:-(?:executionpolicy|ep)\s+(?:bypass|unrestricted)\b)/i.test(command)) {
+      addSignal(signals, "policy-bypass", 35, "The command relaxes PowerShell execution policy for this launch.");
+    }
+    if (/(?:^|\s)(?:-c|-command|\/c|\/k)(?:\s|$)/i.test(command)) {
+      addSignal(signals, "inline-command", 35, "A shell or interpreter receives command text directly on its command line.");
+    }
+    if (/(?:&&|\|\||\s\|\s|(?:^|\s)[<>]{1,2}(?:\s|$))/.test(command)) {
+      addSignal(signals, "command-chaining", 45, "The command line chains commands, pipes output, or redirects data. Review the complete execution sequence.");
     }
 
     const expectedImages = EXPECTED_SYSTEM_IMAGES.get(record.name.toLowerCase());
-    if (expectedImages && image && (!expectedImages.has(image) || !isCanonicalBaselineImage(normalizedExecutable, image))) {
-      addSignal(signals, "unexpected-system-service-image", 85, `This built-in service name normally uses ${[...expectedImages].join(" or ")} from its standard Windows system directory, not ${normalizedExecutable}. Confirm the service registry entry and file provenance.`);
+    if (expectedImages && image && (!expectedImages.has(image) || !isCanonicalBaselineImage(executable, image))) {
+      addSignal(signals, "unexpected-system-service-image", 85, `This built-in service normally uses ${[...expectedImages].join(" or ")} from its standard Windows directory, not ${executable}.`);
     }
 
-    if (
-      highPrivilege &&
-      STANDARD_PROGRAM_LOCATION.test(normalizedExecutable) &&
-      !/^\w:\\windows\\/i.test(normalizedExecutable)
-    ) {
-      addSignal(signals, "privileged-third-party", 12, "A third-party image runs as LocalSystem. This is common, but it gives the service a large trust boundary.");
-    }
-  }
-
-  if (record.auditEnriched) {
-    const binaryExists = nestedBoolean(record.binary, ["Exists"]);
-    const binaryCanReplace = nestedBoolean(record.binary, ["CanReplace"]);
-    const binaryFileAcl = objectProperty(record.binary, ["FileAcl"]);
-    const binaryParentAcl = objectProperty(record.binary, ["ParentAcl"]);
-
-    if (record.binary && !binaryExists) {
-      addSignal(signals, "binary-missing", 65, `The configured image was not found at ${nestedText(record.binary, ["ExpandedPath", "InputPath"]) || "the resolved path"}. Confirm path expansion and whether the service can still be triggered.`);
-    }
-    if (record.binary && (binaryCanReplace || nestedBoolean(binaryFileAcl, ["CanWrite"]))) {
-      addSignal(signals, "binary-writable", 100, "A matching allow ACE gives the current user or one of its groups enough access to write, delete, or replace the configured image. Verify the matching ACE before changing anything.");
-    }
-    else if (record.binary && nestedBoolean(binaryParentAcl, ["CanCreateFiles"])) {
-      addSignal(signals, "binary-directory-writable", 45, "The current token can create files in the image directory. This does not prove binary replacement, but it matters for an evidenced DLL or side-loading path.");
-    }
-
-    if (nestedBoolean(record.serviceSecurity, ["CanChangeConfig"])) {
-      addSignal(signals, "service-change-config", 100, "The service DACL gives the current token SERVICE_CHANGE_CONFIG, GENERIC_WRITE, or GENERIC_ALL. That can redirect a privileged service when its trigger is available.");
-    }
-    if (nestedBoolean(record.serviceSecurity, ["CanWriteSecurity"])) {
-      addSignal(signals, "service-security-writable", 95, "The service DACL gives the current token WRITE_DAC, WRITE_OWNER, or GENERIC_ALL. The service permissions themselves can be changed.");
-    }
-    if (
-      nestedBoolean(record.serviceSecurity, ["CanStart"]) &&
-      nestedBoolean(record.serviceSecurity, ["CanStop"]) &&
-      !nestedBoolean(record.serviceSecurity, ["CanChangeConfig"])
-    ) {
-      addSignal(signals, "service-control", 12, "The current token can start and stop this service. That is useful only when another finding provides a controlled image or configuration path.");
-    }
-
-    const registryAcl = objectProperty(record.registry, ["Acl"]);
-    const parametersAcl = objectProperty(record.registry, ["ParametersAcl"]);
-    if (nestedBoolean(registryAcl, ["CanWrite"]) || nestedBoolean(parametersAcl, ["CanWrite"])) {
-      addSignal(signals, "service-registry-writable", 100, "The current token can write the service key or its Parameters key. ImagePath, ServiceDll, or related configuration may be controllable.");
-    }
-
-    const serviceDllPath = nestedText(record.serviceDll, ["ExpandedPath", "InputPath"]);
-    if (record.serviceDll && !nestedBoolean(record.serviceDll, ["Exists"])) {
-      addSignal(signals, "service-dll-missing", 65, `The configured hosted DLL was not found at ${serviceDllPath || "the resolved path"}. Check whether the service host still attempts to load it.`);
-    }
-    if (
-      record.serviceDll &&
-      (nestedBoolean(record.serviceDll, ["CanReplace"]) || nestedBoolean(objectProperty(record.serviceDll, ["FileAcl"]), ["CanWrite"]))
-    ) {
-      addSignal(signals, "service-dll-writable", 100, "The current token can write, delete, or replace the DLL loaded by this service host.");
-    }
-    else if (record.serviceDll && nestedBoolean(objectProperty(record.serviceDll, ["ParentAcl"]), ["CanCreateFiles"])) {
-      addSignal(signals, "service-dll-directory-writable", 55, "The current token can create files beside the hosted DLL. Confirm the exact DLL search behavior before treating this as execution.");
-    }
-
-    const writableCandidates = writableUnquotedCandidates(record);
-    if (writableCandidates.length) {
-      const examples = writableCandidates.slice(0, 3).map((candidate) => nestedText(candidate, ["Path"])).filter(Boolean);
-      addSignal(signals, "unquoted-path-exploitable", 100, `The current token can create or replace ${examples.join(", ") || "an earlier executable candidate"}. This turns the unquoted path into a concrete service lead.`);
-    }
-
-    const signatureStatus = nestedText(record.binary, ["SignatureStatus"]).toLowerCase();
-    if (["hashmismatch", "nottrusted", "unknownerror"].includes(signatureStatus)) {
-      addSignal(signals, "invalid-signature", 70, `Authenticode returned ${signatureStatus}. Compare the hash and signer with a trusted copy before using the file.`);
-    }
-    else if (signatureStatus === "notsigned" && highPrivilege && !/^\w:\\windows\\/i.test(normalizedExecutable)) {
-      addSignal(signals, "unsigned-privileged-image", 20, "A non-Windows image running in a privileged service has no Authenticode signature. Many legitimate utilities are unsigned, so confirm its product and hash.");
-    }
-
-    const registryImagePath = nestedText(record.registry, ["ImagePath"]);
-    if (
-      registryImagePath &&
-      command &&
-      normalizedCommand(registryImagePath) !== normalizedCommand(command)
-    ) {
-      addSignal(signals, "registry-image-mismatch", 55, "The ImagePath read from the service registry key differs from the CIM PathName. Recollect the service and confirm which configuration the Service Control Manager uses.");
-    }
-
-    const failureCommand = nestedText(record.registry, ["FailureCommand"]);
-    if (failureCommand) {
-      const weight = DOWNLOAD_BEHAVIOR.test(failureCommand) || PROXY_OR_SCRIPT_HOSTS.has(basename(executableFromCommand(failureCommand))) ? 75 : 45;
-      addSignal(signals, "failure-command", weight, `The failure configuration starts ${failureCommand}. Check its file, arguments, ACLs, and whether the current token can trigger a failure.`);
-    }
-
-    if (record.desktopInteract && highPrivilege) {
-      addSignal(signals, "interactive-service", 15, "This privileged service has DesktopInteract enabled. Confirm why it needs an interactive desktop and whether the setting matches the host baseline.");
-    }
-
-    if (record.auditErrors.length) {
-      addSignal(signals, "audit-incomplete", 0, `${record.auditErrors.length} collection ${record.auditErrors.length === 1 ? "check failed" : "checks failed"}. Treat absent evidence as unknown, not safe.`);
+    if (highPrivilege && STANDARD_PROGRAM_LOCATION.test(executable)) {
+      addSignal(signals, "privileged-third-party", 12, "A third-party image runs as LocalSystem. This is common, but the service has a large trust boundary.");
     }
   }
 
   if (record.state.toLowerCase() === "stopped" && DEFENSE_SERVICES.has(record.name.toLowerCase())) {
-    addSignal(signals, "defense-service-stopped", 35, "A Windows security service is stopped. Product policy, passive mode, or another security product may explain this state; compare it with the host baseline.");
+    addSignal(signals, "defense-service-stopped", 30, "A Windows security service is stopped. Product policy, passive mode, or another security product may explain this state.");
   }
-
   if (record.startName && !builtInAccount) {
-    addSignal(signals, "custom-account", 5, "A named local, domain, virtual, or managed account owns this service boundary. Confirm the account is intended and least-privileged.");
+    addSignal(signals, "custom-account", 5, "A named account owns this service boundary. Confirm that the identity is intended and least-privileged.");
   }
 
-  const score = Math.min(100, signals.reduce((total, signal) => total + signal.weight, 0));
-  const evidenceLimited = !command || truncated || unbalancedQuote || (record.auditEnriched && !record.auditComplete);
+  const evidenceLimited = !command || truncated || unbalancedQuote;
+  let score = signals.reduce((total, signal) => total + signal.weight, 0);
+  if (!evidenceLimited && signals.some((signal) => signal.weight > 0)) {
+    if (highPrivilege) score += 8;
+    if (record.state.toLowerCase() === "running") score += 4;
+    if (/^(?:auto|automatic|automatic \(delayed start\))$/i.test(record.startMode)) score += 4;
+  }
+  score = Math.min(100, score);
+
   let priority;
-  if (score >= 70) priority = "priority";
+  if (evidenceLimited) priority = "unclassified";
+  else if (score >= 70) priority = "priority";
   else if (score >= 35) priority = "investigate";
-  else if (evidenceLimited) priority = "unclassified";
   else if (score > 0) priority = "context";
-  else if (
-    isCanonicalBaselineImage(normalizedExecutable, image) ||
-    (
-      record.auditEnriched &&
-      record.auditComplete &&
-      isMicrosoftSigned(record.binary) &&
-      /^\w:\\windows\\/i.test(normalizedExecutable)
-    )
-  ) priority = "baseline";
+  else if (isCanonicalBaselineImage(executable, image)) priority = "baseline";
   else priority = "context";
 
   const escapedName = record.name.replaceAll("'", "''");
   return {
     ...record,
-    executable: normalizedExecutable,
+    executable,
     image,
     signals,
     score,
     priority,
     evidenceLimited,
     followUp: record.name
-      ? record.auditEnriched
-        ? `sc.exe qc "${record.name.replaceAll('"', '""')}"\nsc.exe sdshow "${record.name.replaceAll('"', '""')}"\nGet-Acl -LiteralPath 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\${escapedName}' | Format-List Owner,AccessToString`
-        : `Get-CimInstance Win32_Service -Filter "Name='${escapedName}'" | Format-List Name,DisplayName,State,StartMode,StartName,PathName,ProcessId`
+      ? `Get-CimInstance Win32_Service -Filter "Name='${escapedName}'" | Format-List Name, State, StartName, PathName`
       : "",
   };
 }
@@ -586,7 +455,11 @@ export function reviewServiceOutput(input) {
   const records = parsed.records
     .filter((record) => record.name || record.pathName)
     .map(classify)
-    .sort((left, right) => PRIORITY_ORDER[left.priority] - PRIORITY_ORDER[right.priority] || right.score - left.score || left.name.localeCompare(right.name));
+    .sort((left, right) =>
+      PRIORITY_ORDER[left.priority] - PRIORITY_ORDER[right.priority] ||
+      right.score - left.score ||
+      left.name.localeCompare(right.name),
+    );
 
   const counts = { priority: 0, investigate: 0, context: 0, unclassified: 0, baseline: 0 };
   for (const record of records) counts[record.priority] += 1;
@@ -596,14 +469,5 @@ export function reviewServiceOutput(input) {
     records,
     counts,
     limitedEvidenceCount: records.filter((record) => record.evidenceLimited).length,
-    auditMetadata: parsed.auditMetadata ?? null,
-    coverage: {
-      enrichedRecords: records.filter((record) => record.auditEnriched).length,
-      completeRecords: records.filter((record) => record.auditComplete).length,
-      partialRecords: records.filter((record) => record.auditEnriched && !record.auditComplete).length,
-      services: records.filter((record) => record.kind.toLowerCase() !== "driver").length,
-      drivers: records.filter((record) => record.kind.toLowerCase() === "driver").length,
-      collectorErrors: parsed.auditMetadata?.collectorErrors?.length ?? 0,
-    },
   };
 }

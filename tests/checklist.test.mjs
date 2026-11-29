@@ -257,7 +257,7 @@ test("the Windows application lane maps a product to a privileged DLL consumer",
   }
 });
 
-test("the Windows lane carries a CMD shell into application attribution", async () => {
+test("the Windows application lane supports PowerShell and CMD shells", async () => {
   const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
   const identify = checklist.tasks.find(({ id }) => id === "WIN-01");
   const inspectPath = checklist.tasks.find(({ id }) => id === "WIN-16");
@@ -277,7 +277,10 @@ test("the Windows lane carries a CMD shell into application attribution", async 
   assert.match(identify.working, /Do not use `setx`/);
   assert.doesNotMatch(identify.working, /At a CMD prompt, record the shell/);
   assert.match(inspectPath.working, /dir "C:\\Program Files" \/ad \/b/);
+  assert.match(chooseLead.working, /Get-CimInstance Win32_Service -Filter "Name='\$serviceName'"/);
+  assert.match(chooseLead.working, /Select-Object Name, DisplayName, State, StartMode, StartName, ProcessId, PathName/);
   assert.match(chooseLead.working, /sc\.exe query state= all/);
+  assert.match(chooseLead.working, /sc\.exe qc "<SERVICE_NAME>"/);
   assert.match(chooseLead.working, /CurrentVersion\\Run/);
   assert.match(inventory.working, /reg\.exe query "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall"/);
   assert.match(consumer.working, /sc\.exe queryex/);
@@ -302,7 +305,7 @@ test("the Windows privilege lane explains where evidence placeholders come from"
   assert.match(chooseLead.working, /Use the service name, not its display name/);
   assert.match(chooseLead.working, /PaperStream example is `FJTWSVIC`/);
   assert.match(inventory.working, /full `HKEY\.\.\.` product-key line/);
-  assert.match(consumer.working, /<PID_FROM_QUERYEX>/);
+  assert.match(consumer.working, /<SERVICE_PID>/);
   assert.match(consumer.working, /value of `0` means the service is not running/);
   assert.match(dllLoad.working, /joined with `<DLL_NAME>`/);
   assert.match(dllLoad.working, /If the trigger is a pipe message/);

@@ -1226,6 +1226,9 @@ dir "C:\Program Files (x86)" /ad /b
 
 ## WIN-02. Choose one Windows lead without overwriting a scan file
 
+Choose the block that matches the current shell. Both blocks enumerate services,
+scheduled tasks and autoruns before the same candidate ACL check.
+
 Carry values forward from the enumeration output instead of inventing them:
 
 | Blank | Copy from |
@@ -1242,15 +1245,16 @@ schtasks.exe /query /fo LIST /v
 Get-CimInstance Win32_StartupCommand | Select-Object Name, Command, User, Location
 ```
 
-From CMD, run the same service inventory through an explicit PowerShell path:
+For one service candidate, query its configuration by service name. `Get-Service`
+does not include the executable path or service account:
 
-```cmd
-"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -Command "Get-CimInstance Win32_Service | Select-Object Name,State,StartName,PathName | Format-Table -AutoSize"
+```powershell
+$serviceName = '<SERVICE_NAME>'
+Get-CimInstance Win32_Service -Filter "Name='$serviceName'" |
+  Select-Object Name, DisplayName, State, StartMode, StartName, ProcessId, PathName
 ```
 
-If PowerShell is absent or blocked, stay in CMD. Enumerate names first, then
-inspect only a service or task that looks non-standard. Read the two common
-autorun keys without recursing the registry:
+CMD:
 
 ```cmd
 %SystemRoot%\System32\sc.exe query state= all
@@ -1502,7 +1506,7 @@ Fill each blank from the named result:
 | --- | --- |
 | `<INSTALL_DIRECTORY>` | `InstallLocation` from WIN-06, or the parent directory containing `<EXACT_EXE>`. Use the directory, not the executable. |
 | `<SERVICE_NAME>` | The service name confirmed in WIN-02 or the reviewed advisory. |
-| `<PID_FROM_QUERYEX>` | The numeric `PID` printed by `sc.exe queryex`. A value of `0` means the service is not running, so skip the PID lookup. |
+| `<SERVICE_PID>` | `ProcessId` from the PowerShell service query, or `PID` from `sc.exe queryex`. A value of `0` means the service is not running, so skip the PID lookup. |
 | `<CANDIDATE_PATH_DIRECTORY>` | The one directory in the reviewed DLL search order that the current token can write. Do not substitute an unrelated writable directory. |
 
 Find services and running processes whose path belongs to the application:
@@ -1510,17 +1514,18 @@ Find services and running processes whose path belongs to the application:
 PowerShell:
 
 ```powershell
+$serviceName = '<SERVICE_NAME>'
 Get-CimInstance Win32_Service |
   Where-Object { $_.PathName -like '*<INSTALL_DIRECTORY>*' } |
-  Select-Object Name, State, StartName, ProcessId, PathName
+  Select-Object Name, State, StartMode, StartName, ProcessId, PathName
 Get-CimInstance Win32_Process |
   Where-Object { $_.ExecutablePath -like '*<INSTALL_DIRECTORY>*' } |
   Select-Object Name, ProcessId, ExecutablePath, CommandLine
-sc.exe qc '<SERVICE_NAME>'
+Get-CimInstance Win32_Service -Filter "Name='$serviceName'" |
+  Select-Object Name, DisplayName, State, StartMode, StartName, ProcessId, PathName
 ```
 
-CMD can map a known service to its account, binary path and PID without
-PowerShell:
+CMD:
 
 ```cmd
 %SystemRoot%\System32\sc.exe qc "<SERVICE_NAME>"
@@ -1530,7 +1535,7 @@ PowerShell:
 After `queryex` prints a non-zero PID, copy that number into the next command:
 
 ```cmd
-%SystemRoot%\System32\tasklist.exe /svc /fi "PID eq <PID_FROM_QUERYEX>"
+%SystemRoot%\System32\tasklist.exe /svc /fi "PID eq <SERVICE_PID>"
 ```
 
 For a DLL search-order candidate, read the machine path in its actual order and
@@ -7110,9 +7115,8 @@ route recurses the drive.
 
 ## WIN-02. What decides this step?
 
-Use PowerShell directly, call it by absolute path from CMD, or stay with the
-bounded CMD fallbacks. All three routes select one candidate path before ACL
-review.
+Choose the PowerShell or CMD block. Both enumerate the same lead types and
+select one candidate path before ACL review.
 
 ## WIN-03. What decides this step?
 

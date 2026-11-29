@@ -409,7 +409,7 @@ Domain.
 
 ### Sidebar sections
 
-The sidebar groups its 47 modules under eight collapsible sections. Sidebar
+The sidebar groups its 48 modules under eight collapsible sections. Sidebar
 order and the home directory are generated from the same phase list, and
 generation fails on a missing or duplicated module.
 

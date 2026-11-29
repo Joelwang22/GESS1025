@@ -25,7 +25,7 @@ path.
 
 ## Positioning
 
-Forty-seven modules are grouped by the box's phase order: Enumeration, Services,
+Forty-eight modules are grouped by the box's phase order: Enumeration, Services,
 Web, Session, Host, Privilege, Domain and Movement. Linux and Windows sit under
 Privilege as parallel lanes, each carrying host context and escalation, so the
 domain is not treated as a Windows-only phase. Each service owns exactly one

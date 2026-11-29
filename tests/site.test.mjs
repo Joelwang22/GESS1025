@@ -146,8 +146,8 @@ test("the home page is the module directory; the old directory URL forwards to i
   assert.match(moved, /\[home page\]\(\.\.\/\)/);
   assert.match(moved, /search: false/);
   assert.doesNotMatch(moved, /<TaskDirectory/);
-  assert.match(source, /edf14212ce4c3e50163f041877e3cfc8c1076a78e9ff1ab4392af6b958010da6/);
-  assert.match(source, /Published pages \| 226/);
+  assert.match(source, /9313e5a2e2475225726371664e392cecf097ea09793c3df431350a9c3732f350/);
+  assert.match(source, /Published pages \| 232/);
 });
 
 test("publishes one 20-page Linux privilege operator module", async () => {
@@ -293,8 +293,8 @@ test("generates every public page, module, and LNX compatibility URL", async () 
     text("site/generated/tasks/lnx-01.md"),
   ]);
 
-  assert.equal(taskFiles.length, 236);
-  assert.equal(moduleFiles.length, 47);
+  assert.equal(taskFiles.length, 242);
+  assert.equal(moduleFiles.length, 48);
   assert.match(net01, /^# NET-01\. Check connectivity/m);
   assert.match(net01, /## Explanations and troubleshooting/);
   assert.match(net05, /Next: \[WEB-01\]\(\.\/web-01\)/);
@@ -417,10 +417,10 @@ test("names modules with an explicit acronym-correct display map", async () => {
     (match) => match[1],
   );
 
-  assert.equal(indexNames.length, 47);
+  assert.equal(indexNames.length, 48);
   const sidebarNames = sidebar.flatMap((section) => section.items.map(({ text: label }) => label));
   assert.deepEqual(sidebarNames.sort(), [...indexNames].sort());
-  for (const name of ["HTTP", "AD", "Linux", "Windows", "DNS", "NFS", "SNMP", "MSSQL", "Oracle", "PostgreSQL", "MySQL", "FTP", "SMB", "SSH", "Shell", "Transfer", "SQL continuation", "Mail", "RDP", "Docker", "Jenkins", "Generic service"]) {
+  for (const name of ["HTTP", "AD", "Linux", "Windows", "DNS", "NFS", "SNMP", "H2", "MSSQL", "Oracle", "PostgreSQL", "MySQL", "FTP", "SMB", "SSH", "Shell", "Transfer", "SQL continuation", "Mail", "RDP", "Docker", "Jenkins", "Generic service"]) {
     assert.ok(indexNames.includes(name), name);
   }
   const httpModule = await text("site/generated/modules/http.md");
@@ -437,12 +437,12 @@ test("emits a complete public catalog with source provenance", async () => {
   assert.equal(generatedCatalog.edition, manifest.edition);
   assert.equal(generatedCatalog.sourceDigest, manifest.sourceDigest);
   assert.equal(generatedCatalog.snapshotSha256, manifest.snapshotSha256);
-  assert.equal(generatedCatalog.moduleCount, 47);
-  assert.equal(generatedCatalog.taskCount, 226);
-  assert.equal(generatedCatalog.sourceModuleCount, 48);
-  assert.equal(generatedCatalog.sourceTaskCount, 231);
+  assert.equal(generatedCatalog.moduleCount, 48);
+  assert.equal(generatedCatalog.taskCount, 232);
+  assert.equal(generatedCatalog.sourceModuleCount, 49);
+  assert.equal(generatedCatalog.sourceTaskCount, 237);
   assert.equal(sidebar.flatMap((section) => section.items).length, generatedCatalog.modules.length);
-  assert.equal(new Set(generatedCatalog.tasks.map(({ id }) => id)).size, 226);
+  assert.equal(new Set(generatedCatalog.tasks.map(({ id }) => id)).size, 232);
   assert.ok(!generatedCatalog.tasks.some(({ id }) => id.startsWith("LNX-")));
   assert.deepEqual(
     generatedCatalog.tasks.filter(({ id }) => id.startsWith("LPRIV-")).map(({ id }) => id),
@@ -1574,7 +1574,7 @@ test("the task list keeps every task without directory controls", async () => {
   // The server-rendered task list keeps every published task in module order.
   const html = await text("site/.vitepress/dist/index.html");
   const directoryHtml = html.slice(html.indexOf('class="directory"'), html.indexOf('id="module-summary"'));
-  assert.equal(new Set([...directoryHtml.matchAll(/generated\/tasks\/([a-z0-9-]+)\.html/g)].map(([, id]) => id)).size, 226);
+  assert.equal(new Set([...directoryHtml.matchAll(/generated\/tasks\/([a-z0-9-]+)\.html/g)].map(([, id]) => id)).size, 232);
   assert.doesNotMatch(directoryHtml, /All 215 tasks|Directory layout|aria-pressed/);
 });
 

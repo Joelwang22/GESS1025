@@ -1,6 +1,6 @@
 # OSCP checklist
 
-A command-first website for use beside a terminal. Forty-seven modules follow the
+A command-first website for use beside a terminal. Forty-eight modules follow the
 box's phase order from enumeration through service lanes, session, host,
 privilege, domain and pivoting. Each service owns one module and its scan ports,
 and the home page has a generated port index. Linux and Windows are parallel

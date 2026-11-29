@@ -13,12 +13,12 @@ checkout. `pnpm stamp` re-pins the hash and counts after an intentional edit.
 | Field | Value |
 | --- | --- |
 | Edition | `2026-11-21.working.132` |
-| Snapshot tasks | 231 |
-| Snapshot modules | 48 |
-| Published pages | 226 |
-| Published modules | 47 |
+| Snapshot tasks | 237 |
+| Snapshot modules | 49 |
+| Published pages | 232 |
+| Published modules | 48 |
 | Imported | 2026-11-23 |
-| Snapshot SHA-256 | `edf14212ce4c3e50163f041877e3cfc8c1076a78e9ff1ab4392af6b958010da6` |
+| Snapshot SHA-256 | `9313e5a2e2475225726371664e392cecf097ea09793c3df431350a9c3732f350` |
 | Printed source digest | `ecec4118a4af2cf2dc8f29b82712febe898620d82e82079be85ef91df4a5a731` |
 
 The snapshot's edition heading carries this note, reproduced exactly:

@@ -133,13 +133,20 @@ const EXPECTED_SYSTEM_ACCOUNT_CLASSES = new Map([
 ]);
 
 const PROXY_OR_SCRIPT_HOSTS = new Set([
+  "bash.exe",
   "cmd.exe",
   "cscript.exe",
   "mshta.exe",
+  "node.exe",
+  "perl.exe",
   "powershell.exe",
   "pwsh.exe",
+  "python.exe",
+  "python3.exe",
   "regsvr32.exe",
+  "ruby.exe",
   "rundll32.exe",
+  "sh.exe",
   "wscript.exe",
 ]);
 
@@ -182,7 +189,7 @@ const EXECUTABLE_SUFFIXES = "exe|com|scr|bat|cmd|ps1|vbs|vbe|js|jse|hta|dll|sys|
 const SCRIPT_SUFFIX = /\.(?:bat|cmd|hta|js|jse|ps1|vbs|vbe|wsf)(?:\s|$)/i;
 const NON_SERVICE_SUFFIX = /\.(?:doc|docx|xls|xlsx|ppt|pptx|pdf|txt|jpg|jpeg|png|gif|zip|rar|7z)$/i;
 const DOUBLE_EXTENSION = /\.(?:docx?|xlsx?|pptx?|pdf|txt|jpe?g|png|gif|zip|rar|7z)\.(?:exe|com|scr|bat|cmd|ps1|vbs|js)$/i;
-const DOWNLOAD_BEHAVIOR = /(?:-enc(?:odedcommand)?\b|frombase64string\b|downloadstring\b|invoke-webrequest\b|\biwr\b|\bcurl(?:\.exe)?\b|\bwget(?:\.exe)?\b|https?:\/\/)/i;
+const DOWNLOAD_BEHAVIOR = /(?:-enc(?:odedcommand)?\b|frombase64string\b|downloadstring\b|invoke-webrequest\b|\biwr\b|\bcurl(?:\.exe)?\b|\bwget(?:\.exe)?\b)/i;
 const USER_WRITABLE_LOCATION = /^(?:[a-z]:\\users\\|[a-z]:\\documents and settings\\|%(?:appdata|localappdata|userprofile|public|temp|tmp)%\\)/i;
 const PROGRAMDATA_LOCATION = /^(?:[a-z]:\\programdata\\|%programdata%\\)/i;
 const TEMPORARY_LOCATION = /(?:^|\\)(?:temp|tmp)(?:\\|$)|^%(?:temp|tmp)%\\/i;
@@ -351,6 +358,19 @@ function executableFromCommand(command) {
   return { executable: value.match(/^\S+/)?.[0] ?? value, unbalancedQuote: false };
 }
 
+function hasUnbalancedDoubleQuotes(value) {
+  let insideQuote = false;
+  for (let index = 0; index < value.length; index += 1) {
+    if (value[index] !== '"') continue;
+    let backslashes = 0;
+    for (let cursor = index - 1; cursor >= 0 && value[cursor] === "\\"; cursor -= 1) {
+      backslashes += 1;
+    }
+    if (backslashes % 2 === 0) insideQuote = !insideQuote;
+  }
+  return insideQuote;
+}
+
 function basename(path) {
   return path.replaceAll("/", "\\").split("\\").filter(Boolean).at(-1)?.toLowerCase() ?? "";
 }
@@ -375,7 +395,12 @@ function isCanonicalBaselineImage(path, image) {
 }
 
 function hasUnquotedSpaceRisk(command, executable) {
-  return Boolean(command) && !command.trimStart().startsWith('"') && /\s/.test(executable) && /^[a-z]:\\/i.test(executable);
+  if (!command || command.trimStart().startsWith('"') || !/^[a-z]:\\/i.test(command)) return false;
+  if (/\s/.test(executable)) return true;
+  const firstSpace = command.search(/\s/);
+  if (firstSpace === -1) return false;
+  const remainder = command.slice(firstSpace + 1).trimStart();
+  return !remainder.startsWith("-") && remainder.includes("\\");
 }
 
 function hasAlternateDataStream(path) {
@@ -413,10 +438,22 @@ function rankRecord(record) {
   else if (score >= 70) priority = "priority";
   else if (score >= 35) priority = "investigate";
   else if (score > 0) priority = "context";
-  else if (isCanonicalBaselineImage(record.executable, record.image)) priority = "baseline";
+  else if (isExpectedSystemServiceImage(record)) priority = "baseline";
   else priority = "context";
 
   return { ...record, score, priority };
+}
+
+function isExpectedSystemServiceImage(record) {
+  const expectedImages = EXPECTED_SYSTEM_IMAGES.get(record.name.toLowerCase());
+  return Boolean(
+    expectedImages?.has(record.image) &&
+    isCanonicalBaselineImage(record.executable, record.image),
+  );
+}
+
+function powerShellSingleQuoted(value) {
+  return `'${String(value).replaceAll("'", "''")}'`;
 }
 
 function classify(record) {
@@ -426,7 +463,7 @@ function classify(record) {
   const highPrivilege = HIGH_PRIVILEGE_ACCOUNTS.has(account);
   const truncated = /(?:\.\.\.|\u2026)$/.test(command);
   const parsed = executableFromCommand(command);
-  const unbalancedQuote = !truncated && parsed.unbalancedQuote;
+  const unbalancedQuote = !truncated && hasUnbalancedDoubleQuotes(command);
   const executable = parsed.executable.replaceAll("/", "\\");
   const image = basename(executable);
   const lowerCommand = command.toLowerCase();
@@ -468,7 +505,8 @@ function classify(record) {
     if (PERSISTENCE_PRONE_LOCATION.test(executable)) {
       addSignal(signals, "persistence-prone-location", 60, "The image is under a recycle, task, spool, or web-content directory that is unusual for a service image.");
     }
-    if (/(?:^|\\)\.\.(?:\\|$)/.test(executable)) {
+    const hasTraversal = /(?:^|\\)\.\.(?:\\|$)/.test(executable);
+    if (hasTraversal) {
       addSignal(signals, "path-traversal", 35, "Canonicalize the image path before comparing it with a package or host baseline.");
     }
     if (hasAlternateDataStream(executable)) {
@@ -504,19 +542,22 @@ function classify(record) {
     if (/(?:-(?:executionpolicy|ep)\s+(?:bypass|unrestricted)\b)/i.test(command)) {
       addSignal(signals, "policy-bypass", 35, "The command relaxes PowerShell execution policy for this launch.");
     }
-    if (/(?:^|\s)(?:-c|-command|\/c|\/k)(?:\s|$)/i.test(command)) {
+    if (PROXY_OR_SCRIPT_HOSTS.has(image) && /(?:^|\s)(?:-c|-command|\/c|\/k)(?:\s|$)/i.test(command)) {
       addSignal(signals, "inline-command", 35, "A shell or interpreter receives command text directly on its command line.");
     }
     if (/(?:&&|\|\||\s\|\s|(?:^|\s)[<>]{1,2}(?:\s|$))/.test(command)) {
       addSignal(signals, "command-chaining", 45, "The command line chains commands, pipes output, or redirects data. Review the complete execution sequence.");
     }
 
-    const expectedImages = EXPECTED_SYSTEM_IMAGES.get(record.name.toLowerCase());
-    if (expectedImages && image && (!expectedImages.has(image) || !isCanonicalBaselineImage(executable, image))) {
-      addSignal(signals, "unexpected-system-service-image", 85, `This built-in service normally uses ${[...expectedImages].join(" or ")} from its standard Windows directory, not ${executable}.`);
-    }
-    if (BASELINE_WINDOWS_IMAGES.has(image) && !isCanonicalBaselineImage(executable, image)) {
-      addSignal(signals, "windows-image-outside-system-directory", 85, `${image} is a familiar Windows image name, but this path is outside its canonical Windows directory.`);
+    const canonicalComparable = /^[a-z]:\\/i.test(executable) && !ENVIRONMENT_PATH.test(executable) && !hasTraversal;
+    if (canonicalComparable) {
+      const expectedImages = EXPECTED_SYSTEM_IMAGES.get(record.name.toLowerCase());
+      if (expectedImages && image && (!expectedImages.has(image) || !isCanonicalBaselineImage(executable, image))) {
+        addSignal(signals, "unexpected-system-service-image", 85, `This built-in service normally uses ${[...expectedImages].join(" or ")} from its standard Windows directory, not ${executable}.`);
+      }
+      if (BASELINE_WINDOWS_IMAGES.has(image) && !isCanonicalBaselineImage(executable, image)) {
+        addSignal(signals, "windows-image-outside-system-directory", 85, `${image} is a familiar Windows image name, but this path is outside its canonical Windows directory.`);
+      }
     }
 
     if (highPrivilege && STANDARD_PROGRAM_LOCATION.test(executable)) {
@@ -551,7 +592,7 @@ function classify(record) {
   }
 
   const evidenceLimited = !command || truncated || unbalancedQuote;
-  const escapedName = record.name.replaceAll("'", "''");
+  const wqlFilter = `Name='${record.name.replaceAll("'", "''")}'`;
   return rankRecord({
     ...record,
     executable,
@@ -559,7 +600,7 @@ function classify(record) {
     signals,
     evidenceLimited,
     followUp: record.name
-      ? `Get-CimInstance Win32_Service -Filter "Name='${escapedName}'" | Format-List Name, State, StartName, PathName`
+      ? `Get-CimInstance Win32_Service -Filter ${powerShellSingleQuoted(wqlFilter)} | Format-List Name, State, StartName, PathName`
       : "",
   });
 }
@@ -580,7 +621,7 @@ function annotateInventory(records) {
     if (
       command &&
       !record.evidenceLimited &&
-      !isCanonicalBaselineImage(record.executable, record.image)
+      !isExpectedSystemServiceImage(record)
     ) {
       const group = commandGroups.get(command) ?? [];
       group.push(record);

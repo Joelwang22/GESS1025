@@ -116,8 +116,8 @@ function onInput() {
 
       <p v-if="result.limitedEvidenceCount" class="service-evidence-note">
         {{ result.limitedEvidenceCount }}
-        {{ result.limitedEvidenceCount === 1 ? "record has" : "records have" }} a missing or
-        truncated command line. Treat it as unknown rather than safe.
+        {{ result.limitedEvidenceCount === 1 ? "record has" : "records have" }} a
+        missing, truncated, or malformed command line. Treat it as unknown rather than safe.
       </p>
 
       <p v-if="result.records.length === 0" class="service-empty">
@@ -126,8 +126,8 @@ function onInput() {
 
       <ol v-else class="service-findings">
         <ServiceReviewFinding
-          v-for="record in findings"
-          :key="`${record.name}-${record.sourceLine ?? record.pathName}`"
+          v-for="(record, index) in findings"
+          :key="`${record.name}-${record.sourceLine ?? 'record'}-${index}`"
           :record="record"
         />
       </ol>
@@ -140,8 +140,8 @@ function onInput() {
         </p>
         <ol class="service-findings">
           <ServiceReviewFinding
-            v-for="record in baseline"
-            :key="`${record.name}-${record.sourceLine ?? record.pathName}`"
+            v-for="(record, index) in baseline"
+            :key="`${record.name}-${record.sourceLine ?? 'record'}-${index}`"
             :record="record"
           />
         </ol>

@@ -46,6 +46,10 @@ test("WIN-02 opens the Windows service reviewer directly", async () => {
     /Get-CimInstance Win32_Service \|[\s\S]*Select-Object Name, State, StartName, PathName/,
   );
   assert.equal(reviewer.match(/<textarea\b/g)?.length, 1);
+  assert.match(reviewer, /missing, truncated, or malformed/);
+  assert.match(reviewer, /v-for="\(record, index\) in findings"/);
+  assert.match(reviewer, /v-for="\(record, index\) in baseline"/);
+  assert.match(reviewer, /:key="`\$\{record\.name\}-\$\{record\.sourceLine \?\? 'record'\}-\$\{index\}`"/);
 
   for (const removedCopy of [
     String.raw`\.ps1`,

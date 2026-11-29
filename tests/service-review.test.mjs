@@ -161,6 +161,28 @@ test("treats a quoted Program Files vendor service as context, not a suspicious 
   assert.deepEqual([...signalIds(record)], ["privileged-third-party"]);
 });
 
+test("does not treat ordinary vendor URLs or config flags as shell behavior", () => {
+  const result = review([
+    {
+      Name: "EndpointAgent",
+      State: "Running",
+      StartName: "LocalSystem",
+      PathName: '"C:\\Program Files\\Vendor\\agent.exe" --endpoint https://example.com/api',
+    },
+    {
+      Name: "ConfigAgent",
+      State: "Running",
+      StartName: "LocalSystem",
+      PathName: '"C:\\Program Files\\Vendor\\agent.exe" -c config.yml',
+    },
+  ]);
+
+  for (const record of result.records) {
+    assert.equal(record.priority, "context");
+    assert.deepEqual([...signalIds(record)], ["privileged-third-party"]);
+  }
+});
+
 test("reports an unquoted privileged path without claiming exploitability", () => {
   const result = review({
     Name: "VendorAgent",
@@ -184,6 +206,29 @@ test("does not run path rules against an ellipsized command", () => {
 
   assert.equal(result.records[0].priority, "unclassified");
   assert.deepEqual([...signalIds(result.records[0])], ["truncated-path"]);
+});
+
+test("keeps any unbalanced command quote unclassified", () => {
+  const result = review({
+    Name: "BrokenVendor",
+    State: "Running",
+    StartName: "LocalSystem",
+    PathName: '"C:\\Program Files\\Vendor\\agent.exe" --name "open',
+  });
+
+  assert.equal(result.records[0].priority, "unclassified");
+  assert.deepEqual([...signalIds(result.records[0])], ["unbalanced-quote"]);
+});
+
+test("recognizes an extensionless unquoted image path with spaces", () => {
+  const result = review({
+    Name: "ExtensionlessVendor",
+    State: "Running",
+    StartName: "LocalSystem",
+    PathName: "C:\\Program Files\\Vendor\\agent --service",
+  });
+
+  assert.ok(signalIds(result.records[0]).has("unquoted-path"));
 });
 
 test("prioritizes encoded shell commands and unexpected built-in images", () => {
@@ -283,6 +328,31 @@ test("flags familiar Windows image names outside their canonical directories", (
   assert.equal(result.records[0].priority, "priority");
 });
 
+test("does not baseline an unknown service merely because it launches svchost", () => {
+  const result = review({
+    Name: "UnknownHostGroup",
+    State: "Running",
+    StartName: "LocalSystem",
+    PathName: "C:\\Windows\\System32\\svchost.exe -k UnknownHostGroup",
+  });
+
+  assert.equal(result.records[0].priority, "context");
+});
+
+test("defers canonical built-in checks for unresolved environment paths", () => {
+  const result = review({
+    Name: "EventLog",
+    State: "Running",
+    StartName: "NT AUTHORITY\\LocalService",
+    PathName: "%SystemRoot%\\System32\\svchost.exe -k LocalServiceNetworkRestricted",
+  });
+  const ids = signalIds(result.records[0]);
+
+  assert.ok(ids.has("environment-path"));
+  assert.ok(!ids.has("unexpected-system-service-image"));
+  assert.ok(!ids.has("windows-image-outside-system-directory"));
+});
+
 test("keeps representative Windows images baseline-looking and VMware contextual", () => {
   const result = review([
     {
@@ -367,13 +437,13 @@ test("annotates exact duplicate third-party command lines but ignores shared Win
       PathName: '"C:\\Program Files\\Vendor\\agent.exe" --service',
     },
     {
-      Name: "SvcHostOne",
+      Name: "BITS",
       State: "Running",
       StartName: "NT AUTHORITY\\LocalService",
       PathName: "C:\\Windows\\System32\\svchost.exe -k netsvcs",
     },
     {
-      Name: "SvcHostTwo",
+      Name: "wuauserv",
       State: "Running",
       StartName: "NT AUTHORITY\\LocalService",
       PathName: "C:\\Windows\\System32\\svchost.exe -k netsvcs",
@@ -383,9 +453,24 @@ test("annotates exact duplicate third-party command lines but ignores shared Win
   for (const name of ["VendorOne", "VendorTwo"]) {
     assert.ok(signalIds(result.records.find((record) => record.name === name)).has("duplicate-command-line"));
   }
-  for (const name of ["SvcHostOne", "SvcHostTwo"]) {
+  for (const name of ["BITS", "wuauserv"]) {
     assert.ok(!signalIds(result.records.find((record) => record.name === name)).has("duplicate-command-line"));
   }
+});
+
+test("renders service names in a PowerShell literal without interpolation", () => {
+  const result = review({
+    Name: "MSSQL$SQLEXPRESS$(Get-Process)'Lab",
+    State: "Running",
+    StartName: "LocalSystem",
+    PathName: '"C:\\Program Files\\Vendor\\agent.exe"',
+  });
+
+  assert.equal(
+    result.records[0].followUp,
+    "Get-CimInstance Win32_Service -Filter 'Name=''MSSQL$SQLEXPRESS$(Get-Process)''''Lab''' | Format-List Name, State, StartName, PathName",
+  );
+  assert.ok(!result.records[0].followUp.includes('-Filter "'));
 });
 
 test("rejects malformed and oversized input", () => {

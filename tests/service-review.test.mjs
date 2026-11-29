@@ -219,6 +219,175 @@ test("treats a stopped defense service as a baseline question, not a verdict", (
   assert.match(signal.detail, /another security product may explain/i);
 });
 
+test("distinguishes local, domain, managed, virtual, and interactive service identities", () => {
+  const result = review([
+    {
+      Name: "LocalDesktopUser",
+      State: "Running",
+      StartName: ".\\tony",
+      PathName: '"C:\\Program Files\\Vendor\\agent.exe"',
+    },
+    {
+      Name: "DomainDesktopUser",
+      State: "Running",
+      StartName: "LAB\\alice",
+      PathName: '"C:\\Program Files\\Vendor\\agent2.exe"',
+    },
+    {
+      Name: "ManagedAccount",
+      State: "Running",
+      StartName: "LAB\\svc_app$",
+      PathName: '"C:\\Program Files\\Vendor\\agent3.exe"',
+    },
+    {
+      Name: "VirtualAccount",
+      State: "Running",
+      StartName: "NT SERVICE\\VendorAgent",
+      PathName: '"C:\\Program Files\\Vendor\\agent4.exe"',
+    },
+  ]);
+
+  const local = signalIds(result.records.find((record) => record.name === "LocalDesktopUser"));
+  assert.ok(local.has("local-user-account"));
+  assert.ok(local.has("interactive-user-account"));
+
+  const domain = signalIds(result.records.find((record) => record.name === "DomainDesktopUser"));
+  assert.ok(domain.has("domain-user-account"));
+  assert.ok(domain.has("interactive-user-account"));
+
+  assert.ok(signalIds(result.records.find((record) => record.name === "ManagedAccount")).has("managed-service-account"));
+  assert.ok(signalIds(result.records.find((record) => record.name === "VirtualAccount")).has("virtual-service-account"));
+});
+
+test("flags a built-in service using an unexpected account", () => {
+  const result = review({
+    Name: "EventLog",
+    State: "Running",
+    StartName: ".\\tony",
+    PathName: "C:\\Windows\\System32\\svchost.exe -k LocalServiceNetworkRestricted",
+  });
+
+  assert.ok(signalIds(result.records[0]).has("unexpected-system-service-account"));
+  assert.equal(result.records[0].priority, "priority");
+});
+
+test("flags familiar Windows image names outside their canonical directories", () => {
+  const result = review({
+    Name: "UpdateHost",
+    State: "Running",
+    StartName: "LocalSystem",
+    PathName: "C:\\ProgramData\\Vendor\\svchost.exe",
+  });
+
+  assert.ok(signalIds(result.records[0]).has("windows-image-outside-system-directory"));
+  assert.equal(result.records[0].priority, "priority");
+});
+
+test("keeps representative Windows images baseline-looking and VMware contextual", () => {
+  const result = review([
+    {
+      Name: "EventLog",
+      State: "Running",
+      StartName: "NT AUTHORITY\\LocalService",
+      PathName: "C:\\Windows\\System32\\svchost.exe -k LocalServiceNetworkRestricted",
+    },
+    {
+      Name: "SamSs",
+      State: "Running",
+      StartName: "LocalSystem",
+      PathName: "C:\\Windows\\System32\\lsass.exe",
+    },
+    {
+      Name: "Spooler",
+      State: "Running",
+      StartName: "LocalSystem",
+      PathName: "C:\\Windows\\System32\\spoolsv.exe",
+    },
+    {
+      Name: "msiserver",
+      State: "Stopped",
+      StartName: "LocalSystem",
+      PathName: "C:\\Windows\\System32\\msiexec.exe /V",
+    },
+    {
+      Name: "VSS",
+      State: "Stopped",
+      StartName: "LocalSystem",
+      PathName: "C:\\Windows\\System32\\vssvc.exe",
+    },
+    {
+      Name: "VMTools",
+      State: "Running",
+      StartName: "LocalSystem",
+      PathName: '"C:\\Program Files\\VMware\\VMware Tools\\vmtoolsd.exe"',
+    },
+  ]);
+
+  for (const name of ["EventLog", "SamSs", "Spooler", "msiserver", "VSS"]) {
+    assert.equal(result.records.find((record) => record.name === name).priority, "baseline", `${name} should be baseline-looking`);
+  }
+  const vmware = result.records.find((record) => record.name === "VMTools");
+  assert.equal(vmware.priority, "context");
+  assert.ok(signalIds(vmware).has("privileged-third-party"));
+});
+
+test("preserves and annotates duplicate service names", () => {
+  const result = review([
+    {
+      Name: "VendorAgent",
+      State: "Running",
+      StartName: "LocalSystem",
+      PathName: '"C:\\Program Files\\Vendor\\agent.exe" --one',
+    },
+    {
+      Name: "vendoragent",
+      State: "Stopped",
+      StartName: "LocalSystem",
+      PathName: '"C:\\Program Files\\Vendor\\agent.exe" --two',
+    },
+  ]);
+
+  assert.equal(result.records.length, 2);
+  assert.ok(result.records.every((record) => signalIds(record).has("duplicate-service-name")));
+  assert.ok(result.records.every((record) => record.priority === "priority"));
+});
+
+test("annotates exact duplicate third-party command lines but ignores shared Windows hosts", () => {
+  const result = review([
+    {
+      Name: "VendorOne",
+      State: "Running",
+      StartName: "LocalSystem",
+      PathName: '"C:\\Program Files\\Vendor\\agent.exe" --service',
+    },
+    {
+      Name: "VendorTwo",
+      State: "Running",
+      StartName: "LocalSystem",
+      PathName: '"C:\\Program Files\\Vendor\\agent.exe" --service',
+    },
+    {
+      Name: "SvcHostOne",
+      State: "Running",
+      StartName: "NT AUTHORITY\\LocalService",
+      PathName: "C:\\Windows\\System32\\svchost.exe -k netsvcs",
+    },
+    {
+      Name: "SvcHostTwo",
+      State: "Running",
+      StartName: "NT AUTHORITY\\LocalService",
+      PathName: "C:\\Windows\\System32\\svchost.exe -k netsvcs",
+    },
+  ]);
+
+  for (const name of ["VendorOne", "VendorTwo"]) {
+    assert.ok(signalIds(result.records.find((record) => record.name === name)).has("duplicate-command-line"));
+  }
+  for (const name of ["SvcHostOne", "SvcHostTwo"]) {
+    assert.ok(!signalIds(result.records.find((record) => record.name === name)).has("duplicate-command-line"));
+  }
+});
+
 test("rejects malformed and oversized input", () => {
   assert.match(reviewServiceOutput("not a service table").error, /No supported service table/);
   assert.match(reviewServiceOutput("x".repeat(SERVICE_REVIEW_MAX_CHARACTERS + 1)).error, /exceeds/);

@@ -25,9 +25,17 @@ export const SERVICE_REVIEW_SIGNAL_LABELS = {
   "inline-command": "Shell or interpreter receives an inline command",
   "command-chaining": "Command line uses chaining, pipes, or redirection",
   "unexpected-system-service-image": "Built-in service name points to an unexpected image",
+  "windows-image-outside-system-directory": "Windows image name appears outside its canonical directory",
+  "unexpected-system-service-account": "Built-in service uses an unexpected account class",
   "defense-service-stopped": "Security service is stopped",
   "privileged-third-party": "Third-party service runs as LocalSystem",
-  "custom-account": "Service uses a named account",
+  "local-user-account": "Service uses a local user account",
+  "domain-user-account": "Service uses a domain user account",
+  "interactive-user-account": "Service identity resembles an interactive user",
+  "managed-service-account": "Service uses a managed service account",
+  "virtual-service-account": "Service uses a virtual service account",
+  "duplicate-service-name": "Inventory contains a duplicate service name",
+  "duplicate-command-line": "Multiple services use the same command line",
   "missing-path": "No service command line was supplied",
   "truncated-path": "PowerShell truncated the service command line",
   "unbalanced-quote": "Service command line has an unbalanced quote",
@@ -40,16 +48,6 @@ const HIGH_PRIVILEGE_ACCOUNTS = new Set([
   ".\\system",
 ]);
 
-const SERVICE_ACCOUNTS = new Set([
-  ...HIGH_PRIVILEGE_ACCOUNTS,
-  "nt authority\\localservice",
-  "nt authority\\local service",
-  "localservice",
-  "nt authority\\networkservice",
-  "nt authority\\network service",
-  "networkservice",
-]);
-
 const DEFENSE_SERVICES = new Set([
   "sense",
   "securityhealthservice",
@@ -59,16 +57,79 @@ const DEFENSE_SERVICES = new Set([
 ]);
 
 const EXPECTED_SYSTEM_IMAGES = new Map([
+  ["appvclient", new Set(["appvclient.exe"])],
+  ["comsysapp", new Set(["dllhost.exe"])],
+  ["efs", new Set(["lsass.exe"])],
   ["eventlog", new Set(["svchost.exe"])],
+  ["fax", new Set(["fxssvc.exe"])],
+  ["keyiso", new Set(["lsass.exe"])],
+  ["msdtc", new Set(["msdtc.exe"])],
   ["msiserver", new Set(["msiexec.exe"])],
+  ["netlogon", new Set(["lsass.exe"])],
+  ["rpclocator", new Set(["locator.exe"])],
   ["rpcss", new Set(["svchost.exe"])],
+  ["samss", new Set(["lsass.exe"])],
   ["schedule", new Set(["svchost.exe"])],
+  ["sensordataservice", new Set(["sensordataservice.exe"])],
+  ["sgrmbroker", new Set(["sgrmbroker.exe"])],
+  ["snmptrap", new Set(["snmptrap.exe"])],
+  ["spectrum", new Set(["spectrum.exe"])],
   ["spooler", new Set(["spoolsv.exe"])],
+  ["ssh-agent", new Set(["ssh-agent.exe"])],
   ["trustedinstaller", new Set(["trustedinstaller.exe"])],
+  ["vaultsvc", new Set(["lsass.exe"])],
+  ["vds", new Set(["vds.exe"])],
   ["vss", new Set(["vssvc.exe"])],
   ["w32time", new Set(["svchost.exe"])],
+  ["wbengine", new Set(["wbengine.exe"])],
   ["winmgmt", new Set(["svchost.exe"])],
   ["wsearch", new Set(["searchindexer.exe"])],
+  ["wmiapsrv", new Set(["wmiapsrv.exe"])],
+]);
+
+const SVCHOST_SERVICES = new Set(`
+ajrouter apphostsvc appidsvc appinfo appmgmt appreadiness appxsvc assignedaccessmanagersvc
+audioendpointbuilder audiosrv autotimesvc axinstsv bdesvc bfe bits brokerinfrastructure btagservice
+bthavctpsvc bthserv camsvc cdpsvc certpropsvc clipsvc coremessagingregistrar cryptsvc cscservice
+dcomlaunch defragsvc deviceassociationservice deviceinstall devquerybroker dhcp diagsvc diagtrack
+dispbrokerdesktopsvc displayenhancementservice dmenrollmentsvc dmwappushservice dnscache dosvc dot3svc
+dps dsmsvc dssvc dusmsvc eaphost embeddedmode entappsvc eventlog eventsystem fdphost fdrespub fhsvc
+fontcache frameserver gpsvc graphicsperfsvc hidserv hvhost icssvc ikeext installservice iphlpsvc
+ipxlatcfgsvc ktmrm lanmanserver lanmanworkstation lfsvc licensemanager lltdsvc lmhosts lxpsvc mapsbroker
+mixedrealityopenxrsvc mpssvc msiscsi naturalauthentication ncasvc ncbservice ncdautosetup netman
+netprofm nettcpportsharing ngcctnrsvc ngcsvc nlasvc nsi p2pimsvc p2psvc pcasvc peerdistsvc phonesvc
+pla plugplay pnrpsvc policyagent power printnotify profsvc pushtoinstall rasauto rasman remoteaccess
+remoteregistry retaildemo rmsvc rpceptmapper rpcss scardsvr scdeviceenum schedule scpolicysvc sdrsvc
+seclogon semgrsvc sens sensordervice sensorservice sensrsvc sessionenv sharedaccess sharedrealitysvc
+shellhwdetection shpamsvc smphost smsrouter stateRepository stisvc storsvc svsvc swprv sysmain
+systemeventsbroker tabletinputservice tapisrv termservice themes timebrokersvc tokenbroker trkwks
+troubleshootingsvc tzautoupdate umrdpservice usermanager usosvc vacsvc vmicguestinterface vmicheartbeat
+vmickvpexchange vmicrdv vmicshutdown vmictimesync vmicvmsession vmicvss vmvss w3logsvc w3svc
+waamedicsvc walletservice was wbiosrvc wcmsvc wdiservicehost wdisystemhost webclient wecsvc wephostsvc
+wercplsupport wersvc wfdsconmgrsvc wiarpc winhttpautoproxysvc winmgmt winrm wisvc wlansvc wlidsvc
+wlpasvc wmansvc workfolderssvc wpcmonsvc wpdbusenum wpnservice wscsvc wuauserv wwansvc xblauthmanager
+xblgamesave xboxgipsvc xboxnetapisvc
+`.trim().split(/\s+/));
+
+for (const service of SVCHOST_SERVICES) {
+  const normalizedService = service.toLowerCase();
+  if (!EXPECTED_SYSTEM_IMAGES.has(normalizedService)) {
+    EXPECTED_SYSTEM_IMAGES.set(normalizedService, new Set(["svchost.exe"]));
+  }
+}
+
+const EXPECTED_SYSTEM_ACCOUNT_CLASSES = new Map([
+  ["eventlog", new Set(["localservice"])],
+  ["keyiso", new Set(["system"])],
+  ["msiserver", new Set(["system"])],
+  ["rpcss", new Set(["networkservice"])],
+  ["samss", new Set(["system"])],
+  ["schedule", new Set(["system"])],
+  ["spooler", new Set(["system"])],
+  ["vss", new Set(["system"])],
+  ["w32time", new Set(["localservice"])],
+  ["winmgmt", new Set(["system"])],
+  ["wsearch", new Set(["system"])],
 ]);
 
 const PROXY_OR_SCRIPT_HOSTS = new Set([
@@ -84,20 +145,26 @@ const PROXY_OR_SCRIPT_HOSTS = new Set([
 
 const BASELINE_WINDOWS_IMAGES = new Set([
   "alg.exe",
+  "appvclient.exe",
   "dllhost.exe",
   "fxssvc.exe",
   "lsass.exe",
+  "locator.exe",
   "msdtc.exe",
   "msiexec.exe",
+  "sensordataservice.exe",
   "searchindexer.exe",
   "sgrmbroker.exe",
   "snmptrap.exe",
+  "spectrum.exe",
   "spoolsv.exe",
   "sppsvc.exe",
+  "ssh-agent.exe",
   "svchost.exe",
   "trustedinstaller.exe",
   "vds.exe",
   "vssvc.exe",
+  "wbengine.exe",
   "wmiapsrv.exe",
 ]);
 
@@ -127,6 +194,31 @@ const STANDARD_PROGRAM_LOCATION = /^[a-z]:\\program files(?: \(x86\))?\\/i;
 
 function normalizeAccount(value) {
   return String(value ?? "").trim().toLowerCase().replaceAll("/", "\\");
+}
+
+function accountClass(account) {
+  if (HIGH_PRIVILEGE_ACCOUNTS.has(account)) return "system";
+  if (["nt authority\\localservice", "nt authority\\local service", "localservice"].includes(account)) {
+    return "localservice";
+  }
+  if (["nt authority\\networkservice", "nt authority\\network service", "networkservice"].includes(account)) {
+    return "networkservice";
+  }
+  if (account.startsWith("nt service\\")) return "virtual";
+  if (/\\[^\\]+\$$/.test(account)) return "managed";
+  if (account.startsWith(".\\") || account.startsWith("localhost\\") || !account.includes("\\")) {
+    return account ? "local" : "unknown";
+  }
+  return "domain";
+}
+
+function resemblesInteractiveUser(account) {
+  const leaf = account.split("\\").at(-1) ?? "";
+  return (
+    ["local", "domain"].includes(accountClass(account)) &&
+    !leaf.endsWith("$") &&
+    !/^(?:svc|service|sql|web|app|backup|build|deploy|agent|daemon)(?:[._-]|$)/i.test(leaf)
+  );
 }
 
 function property(record, names) {
@@ -276,6 +368,9 @@ function isCanonicalBaselineImage(path, image) {
   if (image === "wmiapsrv.exe") {
     return /^[a-z]:\\windows\\system32\\wbem\\wmiapsrv\.exe$/.test(normalized);
   }
+  if (image === "ssh-agent.exe") {
+    return /^[a-z]:\\windows\\system32\\openssh\\ssh-agent\.exe$/.test(normalized);
+  }
   return /^[a-z]:\\windows\\system32\\[^\\]+$/.test(normalized) && normalized.endsWith(`\\${image}`);
 }
 
@@ -294,12 +389,41 @@ function addSignal(signals, id, weight, detail) {
   }
 }
 
+function normalizedCommand(value) {
+  return String(value ?? "")
+    .trim()
+    .replaceAll("/", "\\")
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
+function rankRecord(record) {
+  const account = normalizeAccount(record.startName);
+  const highPrivilege = HIGH_PRIVILEGE_ACCOUNTS.has(account);
+  let score = record.signals.reduce((total, signal) => total + signal.weight, 0);
+  if (!record.evidenceLimited && record.signals.some((signal) => signal.weight > 0)) {
+    if (highPrivilege) score += 8;
+    if (record.state.toLowerCase() === "running") score += 4;
+    if (/^(?:auto|automatic|automatic \(delayed start\))$/i.test(record.startMode)) score += 4;
+  }
+  score = Math.min(100, score);
+
+  let priority;
+  if (record.evidenceLimited) priority = "unclassified";
+  else if (score >= 70) priority = "priority";
+  else if (score >= 35) priority = "investigate";
+  else if (score > 0) priority = "context";
+  else if (isCanonicalBaselineImage(record.executable, record.image)) priority = "baseline";
+  else priority = "context";
+
+  return { ...record, score, priority };
+}
+
 function classify(record) {
   const signals = [];
   const command = record.pathName.trim();
   const account = normalizeAccount(record.startName);
   const highPrivilege = HIGH_PRIVILEGE_ACCOUNTS.has(account);
-  const builtInAccount = SERVICE_ACCOUNTS.has(account) || account.startsWith("nt service\\");
   const truncated = /(?:\.\.\.|\u2026)$/.test(command);
   const parsed = executableFromCommand(command);
   const unbalancedQuote = !truncated && parsed.unbalancedQuote;
@@ -391,6 +515,9 @@ function classify(record) {
     if (expectedImages && image && (!expectedImages.has(image) || !isCanonicalBaselineImage(executable, image))) {
       addSignal(signals, "unexpected-system-service-image", 85, `This built-in service normally uses ${[...expectedImages].join(" or ")} from its standard Windows directory, not ${executable}.`);
     }
+    if (BASELINE_WINDOWS_IMAGES.has(image) && !isCanonicalBaselineImage(executable, image)) {
+      addSignal(signals, "windows-image-outside-system-directory", 85, `${image} is a familiar Windows image name, but this path is outside its canonical Windows directory.`);
+    }
 
     if (highPrivilege && STANDARD_PROGRAM_LOCATION.test(executable)) {
       addSignal(signals, "privileged-third-party", 12, "A third-party image runs as LocalSystem. This is common, but the service has a large trust boundary.");
@@ -400,40 +527,82 @@ function classify(record) {
   if (record.state.toLowerCase() === "stopped" && DEFENSE_SERVICES.has(record.name.toLowerCase())) {
     addSignal(signals, "defense-service-stopped", 30, "A Windows security service is stopped. Product policy, passive mode, or another security product may explain this state.");
   }
-  if (record.startName && !builtInAccount) {
-    addSignal(signals, "custom-account", 5, "A named account owns this service boundary. Confirm that the identity is intended and least-privileged.");
+
+  const identityClass = accountClass(account);
+  if (identityClass === "local") {
+    addSignal(signals, "local-user-account", 15, "The service logs on with a local user account. Confirm why it needs an interactive-style identity instead of a service identity.");
+  }
+  else if (identityClass === "domain") {
+    addSignal(signals, "domain-user-account", 12, "The service logs on with a domain user account. Confirm its scope, delegation, and intended host access.");
+  }
+  else if (identityClass === "managed") {
+    addSignal(signals, "managed-service-account", 3, "The trailing dollar sign is consistent with a managed service account. Confirm the account is assigned to this service.");
+  }
+  else if (identityClass === "virtual") {
+    addSignal(signals, "virtual-service-account", 1, "The NT SERVICE identity is a per-service virtual account. Confirm that it matches the service name and installation.");
+  }
+  if (resemblesInteractiveUser(account)) {
+    addSignal(signals, "interactive-user-account", 20, "The account name resembles an ordinary user rather than a dedicated service identity.");
+  }
+
+  const expectedAccountClasses = EXPECTED_SYSTEM_ACCOUNT_CLASSES.get(record.name.toLowerCase());
+  if (record.startName && expectedAccountClasses && !expectedAccountClasses.has(identityClass)) {
+    addSignal(signals, "unexpected-system-service-account", 80, `This built-in service normally uses ${[...expectedAccountClasses].join(" or ")} account context, not ${record.startName}.`);
   }
 
   const evidenceLimited = !command || truncated || unbalancedQuote;
-  let score = signals.reduce((total, signal) => total + signal.weight, 0);
-  if (!evidenceLimited && signals.some((signal) => signal.weight > 0)) {
-    if (highPrivilege) score += 8;
-    if (record.state.toLowerCase() === "running") score += 4;
-    if (/^(?:auto|automatic|automatic \(delayed start\))$/i.test(record.startMode)) score += 4;
-  }
-  score = Math.min(100, score);
-
-  let priority;
-  if (evidenceLimited) priority = "unclassified";
-  else if (score >= 70) priority = "priority";
-  else if (score >= 35) priority = "investigate";
-  else if (score > 0) priority = "context";
-  else if (isCanonicalBaselineImage(executable, image)) priority = "baseline";
-  else priority = "context";
-
   const escapedName = record.name.replaceAll("'", "''");
-  return {
+  return rankRecord({
     ...record,
     executable,
     image,
     signals,
-    score,
-    priority,
     evidenceLimited,
     followUp: record.name
       ? `Get-CimInstance Win32_Service -Filter "Name='${escapedName}'" | Format-List Name, State, StartName, PathName`
       : "",
-  };
+  });
+}
+
+function annotateInventory(records) {
+  const nameGroups = new Map();
+  const commandGroups = new Map();
+
+  for (const record of records) {
+    const normalizedName = record.name.trim().toLowerCase();
+    if (normalizedName) {
+      const group = nameGroups.get(normalizedName) ?? [];
+      group.push(record);
+      nameGroups.set(normalizedName, group);
+    }
+
+    const command = normalizedCommand(record.pathName);
+    if (
+      command &&
+      !record.evidenceLimited &&
+      !isCanonicalBaselineImage(record.executable, record.image)
+    ) {
+      const group = commandGroups.get(command) ?? [];
+      group.push(record);
+      commandGroups.set(command, group);
+    }
+  }
+
+  for (const group of nameGroups.values()) {
+    if (group.length < 2) continue;
+    for (const record of group) {
+      addSignal(record.signals, "duplicate-service-name", 80, `${group.length} pasted rows use this service name. Preserve every row and confirm the authoritative registration.`);
+    }
+  }
+
+  for (const group of commandGroups.values()) {
+    if (group.length < 2) continue;
+    for (const record of group) {
+      addSignal(record.signals, "duplicate-command-line", 30, `${group.length} services use this exact normalized command line. Confirm whether they belong to one installed product.`);
+    }
+  }
+
+  return records.map(rankRecord);
 }
 
 const PRIORITY_ORDER = { priority: 0, investigate: 1, context: 2, unclassified: 3, baseline: 4 };
@@ -452,9 +621,10 @@ export function reviewServiceOutput(input) {
     return { error: `The inventory contains more than ${SERVICE_REVIEW_MAX_RECORDS.toLocaleString("en-US")} records. Review it in smaller batches.` };
   }
 
-  const records = parsed.records
+  const classified = parsed.records
     .filter((record) => record.name || record.pathName)
-    .map(classify)
+    .map(classify);
+  const records = annotateInventory(classified)
     .sort((left, right) =>
       PRIORITY_ORDER[left.priority] - PRIORITY_ORDER[right.priority] ||
       right.score - left.score ||

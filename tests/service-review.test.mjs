@@ -183,6 +183,38 @@ test("does not treat ordinary vendor URLs or config flags as shell behavior", ()
   }
 });
 
+test("does not treat vendor mentions of curl as download execution", () => {
+  const result = review({
+    Name: "TransportAgent",
+    State: "Running",
+    StartName: "LocalSystem",
+    PathName: '"C:\\Program Files\\Vendor\\agent.exe" --transport curl --endpoint https://example.com',
+  });
+
+  assert.equal(result.records[0].priority, "context");
+  assert.ok(!signalIds(result.records[0]).has("encoded-or-download-command"));
+});
+
+test("distinguishes interpreter code flags from script arguments", () => {
+  const result = review([
+    {
+      Name: "PythonConfig",
+      State: "Running",
+      StartName: "NT AUTHORITY\\LocalService",
+      PathName: '"C:\\Program Files\\Python\\python.exe" service.py -c config.yml',
+    },
+    {
+      Name: "PythonInline",
+      State: "Running",
+      StartName: "NT AUTHORITY\\LocalService",
+      PathName: '"C:\\Program Files\\Python\\python.exe" -u -c "print(1)"',
+    },
+  ]);
+
+  assert.ok(!signalIds(result.records.find((record) => record.name === "PythonConfig")).has("inline-command"));
+  assert.ok(signalIds(result.records.find((record) => record.name === "PythonInline")).has("inline-command"));
+});
+
 test("reports an unquoted privileged path without claiming exploitability", () => {
   const result = review({
     Name: "VendorAgent",
@@ -229,6 +261,17 @@ test("recognizes an extensionless unquoted image path with spaces", () => {
   });
 
   assert.ok(signalIds(result.records[0]).has("unquoted-path"));
+});
+
+test("does not mistake an absolute positional argument for an extensionless image continuation", () => {
+  const result = review({
+    Name: "ExtensionlessVendor",
+    State: "Running",
+    StartName: "LocalSystem",
+    PathName: "C:\\Vendor\\agent C:\\Vendor\\config",
+  });
+
+  assert.ok(!signalIds(result.records[0]).has("unquoted-path"));
 });
 
 test("prioritizes encoded shell commands and unexpected built-in images", () => {
@@ -349,6 +392,20 @@ test("defers canonical built-in checks for unresolved environment paths", () => 
   const ids = signalIds(result.records[0]);
 
   assert.ok(ids.has("environment-path"));
+  assert.ok(!ids.has("unexpected-system-service-image"));
+  assert.ok(!ids.has("windows-image-outside-system-directory"));
+});
+
+test("defers canonical built-in checks for dot path segments", () => {
+  const result = review({
+    Name: "EventLog",
+    State: "Running",
+    StartName: "NT AUTHORITY\\LocalService",
+    PathName: "C:\\Windows\\System32\\.\\svchost.exe -k LocalServiceNetworkRestricted",
+  });
+  const ids = signalIds(result.records[0]);
+
+  assert.ok(ids.has("path-traversal"));
   assert.ok(!ids.has("unexpected-system-service-image"));
   assert.ok(!ids.has("windows-image-outside-system-directory"));
 });

@@ -189,7 +189,8 @@ const EXECUTABLE_SUFFIXES = "exe|com|scr|bat|cmd|ps1|vbs|vbe|js|jse|hta|dll|sys|
 const SCRIPT_SUFFIX = /\.(?:bat|cmd|hta|js|jse|ps1|vbs|vbe|wsf)(?:\s|$)/i;
 const NON_SERVICE_SUFFIX = /\.(?:doc|docx|xls|xlsx|ppt|pptx|pdf|txt|jpg|jpeg|png|gif|zip|rar|7z)$/i;
 const DOUBLE_EXTENSION = /\.(?:docx?|xlsx?|pptx?|pdf|txt|jpe?g|png|gif|zip|rar|7z)\.(?:exe|com|scr|bat|cmd|ps1|vbs|js)$/i;
-const DOWNLOAD_BEHAVIOR = /(?:-enc(?:odedcommand)?\b|frombase64string\b|downloadstring\b|invoke-webrequest\b|\biwr\b|\bcurl(?:\.exe)?\b|\bwget(?:\.exe)?\b)/i;
+const DOWNLOAD_BEHAVIOR = /(?:-enc(?:odedcommand)?\b|frombase64string\b|downloadstring\b|invoke-webrequest\b|\biwr\b)/i;
+const DOWNLOAD_TOOLS = new Set(["curl.exe", "wget.exe"]);
 const USER_WRITABLE_LOCATION = /^(?:[a-z]:\\users\\|[a-z]:\\documents and settings\\|%(?:appdata|localappdata|userprofile|public|temp|tmp)%\\)/i;
 const PROGRAMDATA_LOCATION = /^(?:[a-z]:\\programdata\\|%programdata%\\)/i;
 const TEMPORARY_LOCATION = /(?:^|\\)(?:temp|tmp)(?:\\|$)|^%(?:temp|tmp)%\\/i;
@@ -400,7 +401,11 @@ function hasUnquotedSpaceRisk(command, executable) {
   const firstSpace = command.search(/\s/);
   if (firstSpace === -1) return false;
   const remainder = command.slice(firstSpace + 1).trimStart();
-  return !remainder.startsWith("-") && remainder.includes("\\");
+  return (
+    !remainder.startsWith("-") &&
+    !/^(?:[a-z]:\\|\\\\)/i.test(remainder) &&
+    remainder.includes("\\")
+  );
 }
 
 function hasAlternateDataStream(path) {
@@ -420,6 +425,49 @@ function normalizedCommand(value) {
     .replaceAll("/", "\\")
     .replace(/\s+/g, " ")
     .toLowerCase();
+}
+
+function argumentsAfterExecutable(command, executable) {
+  const trimmed = command.trim();
+  if (trimmed.startsWith('"')) {
+    const closingQuote = trimmed.indexOf('"', 1);
+    return closingQuote === -1 ? "" : trimmed.slice(closingQuote + 1).trim();
+  }
+  if (executable && trimmed.toLowerCase().startsWith(executable.toLowerCase())) {
+    return trimmed.slice(executable.length).trim();
+  }
+  return trimmed.replace(/^\S+\s*/, "");
+}
+
+function tokenizeArguments(value) {
+  return [...value.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)]
+    .map((match) => match[1] ?? match[2] ?? match[3]);
+}
+
+function hasInlineInterpreterCommand(image, command, executable) {
+  const tokens = tokenizeArguments(argumentsAfterExecutable(command, executable));
+  const indexOfAny = (values) => tokens.findIndex((token) => values.has(token.toLowerCase()));
+
+  if (image === "cmd.exe") return indexOfAny(new Set(["/c", "/k"])) >= 0;
+  if (["powershell.exe", "pwsh.exe"].includes(image)) {
+    const inlineIndex = indexOfAny(new Set(["-c", "-command"]));
+    const fileIndex = indexOfAny(new Set(["-f", "-file"]));
+    return inlineIndex >= 0 && (fileIndex === -1 || inlineIndex < fileIndex);
+  }
+
+  const inlineFlags = ["python.exe", "python3.exe", "bash.exe", "sh.exe"].includes(image)
+    ? new Set(["-c"])
+    : ["node.exe", "perl.exe", "ruby.exe"].includes(image)
+      ? new Set(["-e", "--eval"])
+      : null;
+  if (!inlineFlags) return false;
+  const inlineIndex = indexOfAny(inlineFlags);
+  return inlineIndex >= 0 && tokens.slice(0, inlineIndex).every((token) => token.startsWith("-"));
+}
+
+function hasDownloadBehavior(command, image) {
+  if (DOWNLOAD_BEHAVIOR.test(command) || DOWNLOAD_TOOLS.has(image)) return true;
+  return PROXY_OR_SCRIPT_HOSTS.has(image) && /\b(?:curl|wget)(?:\.exe)?\b/i.test(command);
 }
 
 function rankRecord(record) {
@@ -505,7 +553,7 @@ function classify(record) {
     if (PERSISTENCE_PRONE_LOCATION.test(executable)) {
       addSignal(signals, "persistence-prone-location", 60, "The image is under a recycle, task, spool, or web-content directory that is unusual for a service image.");
     }
-    const hasTraversal = /(?:^|\\)\.\.(?:\\|$)/.test(executable);
+    const hasTraversal = /(?:^|\\)\.{1,2}(?:\\|$)/.test(executable);
     if (hasTraversal) {
       addSignal(signals, "path-traversal", 35, "Canonicalize the image path before comparing it with a package or host baseline.");
     }
@@ -530,7 +578,7 @@ function classify(record) {
     if (PROXY_OR_SCRIPT_HOSTS.has(image)) {
       addSignal(signals, "script-host", 40, "The service starts through a shell, script host, or proxy binary. Review the full arguments and referenced payload.");
     }
-    if (DOWNLOAD_BEHAVIOR.test(command)) {
+    if (hasDownloadBehavior(command, image)) {
       addSignal(signals, "encoded-or-download-command", 75, "The command contains encoded execution or network retrieval syntax. Capture and attribute the complete command.");
     }
     if (SCRIPT_SUFFIX.test(executable) || SCRIPT_SUFFIX.test(command)) {
@@ -542,7 +590,7 @@ function classify(record) {
     if (/(?:-(?:executionpolicy|ep)\s+(?:bypass|unrestricted)\b)/i.test(command)) {
       addSignal(signals, "policy-bypass", 35, "The command relaxes PowerShell execution policy for this launch.");
     }
-    if (PROXY_OR_SCRIPT_HOSTS.has(image) && /(?:^|\s)(?:-c|-command|\/c|\/k)(?:\s|$)/i.test(command)) {
+    if (hasInlineInterpreterCommand(image, command, executable)) {
       addSignal(signals, "inline-command", 35, "A shell or interpreter receives command text directly on its command line.");
     }
     if (/(?:&&|\|\||\s\|\s|(?:^|\s)[<>]{1,2}(?:\s|$))/.test(command)) {

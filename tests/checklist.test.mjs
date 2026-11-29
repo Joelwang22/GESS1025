@@ -257,6 +257,34 @@ test("the Windows application lane maps a product to a privileged DLL consumer",
   }
 });
 
+test("the Windows lane carries a CMD shell into application attribution", async () => {
+  const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
+  const identify = checklist.tasks.find(({ id }) => id === "WIN-01");
+  const inspectPath = checklist.tasks.find(({ id }) => id === "WIN-16");
+  const chooseLead = checklist.tasks.find(({ id }) => id === "WIN-02");
+  const inventory = checklist.tasks.find(({ id }) => id === "WIN-06");
+  const consumer = checklist.tasks.find(({ id }) => id === "WIN-17");
+
+  assert.ok(identify);
+  assert.ok(inspectPath);
+  assert.ok(chooseLead);
+  assert.ok(inventory);
+  assert.ok(consumer);
+  assert.match(identify.working, /echo %COMSPEC%/);
+  assert.match(identify.working, /%SystemRoot%\\Sysnative\\whoami\.exe \/all/);
+  assert.match(identify.working, /WindowsPowerShell\\v1\.0\\powershell\.exe/);
+  assert.match(identify.working, /Do not use `setx`/);
+  assert.match(inspectPath.working, /dir "C:\\Program Files" \/ad \/b/);
+  assert.match(chooseLead.working, /sc\.exe query state= all/);
+  assert.match(chooseLead.working, /CurrentVersion\\Run/);
+  assert.match(inventory.working, /reg\.exe query "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall"/);
+  assert.match(consumer.working, /sc\.exe queryex/);
+  assert.match(consumer.working, /Session Manager\\Environment" \/v Path/);
+  assert.match(consumer.working, /dir \\\\.\\pipe\\/);
+  assert.match(identify.explanation, /bare `whoami` failure/);
+  assert.match(consumer.explanation, /inherited `%PATH%`/);
+});
+
 test("the WordPress lane keeps WPScan enumeration, credential, and Site Editor paths", async () => {
   const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
   const cms = checklist.tasks.find(({ id }) => id === "WEB-11");

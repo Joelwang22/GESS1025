@@ -1105,13 +1105,63 @@ product-specific privilege attempt.
 
 Enter when: you have a new Windows shell or changed token.
 
+Do not assume the prompt accepts PowerShell. A prompt such as `C:\Users\name>`
+is normally `cmd.exe`; `PS C:\Users\name>` is PowerShell. At a CMD prompt,
+record the shell, inherited path and process architecture before testing identity
+with absolute paths:
+
+```cmd
+echo %COMSPEC%
+echo %SystemRoot%
+echo %PATH%
+echo %PROCESSOR_ARCHITECTURE%
+echo %PROCESSOR_ARCHITEW6432%
+%SystemRoot%\System32\hostname.exe
+%SystemRoot%\System32\whoami.exe
+%SystemRoot%\System32\whoami.exe /all
+```
+
+If `%PROCESSOR_ARCHITEW6432%` expands to a value and the `System32` path does not
+reach the expected 64-bit binary, repeat the identity commands through the
+32-bit redirector bypass:
+
+```cmd
+%SystemRoot%\Sysnative\hostname.exe
+%SystemRoot%\Sysnative\whoami.exe /all
+```
+
+Use an absolute path to open PowerShell from CMD. Choose `Sysnative` when the
+current process is 32-bit and the next check requires the 64-bit registry or
+provider view:
+
+```cmd
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile
+%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile
+```
+
+Do not use `setx` to repair a received shell. If bare executable names fail but
+the absolute paths work, either keep using absolute paths or repair only the
+current CMD process:
+
+```cmd
+set "PATH=%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\Wbem;%SystemRoot%\System32\WindowsPowerShell\v1.0;%PATH%"
+```
+
+At a PowerShell prompt, record the PowerShell and process architecture before
+reading the same host and token evidence:
+
 ```powershell
-hostname
-whoami
-whoami /all
+$PSVersionTable.PSVersion
+[Environment]::Is64BitProcess
+$env:ComSpec
+& "$env:SystemRoot\System32\hostname.exe"
+& "$env:SystemRoot\System32\whoami.exe" /all
 ```
 
 Match the hostname to the assigned target and read the actual token, not the username.
+Shell choice decides which command form to use; the token decides the route.
+PowerShell being absent or blocked does not stop enumeration because WIN-16,
+WIN-02, WIN-06 and WIN-17 include CMD paths.
 
 If `whoami` returns `nt authority\system` and the objective names a file, collect only that objective:
 
@@ -1138,12 +1188,28 @@ Keep the hostname, `whoami /all`, exact path and hash as privilege and objective
 
 ## WIN-16. Inspect one relevant non-standard Windows path
 
+PowerShell:
+
 ```powershell
 Get-ChildItem -LiteralPath '<OBSERVED_DIRECTORY>' -Force
 Get-Content -LiteralPath '<RELEVANT_FILE>' -TotalCount 80
 ```
 
-With no known path, list `C:\` once and pick a non-standard directory.
+CMD:
+
+```cmd
+dir "<OBSERVED_DIRECTORY>" /a
+type "<RELEVANT_FILE>"
+```
+
+With no known path, list `C:\` once and pick a non-standard directory. For an
+application lead, keep the read bounded to the top-level install directories:
+
+```cmd
+dir C:\ /ad /b
+dir "C:\Program Files" /ad /b
+dir "C:\Program Files (x86)" /ad /b
+```
 
 | Result | Next |
 | --- | --- |
@@ -1156,10 +1222,30 @@ With no known path, list `C:\` once and pick a non-standard directory.
 
 Enter with WIN-01's token. Use one reviewed WinPEAS copy if you have it, otherwise the native checks:
 
+PowerShell:
+
 ```powershell
 Get-CimInstance Win32_Service | Select-Object Name, State, StartName, PathName
 schtasks.exe /query /fo LIST /v
 Get-CimInstance Win32_StartupCommand | Select-Object Name, Command, User, Location
+```
+
+From CMD, run the same service inventory through an explicit PowerShell path:
+
+```cmd
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -Command "Get-CimInstance Win32_Service | Select-Object Name,State,StartName,PathName | Format-Table -AutoSize"
+```
+
+If PowerShell is absent or blocked, stay in CMD. Enumerate names first, then
+inspect only a service or task that looks non-standard. Read the two common
+autorun keys without recursing the registry:
+
+```cmd
+%SystemRoot%\System32\sc.exe query state= all
+%SystemRoot%\System32\sc.exe qc "<SERVICE_NAME>"
+%SystemRoot%\System32\schtasks.exe /query /fo LIST /v
+%SystemRoot%\System32\reg.exe query "HKLM\Software\Microsoft\Windows\CurrentVersion\Run"
+%SystemRoot%\System32\reg.exe query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
 ```
 
 For one candidate path, check the file and parent ACL:
@@ -1168,6 +1254,14 @@ For one candidate path, check the file and parent ACL:
 Get-Item -LiteralPath '<PATH>' | Select-Object FullName, Length, LastWriteTimeUtc
 (Get-Acl -LiteralPath '<PATH>').Access | Select-Object IdentityReference, FileSystemRights, AccessControlType, IsInherited
 (Get-Acl -LiteralPath (Split-Path -Parent '<PATH>')).Access | Select-Object IdentityReference, FileSystemRights, AccessControlType, IsInherited
+```
+
+CMD fallback:
+
+```cmd
+dir "<PATH>"
+%SystemRoot%\System32\icacls.exe "<PATH>"
+%SystemRoot%\System32\icacls.exe "<PARENT>"
 ```
 
 | Result | Next |
@@ -1310,6 +1404,8 @@ autorun, service or product name.
 Read the uninstall registry directly. Do not query `Win32_Product`; that class
 can start MSI consistency checks and repairs.
 
+PowerShell:
+
 ```powershell
 $roots = @(
   'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
@@ -1321,12 +1417,27 @@ Get-ItemProperty $roots -ErrorAction SilentlyContinue |
   Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation, UninstallString
 ```
 
+From CMD, search registry values for the observed product name, then query the
+matched product key to keep its version and install path together:
+
+```cmd
+%SystemRoot%\System32\reg.exe query "HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "<APP>" /d
+%SystemRoot%\System32\reg.exe query "HKLM\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "<APP>" /d
+%SystemRoot%\System32\reg.exe query "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "<APP>" /d
+%SystemRoot%\System32\reg.exe query "<MATCHED_PRODUCT_KEY>"
+```
+
 When the registry does not name the product, list only the top-level application
 directories and choose one lead:
 
 ```powershell
 Get-ChildItem 'C:\Program Files','C:\Program Files (x86)' -Directory -Force |
   Select-Object FullName, LastWriteTimeUtc
+```
+
+```cmd
+dir "C:\Program Files" /ad /b
+dir "C:\Program Files (x86)" /ad /b
 ```
 
 Confirm the exact executable, version and signer. Use a reviewed Sigcheck copy
@@ -1365,6 +1476,8 @@ consumes attacker-controlled input before staging a file.
 
 Find services and running processes whose path belongs to the application:
 
+PowerShell:
+
 ```powershell
 Get-CimInstance Win32_Service |
   Where-Object { $_.PathName -like '*<INSTALL_DIRECTORY>*' } |
@@ -1375,6 +1488,15 @@ Get-CimInstance Win32_Process |
 sc.exe qc '<SERVICE_NAME>'
 ```
 
+CMD can map a known service to its account, binary path and PID without
+PowerShell:
+
+```cmd
+%SystemRoot%\System32\sc.exe qc "<SERVICE_NAME>"
+%SystemRoot%\System32\sc.exe queryex "<SERVICE_NAME>"
+%SystemRoot%\System32\tasklist.exe /svc /fi "PID eq <PID>"
+```
+
 For a DLL search-order candidate, read the machine path in its actual order and
 check only the directory named by the reviewed candidate:
 
@@ -1383,11 +1505,23 @@ check only the directory named by the reviewed candidate:
 icacls '<CANDIDATE_PATH_DIRECTORY>'
 ```
 
+CMD reads the machine path from the registry instead of trusting the current
+process's inherited `%PATH%`:
+
+```cmd
+%SystemRoot%\System32\reg.exe query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path
+%SystemRoot%\System32\icacls.exe "<CANDIDATE_PATH_DIRECTORY>"
+```
+
 For a named-pipe candidate, confirm the documented pipe exists. Do not send
 guessed messages to an unknown privileged protocol:
 
 ```powershell
 cmd.exe /c "dir \\.\pipe\"
+```
+
+```cmd
+dir \\.\pipe\
 ```
 
 Record one row for each prerequisite before treating the candidate as usable:
@@ -6913,15 +7047,22 @@ Collection is valid only after same-host admin proof.
 
 ## WIN-01. What decides this step?
 
-Host and token decide the next branch; SYSTEM collection stays limited to the named objective and its proof.
+Shell syntax and token are separate facts. A bare `whoami` failure can mean the
+received CMD process has a narrow `PATH`, not that the binary is absent. Absolute
+paths and the `Sysnative` alias establish host, architecture and token before the
+route changes. SYSTEM collection stays limited to the named objective and its
+proof.
 
 ## WIN-16. What decides this step?
 
-One non-standard path at a time; no drive recursion.
+CMD and PowerShell both keep this to one non-standard path at a time. Neither
+route recurses the drive.
 
 ## WIN-02. What decides this step?
 
-Native checks or one reviewed scanner, then one path at a time.
+Use PowerShell directly, call it by absolute path from CMD, or stay with the
+bounded CMD fallbacks. All three routes select one candidate path before ACL
+review.
 
 ## WIN-03. What decides this step?
 
@@ -6946,15 +7087,16 @@ The scheduled variant adds a trigger, not a different recovery rule.
 ## WIN-06. What decides this step?
 
 A version matters only with a consumer and an execution context. The uninstall
-registry and file metadata identify applications without invoking
-`Win32_Product` and its MSI repair side effects.
+registry and file metadata identify applications from either shell without
+invoking `Win32_Product` and its MSI repair side effects.
 
 ## WIN-17. What decides this step?
 
 A local application candidate needs one complete chain: exact version,
 privileged consumer, documented trigger, attacker-controlled input, matching
 architecture and a recovery path. A writable directory outside the consumer's
-real search order proves nothing.
+real search order proves nothing. From CMD, the machine environment registry
+value is stronger evidence than the current process's inherited `%PATH%`.
 
 ## WIN-07. What decides this step?
 

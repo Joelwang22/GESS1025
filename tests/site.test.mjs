@@ -146,7 +146,7 @@ test("the home page is the module directory; the old directory URL forwards to i
   assert.match(moved, /\[home page\]\(\.\.\/\)/);
   assert.match(moved, /search: false/);
   assert.doesNotMatch(moved, /<TaskDirectory/);
-  assert.match(source, /70006fb923d9226c1137fda90fecee4f42fb79b64807b71e677a35e42bb1621b/);
+  assert.match(source, /7873bb8288ec195d0c6879c1e9ca2a6114646b5a571a5d218bf8a688a28a04aa/);
   assert.match(source, /Published pages \| 232/);
 });
 
@@ -555,10 +555,16 @@ test("WIN-02 places service-result routes directly below both shell blocks", asy
   assert.ok(cmdStart > powerShellStart);
   assert.ok(aclStart > cmdStart);
 
-  for (const section of [
-    page.slice(powerShellStart, cmdStart),
-    page.slice(cmdStart, aclStart),
-  ]) {
+  const powerShellSection = page.slice(powerShellStart, cmdStart);
+  const cmdSection = page.slice(cmdStart, aclStart);
+
+  assert.match(powerShellSection, /\$binary = '<PATH>'/);
+  assert.match(powerShellSection, /\(Get-Item -LiteralPath \$binary\)\.VersionInfo/);
+  assert.match(cmdSection, /%SystemRoot%\\System32\\WindowsPowerShell\\v1\.0\\powershell\.exe/);
+  assert.match(cmdSection, /Get-Item -LiteralPath '<PATH>'.*VersionInfo/s);
+
+  for (const section of [powerShellSection, cmdSection]) {
+    assert.match(section, /Copy a distinctive product or vendor fragment.*`<APP>`.*\*\*\[WIN-06\]\(\.\/win-06\)\*\*/s);
     assert.match(section, /\| Third-party application service \| \*\*\[WIN-06\]\(\.\/win-06\)\*\*\. \|/);
     assert.match(section, /ACL block below.*\*\*\[WIN-04\]\(\.\/win-04\)\*\*/s);
     assert.match(section, /No useful service lead.*stay on \*\*\[WIN-02\]\(\.\/win-02\)\*\*/s);

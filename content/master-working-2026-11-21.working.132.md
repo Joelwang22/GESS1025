@@ -1236,6 +1236,7 @@ Carry values forward from the enumeration output instead of inventing them:
 | `<SERVICE_NAME>` | The `Name` column from `Get-CimInstance`, or the `SERVICE_NAME` line from `sc.exe query`. Use the service name, not its display name. A PaperStream example is `FJTWSVIC`. |
 | `<PATH>` | The executable reported in `PathName` or `BINARY_PATH_NAME`. Remove command-line arguments only when the executable boundary is explicit. |
 | `<PARENT>` | The directory containing that exact executable. For `C:\Vendor\App\service.exe`, use `C:\Vendor\App`. |
+| `<APP>` | A distinctive `ProductName`, `FileDescription` or `CompanyName` fragment read from the exact service executable below. WIN-06 uses it to find the installed product's exact `DisplayName`. |
 
 PowerShell:
 
@@ -1254,6 +1255,19 @@ Get-CimInstance Win32_Service -Filter "Name='$serviceName'" |
   Select-Object Name, DisplayName, State, StartMode, StartName, ProcessId, PathName
 ```
 
+Before going to WIN-06, copy the returned `PathName` into `<PATH>` and read the
+service executable's product metadata:
+
+```powershell
+$binary = '<PATH>'
+(Get-Item -LiteralPath $binary).VersionInfo |
+  Select-Object ProductName, ProductVersion, FileVersion, FileDescription, CompanyName
+```
+
+Copy a distinctive product or vendor fragment from that output into `<APP>`,
+then go to **WIN-06**. `<APP>` is a registry search term; WIN-06 resolves the
+installed product's exact `DisplayName`.
+
 | Result | Next page |
 | --- | --- |
 | Third-party application service | **WIN-06**. |
@@ -1269,6 +1283,17 @@ CMD:
 %SystemRoot%\System32\reg.exe query "HKLM\Software\Microsoft\Windows\CurrentVersion\Run"
 %SystemRoot%\System32\reg.exe query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
 ```
+
+Before going to WIN-06, copy `BINARY_PATH_NAME` into `<PATH>` and read that
+executable's product metadata:
+
+```cmd
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -Command "(Get-Item -LiteralPath '<PATH>').VersionInfo | Select-Object ProductName,ProductVersion,FileVersion,FileDescription,CompanyName | Format-List"
+```
+
+Copy a distinctive product or vendor fragment from that output into `<APP>`,
+then go to **WIN-06**. `<APP>` is a registry search term; WIN-06 resolves the
+installed product's exact `DisplayName`.
 
 | Result | Next page |
 | --- | --- |

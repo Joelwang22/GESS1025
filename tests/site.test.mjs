@@ -146,7 +146,7 @@ test("the home page is the module directory; the old directory URL forwards to i
   assert.match(moved, /\[home page\]\(\.\.\/\)/);
   assert.match(moved, /search: false/);
   assert.doesNotMatch(moved, /<TaskDirectory/);
-  assert.match(source, /7873bb8288ec195d0c6879c1e9ca2a6114646b5a571a5d218bf8a688a28a04aa/);
+  assert.match(source, /cf9780dd4a1419f35dcd8625f23eaeaad2e3f0613a9563e817dd669b44b8d30e/);
   assert.match(source, /Published pages \| 232/);
 });
 
@@ -569,6 +569,22 @@ test("WIN-02 places service-result routes directly below both shell blocks", asy
     assert.match(section, /ACL block below.*\*\*\[WIN-04\]\(\.\/win-04\)\*\*/s);
     assert.match(section, /No useful service lead.*stay on \*\*\[WIN-02\]\(\.\/win-02\)\*\*/s);
   }
+});
+
+test("WIN-06 keeps the PowerShell product and binary checks in one copy block", async () => {
+  const page = await text("site/generated/tasks/win-06.md");
+  const powerShellStart = page.indexOf("\nPowerShell:\n");
+  const fenceStart = page.indexOf("```powershell", powerShellStart);
+  const fenceEnd = page.indexOf("\n```", fenceStart + 3);
+  const powerShellBlock = page.slice(fenceStart, fenceEnd);
+
+  assert.ok(powerShellStart >= 0);
+  assert.ok(fenceStart > powerShellStart);
+  assert.ok(fenceEnd > fenceStart);
+  assert.match(powerShellBlock, /Get-ItemProperty \$roots/);
+  assert.match(powerShellBlock, /\$binary = '<EXACT_EXE>'/);
+  assert.match(powerShellBlock, /Get-AuthenticodeSignature -LiteralPath \$binary/);
+  assert.match(powerShellBlock, /MachineCode = '\{0:X4\}' -f \$machine/);
 });
 
 test("task pages carry station frontmatter and verbatim module context", async () => {

@@ -1478,6 +1478,22 @@ $roots = @(
 Get-ItemProperty $roots -ErrorAction SilentlyContinue |
   Where-Object { $_.DisplayName -like '*<APP>*' } |
   Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation, UninstallString
+
+$binary = '<EXACT_EXE>'
+(Get-Item -LiteralPath $binary).VersionInfo |
+  Select-Object FileDescription, ProductName, ProductVersion, FileVersion, CompanyName
+Get-AuthenticodeSignature -LiteralPath $binary |
+  Select-Object Status, StatusMessage, SignerCertificate
+$bytes = [IO.File]::ReadAllBytes($binary)
+$peOffset = [BitConverter]::ToInt32($bytes, 0x3c)
+$machine = [BitConverter]::ToUInt16($bytes, $peOffset + 4)
+$architecture = @{ 0x014c = 'x86'; 0x8664 = 'x64' }[[int]$machine]
+if (-not $architecture) { $architecture = 'unknown' }
+[pscustomobject]@{
+  Path = $binary
+  MachineCode = '{0:X4}' -f $machine
+  Architecture = $architecture
+}
 ```
 
 From CMD, search registry values for the observed product name, then query the
@@ -1501,26 +1517,6 @@ Get-ChildItem 'C:\Program Files','C:\Program Files (x86)' -Directory -Force |
 ```cmd
 dir "C:\Program Files" /ad /b
 dir "C:\Program Files (x86)" /ad /b
-```
-
-Confirm the exact executable, version, signer and PE machine type:
-
-```powershell
-$binary = '<EXACT_EXE>'
-(Get-Item -LiteralPath $binary).VersionInfo |
-  Select-Object FileDescription, ProductName, ProductVersion, FileVersion, CompanyName
-Get-AuthenticodeSignature -LiteralPath $binary |
-  Select-Object Status, StatusMessage, SignerCertificate
-$bytes = [IO.File]::ReadAllBytes($binary)
-$peOffset = [BitConverter]::ToInt32($bytes, 0x3c)
-$machine = [BitConverter]::ToUInt16($bytes, $peOffset + 4)
-$architecture = @{ 0x014c = 'x86'; 0x8664 = 'x64' }[[int]$machine]
-if (-not $architecture) { $architecture = 'unknown' }
-[pscustomobject]@{
-  Path = $binary
-  MachineCode = '{0:X4}' -f $machine
-  Architecture = $architecture
-}
 ```
 
 Record the product, version, publisher, executable path and architecture. An

@@ -240,8 +240,15 @@ test("the Windows application lane maps a product to a privileged DLL consumer",
   assert.ok(dllLoad);
   assert.match(inventory.working, /Wow6432Node/);
   assert.match(inventory.working, /Do not query `Win32_Product`/);
+  assert.match(inventory.working, /\[IO\.File\]::ReadAllBytes\(\$binary\)/);
+  assert.match(inventory.working, /0x014c = 'x86'; 0x8664 = 'x64'/);
+  assert.match(inventory.working, /If the result is\s+`unknown`, stop before choosing a payload/);
   assert.match(inventory.working, /searchsploit '<PRODUCT>' '<VERSION>'/);
   assert.match(consumer.working, /GetEnvironmentVariable\('Path','Machine'\)/);
+  assert.match(consumer.working, /icacls\.exe \$_/);
+  assert.match(consumer.working, /Copy a writable one into\s+`<CANDIDATE_PATH_DIRECTORY>`/);
+  assert.match(consumer.working, /Select-String '<DOCUMENTED_PIPE>'/);
+  assert.match(consumer.working, /A matching line confirms that the documented pipe exists/);
   assert.match(consumer.working, /do not fuzz it/i);
   assert.match(dllLoad.working, /objdump -p '<DLL_NAME>'/);
   assert.match(dllLoad.working, /destination exists; stop/);

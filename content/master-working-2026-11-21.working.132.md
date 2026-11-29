@@ -1424,7 +1424,7 @@ Use the prior task's output to fill this task:
 | `<APP>` | A distinctive product fragment already observed in a directory, service path or autorun, such as `PaperStream`. Do not use a guessed vendor name. |
 | `<MATCHED_PRODUCT_KEY>` | The full `HKEY...` product-key line printed by the preceding `reg.exe query`, not the display name. |
 | `<EXACT_EXE>` | The confirmed executable path from `PathName` or `BINARY_PATH_NAME`, without service arguments. |
-| `<SIGCHECK>` | The absolute path to a reviewed Sigcheck copy. Omit that line when Sigcheck was not staged. |
+| `<SIGCHECK>` | The absolute path to a reviewed Sigcheck copy. Use it only when the native PE check returns `unknown`. |
 | `<PRODUCT>` and `<VERSION>` | The exact product name and version returned by registry or file metadata. |
 
 Read the uninstall registry directly. Do not query `Win32_Product`; that class
@@ -1466,8 +1466,7 @@ dir "C:\Program Files" /ad /b
 dir "C:\Program Files (x86)" /ad /b
 ```
 
-Confirm the exact executable, version and signer. Use a reviewed Sigcheck copy
-only when the file metadata does not report its architecture:
+Confirm the exact executable, version, signer and PE machine type:
 
 ```powershell
 $binary = '<EXACT_EXE>'
@@ -1475,6 +1474,24 @@ $binary = '<EXACT_EXE>'
   Select-Object FileDescription, ProductName, ProductVersion, FileVersion, CompanyName
 Get-AuthenticodeSignature -LiteralPath $binary |
   Select-Object Status, StatusMessage, SignerCertificate
+$bytes = [IO.File]::ReadAllBytes($binary)
+$peOffset = [BitConverter]::ToInt32($bytes, 0x3c)
+$machine = [BitConverter]::ToUInt16($bytes, $peOffset + 4)
+$architecture = @{ 0x014c = 'x86'; 0x8664 = 'x64' }[[int]$machine]
+if (-not $architecture) { $architecture = 'unknown' }
+[pscustomobject]@{
+  Path = $binary
+  MachineCode = '{0:X4}' -f $machine
+  Architecture = $architecture
+}
+```
+
+Record the product, version, publisher, executable path and architecture. An
+`x86` result requires an x86 payload later; `x64` requires x64. If the result is
+`unknown`, stop before choosing a payload and verify the same binary with a
+reviewed Sigcheck copy:
+
+```powershell
 & '<SIGCHECK>' -accepteula -nobanner -a -h $binary
 ```
 
@@ -1508,6 +1525,7 @@ Fill each blank from the named result:
 | `<SERVICE_NAME>` | The service name confirmed in WIN-02 or the reviewed advisory. |
 | `<SERVICE_PID>` | `ProcessId` from the PowerShell service query, or `PID` from `sc.exe queryex`. A value of `0` means the service is not running, so skip the PID lookup. |
 | `<CANDIDATE_PATH_DIRECTORY>` | The one directory in the reviewed DLL search order that the current token can write. Do not substitute an unrelated writable directory. |
+| `<DOCUMENTED_PIPE>` | The exact pipe name from the reviewed candidate, such as `FjtwMkic_Fjicube_32` for the PaperStream example. |
 
 Find services and running processes whose path belongs to the application:
 
@@ -1525,12 +1543,18 @@ Get-CimInstance Win32_Service -Filter "Name='$serviceName'" |
   Select-Object Name, DisplayName, State, StartMode, StartName, ProcessId, PathName
 ```
 
+Continue only when the candidate maps to the expected executable and privileged
+account. Copy its non-zero `ProcessId` into `<SERVICE_PID>`.
+
 CMD:
 
 ```cmd
 %SystemRoot%\System32\sc.exe qc "<SERVICE_NAME>"
 %SystemRoot%\System32\sc.exe queryex "<SERVICE_NAME>"
 ```
+
+Continue only when `BINARY_PATH_NAME` and `SERVICE_START_NAME` match the reviewed
+candidate. Copy the non-zero `PID` into `<SERVICE_PID>`.
 
 After `queryex` prints a non-zero PID, copy that number into the next command:
 
@@ -1539,12 +1563,22 @@ After `queryex` prints a non-zero PID, copy that number into the next command:
 ```
 
 For a DLL search-order candidate, read the machine path in its actual order and
-check only the directory named by the reviewed candidate:
+print the ACL for each existing directory:
 
 ```powershell
-[Environment]::GetEnvironmentVariable('Path','Machine') -split ';'
-icacls '<CANDIDATE_PATH_DIRECTORY>'
+$machinePath = [Environment]::GetEnvironmentVariable('Path','Machine') -split ';'
+$machinePath
+$machinePath |
+  Where-Object { $_ -and (Test-Path -LiteralPath $_) } |
+  ForEach-Object {
+    "`n[$_]"
+    icacls.exe $_
+  }
 ```
+
+Choose only a directory printed by this machine `PATH`. Copy a writable one into
+`<CANDIDATE_PATH_DIRECTORY>`. If none is writable by the current token, stop this
+DLL search-order candidate and return to WIN-02.
 
 CMD reads the machine path from the registry instead of trusting the current
 process's inherited `%PATH%`:
@@ -1554,16 +1588,24 @@ process's inherited `%PATH%`:
 %SystemRoot%\System32\icacls.exe "<CANDIDATE_PATH_DIRECTORY>"
 ```
 
+Copy one directory from the machine `Path` value into
+`<CANDIDATE_PATH_DIRECTORY>`, then inspect that exact directory. Do not use a
+writable directory that is absent from the machine `PATH`.
+
 For a named-pipe candidate, confirm the documented pipe exists. Do not send
 guessed messages to an unknown privileged protocol:
 
 ```powershell
-cmd.exe /c "dir \\.\pipe\"
+cmd.exe /c "dir \\.\pipe\" | Select-String '<DOCUMENTED_PIPE>'
 ```
 
 ```cmd
-dir \\.\pipe\
+dir \\.\pipe\ | %SystemRoot%\System32\findstr.exe /i "<DOCUMENTED_PIPE>"
 ```
+
+A matching line confirms that the documented pipe exists. It does not prove the
+pipe owner or message format. Follow only the reviewed message procedure; if the
+pipe is absent, stop this candidate.
 
 Record one row for each prerequisite before treating the candidate as usable:
 

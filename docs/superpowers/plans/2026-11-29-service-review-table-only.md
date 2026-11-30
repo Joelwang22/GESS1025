@@ -149,4 +149,3 @@ Expected: no whitespace errors.
 
 Run: `& 'C:\Users\joelw\.codex\skills\impeccable\scripts\impeccable.cmd' detect --json`
 Expected: `[]`.
-

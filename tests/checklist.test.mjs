@@ -137,8 +137,8 @@ test("parses the retained checklist edition with working and explanation parity"
     checklist.sourceDigest,
     "ecec4118a4af2cf2dc8f29b82712febe898620d82e82079be85ef91df4a5a731",
   );
-  assert.equal(checklist.tasks.length, 238);
-  assert.equal(new Set(checklist.tasks.map(({ id }) => id)).size, 238);
+  assert.equal(checklist.tasks.length, 243);
+  assert.equal(new Set(checklist.tasks.map(({ id }) => id)).size, 243);
   assert.deepEqual(
     checklist.modules.slice(0, 5).map(({ id }) => id),
     ["network", "ftp", "smb", "remote_access", "http"],
@@ -150,7 +150,7 @@ test("the provenance manifest pins the exact imported bytes", async () => {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 
   assert.equal(manifest.edition, "2026-11-21.working.132");
-  assert.equal(manifest.expectedTaskCount, 238);
+  assert.equal(manifest.expectedTaskCount, 243);
   assert.equal(manifest.snapshotSha256, await sha256(sourcePath));
 });
 
@@ -165,6 +165,38 @@ test("NET-06 keeps the optional NSE pass on confirmed ports", async () => {
   assert.match(task.working, /--script vuln -p '<OPEN_TCP_PORTS>'/);
   assert.match(task.working, /-sU -sV --script vuln -p '<RESPONSIVE_UDP_PORTS>'/);
   assert.doesNotMatch(task.working, /(?:^|\s)-p-(?:\s|$)/m);
+});
+
+test("the Squid lane proves the proxy path before classifying internal services", async () => {
+  const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
+  const identify = checklist.tasks.find(({ id }) => id === "SQUID-01");
+  const enumerate = checklist.tasks.find(({ id }) => id === "SQUID-02");
+  const inspect = checklist.tasks.find(({ id }) => id === "SQUID-03");
+  const firefox = checklist.tasks.find(({ id }) => id === "SQUID-04");
+  const session = checklist.tasks.find(({ id }) => id === "SQUID-05");
+  const diagnose = checklist.tasks.find(({ id }) => id === "SQUID-06");
+
+  assert.ok(identify);
+  assert.ok(enumerate);
+  assert.ok(inspect);
+  assert.ok(firefox);
+  assert.ok(session);
+  assert.ok(diagnose);
+  assert.match(identify.working, /GET http:\/\/127\.0\.0\.1:80\/ HTTP\/1\.1/);
+  assert.match(identify.working, /--noproxy ''/);
+  assert.match(identify.working, /ERR_CONNECT_FAIL/);
+  assert.match(enumerate.working, /status alone/);
+  assert.match(enumerate.working, /nmap -sT -Pn -n --open/);
+  assert.match(enumerate.working, /restricts `CONNECT` by port/);
+  assert.match(inspect.working, /WampServer\|XAMPP\|phpMyAdmin\|Adminer/);
+  assert.match(inspect.working, /A `404` from WinRM on port 5985 is still an origin response/);
+  assert.match(firefox.working, /Manual proxy configuration/);
+  assert.match(firefox.working, /Clear \*\*No Proxy For\*\*/);
+  assert.match(firefox.working, /network\.proxy\.allow_hijacking_localhost/);
+  assert.match(firefox.working, /toggle `network\.proxy\.allow_hijacking_localhost` back to `false`/);
+  assert.match(session.working, /Do not submit an empty or stale CSRF token/);
+  assert.match(diagnose.working, /ERR_ACCESS_DENIED/);
+  assert.match(diagnose.working, /do not infer a closed port/);
 });
 
 test("the provenance manifest pins every imported supporting reference", async () => {
@@ -665,9 +697,9 @@ test("generation is deterministic for identical input", async () => {
     const second = await generateSite({ sourcePath, manifestPath, outputRoot });
     const secondDigest = await digestTree(outputRoot);
 
-    assert.equal(first.taskCount, 233);
+    assert.equal(first.taskCount, 238);
     assert.equal(first.moduleCount, 48);
-    assert.equal(first.sourceTaskCount, 238);
+    assert.equal(first.sourceTaskCount, 243);
     assert.equal(first.sourceModuleCount, 49);
     assert.deepEqual(second, first);
     assert.equal(secondDigest, firstDigest);

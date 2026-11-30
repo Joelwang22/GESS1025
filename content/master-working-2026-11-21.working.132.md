@@ -4125,17 +4125,182 @@ xdpyinfo -display '<TARGET_IP>:0'
 
 Service-specific paths that NET-05 can select.
 
-## SQUID-01. Is Squid an open proxy?
+## SQUID-01. Does this service accept a forward-proxy request?
+
+Enter when: NET-05 reported Squid or an HTTP proxy, commonly on TCP 3128.
+
+Confirm the product, then send an absolute URL through it. `--noproxy ''` stops a local `NO_PROXY` setting from silently sending the loopback request from Kali instead.
 
 ```bash
-curl -x 'http://<TARGET_IP>:3128' -sS -i 'http://127.0.0.1/'
-proxychains -f proxychains.conf curl -sS 'http://<INTERNAL_HOST>/'
+nmap -Pn -sV -p '<PROXY_PORT>' --script http-title,http-headers '<TARGET_IP>'
+PROXY='http://<TARGET_IP>:<PROXY_PORT>'
+curl --disable --noproxy '' -sv --max-time 8 --proxy "$PROXY" 'http://127.0.0.1:80/' -o /dev/null
+```
+
+The request line should be `GET http://127.0.0.1:80/ HTTP/1.1`. A Squid error page still proves that Squid accepted the proxy-form request. Read `X-Squid-Error` before judging the destination.
+
+| Result | Next |
+| --- | --- |
+| Origin response, with no `X-Squid-Error` | Identify that service at **SQUID-03**. |
+| `ERR_CONNECT_FAIL` with `(111)` or connection refused | The proxy path works and port 80 is closed. Continue at **SQUID-02**. |
+| `ERR_ACCESS_DENIED` | The proxy ACL blocked the request. Diagnose it at **SQUID-06**. |
+| No Squid header, title or proxy-form behavior | Return to **NET-03** and identify the service. |
+
+## SQUID-02. Which loopback HTTP ports answer through Squid?
+
+Enter when: SQUID-01 proved that the proxy accepted a request to `127.0.0.1`, even if the destination refused it.
+
+Probe a short list of HTTP-shaped ports first. Add a port only when a banner, redirect, page link or scan result justifies it.
+
+```bash
+PROXY='http://<TARGET_IP>:<PROXY_PORT>'
+for p in 80 3000 5000 5985 8000 8080 8081 8888; do
+  url="http://127.0.0.1:$p/"
+  printf '\n== %s ==\n' "$url"
+  curl --disable --noproxy '' -sS --max-time 5 --proxy "$PROXY" \
+    -D - -o /dev/null "$url" \
+    | sed -n '1p;/^Server:/Ip;/^Location:/Ip;/^X-Squid-Error:/Ip'
+done
+```
+
+Do not classify a non-HTTP product from an HTTP status alone. A database greeting, a proxy-generated status or malformed protocol data can mislead `curl`. Keep the full headers and inspect the body of one promising HTTP response at SQUID-03.
+
+If the Squid ACL permits `CONNECT` to the candidate ports, a TCP connect scan through a dedicated configuration can provide a second view. It is not authoritative because Squid often restricts `CONNECT` by port.
+
+```bash
+printf 'http <TARGET_IP> <PROXY_PORT>\n' > squid-proxychains.conf
+proxychains4 -q -f squid-proxychains.conf nmap -sT -Pn -n --open \
+  -p 80,3000,5000,5985,8000,8080,8081,8888 127.0.0.1
 ```
 
 | Result | Next |
 | --- | --- |
-| Internal content returned | **NET-05** on the internal host. |
-| Denied | **PAUSE-COVERAGE**. |
+| Normal HTTP status or application headers, without `X-Squid-Error` | Inspect one response at **SQUID-03**. |
+| `ERR_CONNECT_FAIL (111)` | That destination refused the connection. Continue the justified list. |
+| `ERR_ACCESS_DENIED` or every `CONNECT` attempt fails | Read the ACL result at **SQUID-06**; do not call every port closed. |
+| No justified candidate answers | Record the tested ports and stop at **PAUSE-COVERAGE**. |
+
+## SQUID-03. What is on one reachable internal HTTP endpoint?
+
+Enter when: SQUID-01 or SQUID-02 returned an origin response through the proxy.
+
+Save one response with its headers. Check redirects before following them, then read the title, links and product markers.
+
+```bash
+PROXY='http://<TARGET_IP>:<PROXY_PORT>'
+BASE='http://127.0.0.1:<INTERNAL_HTTP_PORT>'
+curl --disable --noproxy '' -sS --max-time 10 --proxy "$PROXY" \
+  -D internal.headers -o internal.html "$BASE/"
+sed -n '1,30p' internal.headers
+grep -iE '<title|href=|WampServer|XAMPP|phpMyAdmin|Adminer|Server Software' internal.html | head -80
+```
+
+Only follow a `Location` value that remains in the assigned scope. Keep the proxy on every request. For a predictable path found in the page, test the path against the same internal origin.
+
+```bash
+curl --disable --noproxy '' -sS --max-time 10 --proxy "$PROXY" \
+  -o /dev/null -D - "$BASE/<OBSERVED_PATH>"
+```
+
+A WampServer page commonly exposes `/phpmyadmin/`, `/adminer/` or another local tool, but use the links in the returned page before guessing. A `404` from WinRM on port 5985 is still an origin response; it identifies HTTP on that port but not a browsable application.
+
+| Result | Next |
+| --- | --- |
+| Web application or management page needs a browser | Configure Firefox at **SQUID-04**. |
+| Web application can stay in curl | Start its normal web triage at **WEB-01**, keeping the proxy and internal origin. |
+| Only an origin error identifies the service | Record the product and return to **NET-05** for its owning service lane. |
+| Redirect leaves the assigned scope | Do not follow it; record the exact `Location` and stop at **PAUSE-COVERAGE**. |
+
+## SQUID-04. How do I configure Firefox for an internal site behind Squid?
+
+Enter when: SQUID-03 found an internal HTTP application that is easier to use in a browser.
+
+First prove the exact URL through curl. This separates a Squid or origin failure from a Firefox configuration problem.
+
+```bash
+curl --disable --noproxy '' -sS -i --max-time 10 \
+  --proxy 'http://<TARGET_IP>:<PROXY_PORT>' \
+  'http://127.0.0.1:<INTERNAL_HTTP_PORT>/' | head -30
+```
+
+Use a lab-only Firefox profile when one is available. Then configure the proxy:
+
+1. Open `about:preferences`.
+2. Search Settings for `proxy`. In current Firefox, open **Privacy & Security**, **Connection and software security**, **Advanced settings**, **Proxy settings**, then **Configure proxy**. Older builds place **Proxy settings** under **General**.
+3. Select **Manual proxy configuration**.
+4. Set **HTTP Proxy** to `<TARGET_IP>` and **Port** to `<PROXY_PORT>`.
+5. Enable **Also use this proxy for HTTPS** only when the same Squid endpoint must carry internal HTTPS URLs.
+6. Clear **No Proxy For**. Remove `localhost`, `127.0.0.1`, `::1` and `<local>` if any are present.
+7. Save the connection settings.
+
+Firefox still protects loopback from proxying even when the exclusion field is empty. Opt in for this lab profile:
+
+1. Open `about:config` and accept the warning.
+2. Search for `network.proxy.allow_hijacking_localhost`.
+3. Toggle the preference to `true`.
+4. Open the internal URL exactly as discovered, for example `http://127.0.0.1:<INTERNAL_HTTP_PORT>/<OBSERVED_PATH>`.
+
+Do not replace `127.0.0.1` with the target IP. Squid must receive the loopback URL and connect to its own host. For a literal IP, DNS proxy settings do not affect the request.
+
+To verify the route, open Firefox Developer Tools, select **Network**, reload the page and inspect the document response. `Via`, `X-Cache`, `X-Squid-Error` or a Squid error page proves that the request reached Squid. A normal application response may omit the proxy headers, so compare it with the curl result above.
+
+| Result | Next |
+| --- | --- |
+| Internal application loads with its CSS and scripts | Continue its normal triage at **WEB-01**. |
+| A permitted login succeeds | Continue with the signed-in function at **WEB-09**. |
+| Browser automation or CLI-only access is required | Preserve cookies and tokens at **SQUID-05**. |
+| Firefox reaches Kali loopback or reports a local refusal while curl works | Recheck the empty exclusion list and the localhost preference. Stay on **SQUID-04**. |
+| Squid returns an error page | Interpret it at **SQUID-06**. |
+
+When finished, restore the profile's previous proxy selection and toggle `network.proxy.allow_hijacking_localhost` back to `false`. Do not leave ordinary browsing pointed at the lab proxy.
+
+## SQUID-05. Can the proxied web session survive redirects, cookies and CSRF checks?
+
+Enter when: SQUID-03 found an internal web login or a signed-in function that must stay behind Squid.
+
+Prefer Firefox at SQUID-04 when the application has a normal interactive login. Use this CLI path when browser automation is required or only terminal access is available.
+
+For CLI work, follow redirects, retain cookies and extract the current form fields before sending a POST. Do not submit an empty or stale CSRF token.
+
+```bash
+PROXY='http://<TARGET_IP>:<PROXY_PORT>'
+BASE='http://127.0.0.1:<INTERNAL_HTTP_PORT>/<OBSERVED_PATH>'
+rm -f squid.cookies login.html
+curl --disable --noproxy '' -sS -L --max-time 15 --proxy "$PROXY" \
+  -c squid.cookies -b squid.cookies "$BASE" -o login.html
+grep -iE '<form|name="(token|csrf|_token)"|name="(user|username|pma_username)"|logout' login.html | head -80
+```
+
+Use the exact action, method, field names and fresh token from the saved form. A phpMyAdmin page may use `pma_username` and `token`, but those names are not a generic login recipe.
+
+| Result | Next |
+| --- | --- |
+| Signed-in page or logout control appears | Continue with the observed function at **WEB-09**. |
+| Login form returns with an explicit credential error | Keep the same proxy path; reassess the permitted credential at **WEB-04**. |
+| Token or session error | Re-fetch the form with the same cookie jar and use its new token. Stay on **SQUID-05**. |
+| Browser fails while the equivalent curl request works | Configure the browser at **SQUID-04**. |
+
+## SQUID-06. What does the Squid failure mean?
+
+Enter when: a proxied request returned a Squid error or the browser and curl disagree.
+
+Repeat the smallest failing request with verbose headers and no local bypass:
+
+```bash
+curl --disable --noproxy '' -sv --max-time 8 \
+  --proxy 'http://<TARGET_IP>:<PROXY_PORT>' \
+  'http://127.0.0.1:<CANDIDATE_PORT>/' -o squid-error.html
+grep -iE 'X-Squid-Error|ERR_[A-Z_]+|Access Denied|Connection failed' squid-error.html | head -20
+```
+
+| Evidence | Meaning | Next |
+| --- | --- | --- |
+| `ERR_CONNECT_FAIL (111)` | Squid reached the host but the destination port refused TCP. | Try the next justified port at **SQUID-02**. |
+| `ERR_ACCESS_DENIED` | An ACL rejected the destination, method or port. | Change only the observed mismatch; otherwise **PAUSE-COVERAGE**. |
+| `ERR_DNS_FAIL` | Squid could not resolve the supplied name. | Use the observed IP or return to **NET-03** for name evidence. |
+| Normal `401`, `403` or `404` with origin headers | The destination application answered. | Inspect it at **SQUID-03**. |
+| Curl works but the browser fails on `127.0.0.1` | The browser bypassed the proxy or blocked loopback proxying. | Apply the Firefox setup in **SQUID-04**. |
+| HTTP works but proxychains or `CONNECT` fails | The ACL permits absolute-form HTTP but denies that tunnel or port. | Keep using curl through **SQUID-02**; do not infer a closed port. |
 
 # generic
 
@@ -7748,7 +7913,27 @@ An open X server can be read without authentication.
 
 ## SQUID-01. What decides this step?
 
-An open proxy reaches internal HTTP from Kali.
+Squid is confirmed by its service fingerprint, headers or error template, and an absolute-URL request proves forward-proxy behavior even when the destination port refuses the connection.
+
+## SQUID-02. What decides this step?
+
+Loopback HTTP ports are compared by origin headers and `X-Squid-Error`, not by status code alone. A connect scan is only a secondary view because Squid ACLs can deny `CONNECT` to an open port.
+
+## SQUID-03. What decides this step?
+
+One origin response is saved with its headers and body, then its title, links and redirects identify the service before the operator leaves the Squid lane for normal web or service triage.
+
+## SQUID-04. What decides this step?
+
+Firefox needs both a manual proxy without loopback exclusions and `network.proxy.allow_hijacking_localhost=true`. Restore both settings after the lab task.
+
+## SQUID-05. What decides this step?
+
+The CLI must keep every request on the proxy path while preserving redirects, cookies and the current CSRF value. A blank or stale token does not test the credential.
+
+## SQUID-06. What decides this step?
+
+`ERR_CONNECT_FAIL`, `ERR_ACCESS_DENIED`, origin HTTP errors and browser loopback bypass describe different failures. Each one changes the next action.
 
 ## GENERIC-01. What decides this step?
 

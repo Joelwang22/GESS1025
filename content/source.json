@@ -1,8 +1,8 @@
 {
   "edition": "2026-11-21.working.132",
   "sourceDigest": "ecec4118a4af2cf2dc8f29b82712febe898620d82e82079be85ef91df4a5a731",
-  "snapshotSha256": "c51b9b9b144f18d74c469964fe711a0410075c1ff4da81490872fd8cd28e1e94",
-  "expectedTaskCount": 243,
+  "snapshotSha256": "37066174647d3c1e82645aae8c710f1b2830928b308b4f79b999c1aa1676a553",
+  "expectedTaskCount": 244,
   "sourceRepository": "C:/Users/joelw/Documents/workbench",
   "sourcePath": "docs/checklists/oscp/master-working-2026-11-21.working.132.md",
   "importedAt": "2026-11-23",

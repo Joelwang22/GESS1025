@@ -1195,7 +1195,8 @@ Get-Content -LiteralPath '<EXACT_REQUIRED_FILE_PATH>'
 
 | Result | Next |
 | --- | --- |
-| Ordinary or restricted token | **WIN-16**, then **WIN-02** or **WIN-03**. |
+| `NT AUTHORITY\LOCAL SERVICE` or `NT AUTHORITY\NETWORK SERVICE` without enabled `SeImpersonatePrivilege` or `SeAssignPrimaryTokenPrivilege` | **WIN-18**. |
+| Other ordinary or restricted token | **WIN-16**, then **WIN-02** or **WIN-03**. |
 | SYSTEM on the assigned host | Record host and token evidence. Read a file only under the explicit, exact-path condition above; use **WIN-02** only if host review continues. |
 | Elevated admin on a domain member | **AD-14**. |
 | Enabled `SeImpersonatePrivilege` | **WIN-08**. |
@@ -1205,6 +1206,60 @@ Get-Content -LiteralPath '<EXACT_REQUIRED_FILE_PATH>'
 | Medium integrity while in Administrators | **WPRIV-09**. |
 | Loopback listener | **WIN-12**. |
 | Host or token unverified | **EXP-03**. |
+
+## WIN-18. Can this restricted service account recover its default token?
+
+Enter from WIN-01 only when the identity is exactly `NT AUTHORITY\LOCAL SERVICE`
+or `NT AUTHORITY\NETWORK SERVICE` and `whoami /all` omits enabled
+`SeImpersonatePrivilege` and `SeAssignPrimaryTokenPrivilege`. Do not use this
+route for an arbitrary local user, a domain account or an application-pool
+virtual account.
+
+A service process can remove privileges from its own token even though the
+built-in service account normally receives them. A reviewed FullPowers build
+uses Task Scheduler to request a fresh token for the same service account. Its
+temporary task uses a service-account logon and a Principal with an explicit
+required-privilege list. This recovers the account's default token; it does not
+change the account to SYSTEM.
+
+PowerShell:
+
+```powershell
+$tool = '<FULLPOWERS>'
+(Get-FileHash -LiteralPath $tool -Algorithm SHA256).Hash
+& $tool -h
+& $tool
+```
+
+CMD:
+
+```cmd
+%SystemRoot%\System32\certutil.exe -hashfile "<FULLPOWERS>" SHA256
+"<FULLPOWERS>" -h
+"<FULLPOWERS>"
+```
+
+Compare the staged hash with the reviewed source before execution. Use the
+helper's default interactive child first. In that child, verify that the host
+and account stayed the same while the privilege set changed:
+
+```cmd
+%SystemRoot%\System32\hostname.exe
+%SystemRoot%\System32\whoami.exe
+%SystemRoot%\System32\whoami.exe /all
+```
+
+The helper normally deletes its temporary task after collecting the token. If
+it reports a task-deletion failure, stop and resolve that exact task before any
+further privilege attempt. Remove the helper only if you staged it.
+
+| Result | Next |
+| --- | --- |
+| Same service identity with enabled `SeImpersonatePrivilege` | **WIN-08**. |
+| Same identity with a larger token but no enabled impersonation privilege | **WIN-01**, then choose another supported privilege route. |
+| Task created but no changed child or no larger token | **PAUSE-COVERAGE**. |
+| Temporary task cleanup failed | **PAUSE-RECOVERY**. |
+| Identity is not exactly LOCAL SERVICE or NETWORK SERVICE | **WIN-02**; do not run this helper. |
 
 ## WIN-16. Inspect one relevant non-standard Windows path
 
@@ -1704,6 +1759,9 @@ reg.exe query 'HKCU\Software\Policies\Microsoft\Windows\Installer' /v AlwaysInst
 | Denied | **PAUSE-COVERAGE**. |
 
 ## WIN-08. Check one reviewed impersonation attempt
+
+Enter only when WIN-01 or WIN-18 shows `SeImpersonatePrivilege` enabled in the
+current token.
 
 ```powershell
 sc.exe query Spooler
@@ -7382,6 +7440,19 @@ paths and the `Sysnative` alias establish host, architecture and token before th
 route changes. SYSTEM proves the token change; file collection remains optional
 and requires explicit instructions plus a confirmed exact path.
 
+## WIN-18. What decides this step?
+
+The account name and the process token answer different questions. LOCAL
+SERVICE and NETWORK SERVICE normally receive impersonation privileges, but a
+service can start with a restricted token that omits them. The reviewed helper
+uses Task Scheduler with the same service-account identity, service-account
+logon type and an explicit Principal required-privilege list to obtain a fresh
+token. A matching implementation sets `Principal.UserId` to the current service
+account, uses `TASK_LOGON_SERVICE_ACCOUNT` and requests
+`SeImpersonatePrivilege` through `IPrincipal2::AddRequiredPrivilege`. Success
+keeps the identity unchanged and adds the expected privileges; it is not SYSTEM
+until a separate, verified impersonation attempt succeeds.
+
 ## WIN-16. What decides this step?
 
 CMD and PowerShell both keep this to one non-standard path at a time. Neither
@@ -7432,7 +7503,7 @@ Both AlwaysInstallElevated hives must be `1`.
 
 ## WIN-08. What decides this step?
 
-`SeImpersonatePrivilege` plus a reviewed tool and a live spooler.
+An enabled `SeImpersonatePrivilege`, a reviewed tool and a live spooler.
 
 ## WIN-15. What decides this step?
 

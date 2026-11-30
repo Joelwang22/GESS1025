@@ -146,8 +146,8 @@ test("the home page is the module directory; the old directory URL forwards to i
   assert.match(moved, /\[home page\]\(\.\.\/\)/);
   assert.match(moved, /search: false/);
   assert.doesNotMatch(moved, /<TaskDirectory/);
-  assert.match(source, /c51b9b9b144f18d74c469964fe711a0410075c1ff4da81490872fd8cd28e1e94/);
-  assert.match(source, /Published pages \| 238/);
+  assert.match(source, /37066174647d3c1e82645aae8c710f1b2830928b308b4f79b999c1aa1676a553/);
+  assert.match(source, /Published pages \| 239/);
 });
 
 test("publishes one 20-page Linux privilege operator module", async () => {
@@ -293,7 +293,7 @@ test("generates every public page, module, and LNX compatibility URL", async () 
     text("site/generated/tasks/lnx-01.md"),
   ]);
 
-  assert.equal(taskFiles.length, 248);
+  assert.equal(taskFiles.length, 249);
   assert.equal(moduleFiles.length, 48);
   assert.match(net01, /^# NET-01\. Check connectivity/m);
   assert.match(net01, /## Explanations and troubleshooting/);
@@ -438,11 +438,11 @@ test("emits a complete public catalog with source provenance", async () => {
   assert.equal(generatedCatalog.sourceDigest, manifest.sourceDigest);
   assert.equal(generatedCatalog.snapshotSha256, manifest.snapshotSha256);
   assert.equal(generatedCatalog.moduleCount, 48);
-  assert.equal(generatedCatalog.taskCount, 238);
+  assert.equal(generatedCatalog.taskCount, 239);
   assert.equal(generatedCatalog.sourceModuleCount, 49);
-  assert.equal(generatedCatalog.sourceTaskCount, 243);
+  assert.equal(generatedCatalog.sourceTaskCount, 244);
   assert.equal(sidebar.flatMap((section) => section.items).length, generatedCatalog.modules.length);
-  assert.equal(new Set(generatedCatalog.tasks.map(({ id }) => id)).size, 238);
+  assert.equal(new Set(generatedCatalog.tasks.map(({ id }) => id)).size, 239);
   assert.ok(!generatedCatalog.tasks.some(({ id }) => id.startsWith("LNX-")));
   assert.deepEqual(
     generatedCatalog.tasks.filter(({ id }) => id.startsWith("LPRIV-")).map(({ id }) => id),
@@ -1620,7 +1620,7 @@ test("the task list keeps every task without directory controls", async () => {
   // The server-rendered task list keeps every published task in module order.
   const html = await text("site/.vitepress/dist/index.html");
   const directoryHtml = html.slice(html.indexOf('class="directory"'), html.indexOf('id="module-summary"'));
-  assert.equal(new Set([...directoryHtml.matchAll(/generated\/tasks\/([a-z0-9-]+)\.html/g)].map(([, id]) => id)).size, 238);
+  assert.equal(new Set([...directoryHtml.matchAll(/generated\/tasks\/([a-z0-9-]+)\.html/g)].map(([, id]) => id)).size, 239);
   assert.doesNotMatch(directoryHtml, /All 215 tasks|Directory layout|aria-pressed/);
 });
 

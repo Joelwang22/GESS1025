@@ -137,8 +137,8 @@ test("parses the retained checklist edition with working and explanation parity"
     checklist.sourceDigest,
     "ecec4118a4af2cf2dc8f29b82712febe898620d82e82079be85ef91df4a5a731",
   );
-  assert.equal(checklist.tasks.length, 243);
-  assert.equal(new Set(checklist.tasks.map(({ id }) => id)).size, 243);
+  assert.equal(checklist.tasks.length, 244);
+  assert.equal(new Set(checklist.tasks.map(({ id }) => id)).size, 244);
   assert.deepEqual(
     checklist.modules.slice(0, 5).map(({ id }) => id),
     ["network", "ftp", "smb", "remote_access", "http"],
@@ -150,7 +150,7 @@ test("the provenance manifest pins the exact imported bytes", async () => {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 
   assert.equal(manifest.edition, "2026-11-21.working.132");
-  assert.equal(manifest.expectedTaskCount, 243);
+  assert.equal(manifest.expectedTaskCount, 244);
   assert.equal(manifest.snapshotSha256, await sha256(sourcePath));
 });
 
@@ -343,6 +343,25 @@ test("the Windows application lane supports PowerShell and CMD shells", async ()
   assert.match(consumer.working, /dir \\\\.\\pipe\\/);
   assert.match(identify.explanation, /bare `whoami` failure/);
   assert.match(consumer.explanation, /inherited `%PATH%`/);
+});
+
+test("restricted service accounts recover their default token before impersonation", async () => {
+  const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
+  const identify = checklist.tasks.find(({ id }) => id === "WIN-01");
+  const recover = checklist.tasks.find(({ id }) => id === "WIN-18");
+  const impersonate = checklist.tasks.find(({ id }) => id === "WIN-08");
+
+  assert.ok(identify);
+  assert.ok(recover);
+  assert.ok(impersonate);
+  assert.match(identify.working, /LOCAL SERVICE.*NETWORK SERVICE.*\*\*WIN-18\*\*/s);
+  assert.match(recover.working, /identity is exactly `NT AUTHORITY\\LOCAL SERVICE`/);
+  assert.match(recover.working, /<FULLPOWERS>/);
+  assert.match(recover.working, /Same service identity with enabled `SeImpersonatePrivilege` \| \*\*WIN-08\*\*/);
+  assert.match(recover.working, /Temporary task cleanup failed \| \*\*PAUSE-RECOVERY\*\*/);
+  assert.match(recover.explanation, /TASK_LOGON_SERVICE_ACCOUNT/);
+  assert.match(recover.explanation, /IPrincipal2::AddRequiredPrivilege/);
+  assert.match(impersonate.working, /WIN-01 or WIN-18 shows `SeImpersonatePrivilege` enabled/);
 });
 
 test("the Windows privilege lane explains where evidence placeholders come from", async () => {
@@ -697,9 +716,9 @@ test("generation is deterministic for identical input", async () => {
     const second = await generateSite({ sourcePath, manifestPath, outputRoot });
     const secondDigest = await digestTree(outputRoot);
 
-    assert.equal(first.taskCount, 238);
+    assert.equal(first.taskCount, 239);
     assert.equal(first.moduleCount, 48);
-    assert.equal(first.sourceTaskCount, 243);
+    assert.equal(first.sourceTaskCount, 244);
     assert.equal(first.sourceModuleCount, 49);
     assert.deepEqual(second, first);
     assert.equal(secondDigest, firstDigest);

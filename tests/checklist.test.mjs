@@ -137,8 +137,8 @@ test("parses the retained checklist edition with working and explanation parity"
     checklist.sourceDigest,
     "ecec4118a4af2cf2dc8f29b82712febe898620d82e82079be85ef91df4a5a731",
   );
-  assert.equal(checklist.tasks.length, 237);
-  assert.equal(new Set(checklist.tasks.map(({ id }) => id)).size, 237);
+  assert.equal(checklist.tasks.length, 238);
+  assert.equal(new Set(checklist.tasks.map(({ id }) => id)).size, 238);
   assert.deepEqual(
     checklist.modules.slice(0, 5).map(({ id }) => id),
     ["network", "ftp", "smb", "remote_access", "http"],
@@ -150,8 +150,21 @@ test("the provenance manifest pins the exact imported bytes", async () => {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 
   assert.equal(manifest.edition, "2026-11-21.working.132");
-  assert.equal(manifest.expectedTaskCount, 237);
+  assert.equal(manifest.expectedTaskCount, 238);
   assert.equal(manifest.snapshotSha256, await sha256(sourcePath));
+});
+
+test("NET-06 keeps the optional NSE pass on confirmed ports", async () => {
+  const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
+  const task = checklist.tasks.find(({ id }) => id === "NET-06");
+
+  assert.ok(task);
+  assert.match(task.title, /\(optional\)$/);
+  assert.match(task.working, /NET-02 returned open TCP ports/);
+  assert.match(task.working, /NET-04 returned an attributed UDP response/);
+  assert.match(task.working, /--script vuln -p '<OPEN_TCP_PORTS>'/);
+  assert.match(task.working, /-sU -sV --script vuln -p '<RESPONSIVE_UDP_PORTS>'/);
+  assert.doesNotMatch(task.working, /(?:^|\s)-p-(?:\s|$)/m);
 });
 
 test("the provenance manifest pins every imported supporting reference", async () => {
@@ -652,9 +665,9 @@ test("generation is deterministic for identical input", async () => {
     const second = await generateSite({ sourcePath, manifestPath, outputRoot });
     const secondDigest = await digestTree(outputRoot);
 
-    assert.equal(first.taskCount, 232);
+    assert.equal(first.taskCount, 233);
     assert.equal(first.moduleCount, 48);
-    assert.equal(first.sourceTaskCount, 237);
+    assert.equal(first.sourceTaskCount, 238);
     assert.equal(first.sourceModuleCount, 49);
     assert.deepEqual(second, first);
     assert.equal(secondDigest, firstDigest);

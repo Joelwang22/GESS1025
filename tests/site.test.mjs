@@ -146,8 +146,8 @@ test("the home page is the module directory; the old directory URL forwards to i
   assert.match(moved, /\[home page\]\(\.\.\/\)/);
   assert.match(moved, /search: false/);
   assert.doesNotMatch(moved, /<TaskDirectory/);
-  assert.match(source, /cf9780dd4a1419f35dcd8625f23eaeaad2e3f0613a9563e817dd669b44b8d30e/);
-  assert.match(source, /Published pages \| 232/);
+  assert.match(source, /0a5ad9abbbc770e0a870fd9cef6513d7deed67fa7ffdca01ee5e4a3d8affb683/);
+  assert.match(source, /Published pages \| 233/);
 });
 
 test("publishes one 20-page Linux privilege operator module", async () => {
@@ -293,7 +293,7 @@ test("generates every public page, module, and LNX compatibility URL", async () 
     text("site/generated/tasks/lnx-01.md"),
   ]);
 
-  assert.equal(taskFiles.length, 242);
+  assert.equal(taskFiles.length, 243);
   assert.equal(moduleFiles.length, 48);
   assert.match(net01, /^# NET-01\. Check connectivity/m);
   assert.match(net01, /## Explanations and troubleshooting/);
@@ -438,11 +438,11 @@ test("emits a complete public catalog with source provenance", async () => {
   assert.equal(generatedCatalog.sourceDigest, manifest.sourceDigest);
   assert.equal(generatedCatalog.snapshotSha256, manifest.snapshotSha256);
   assert.equal(generatedCatalog.moduleCount, 48);
-  assert.equal(generatedCatalog.taskCount, 232);
+  assert.equal(generatedCatalog.taskCount, 233);
   assert.equal(generatedCatalog.sourceModuleCount, 49);
-  assert.equal(generatedCatalog.sourceTaskCount, 237);
+  assert.equal(generatedCatalog.sourceTaskCount, 238);
   assert.equal(sidebar.flatMap((section) => section.items).length, generatedCatalog.modules.length);
-  assert.equal(new Set(generatedCatalog.tasks.map(({ id }) => id)).size, 232);
+  assert.equal(new Set(generatedCatalog.tasks.map(({ id }) => id)).size, 233);
   assert.ok(!generatedCatalog.tasks.some(({ id }) => id.startsWith("LNX-")));
   assert.deepEqual(
     generatedCatalog.tasks.filter(({ id }) => id.startsWith("LPRIV-")).map(({ id }) => id),
@@ -498,7 +498,11 @@ test("emits route data keyed by task with outbound, terminal, and inbound tracin
 
   assert.ok(routes["NET-01"].outbound.some(({ id }) => id === "NET-02"));
   assert.ok(routes["NET-01"].terminalStates.includes("PAUSE-ROUTE"));
+  assert.ok(routes["NET-02"].outbound.some(({ id }) => id === "NET-06"));
+  assert.ok(routes["NET-04"].outbound.some(({ id }) => id === "NET-06"));
   assert.ok(routes["NET-05"].outbound.some(({ id }) => id === "WEB-01"));
+  assert.ok(routes["NET-06"].outbound.some(({ id }) => id === "EXP-01"));
+  assert.ok(routes["NET-06"].outbound.some(({ id }) => id === "NET-05"));
   assert.ok(routes["WEB-01"].outbound.some(({ id }) => id === "WEB-08"));
   assert.equal(routes["LNX-09"], undefined);
   assert.ok(routes["LPRIV-01"].outbound.some(({ id }) => id === "LPRIV-03"));
@@ -597,7 +601,7 @@ test("task pages carry station frontmatter and verbatim module context", async (
       const page = await text(`site/generated/tasks/${task.id.toLowerCase()}.md`);
       const head = frontmatterOf(page);
       assert.match(head, new RegExp(`^taskId: "${task.id}"$`, "m"));
-      if (task.id === "VNC-01") assert.match(head, /^optional: true$/m);
+      if (["NET-06", "VNC-01"].includes(task.id)) assert.match(head, /^optional: true$/m);
       if (task.id === "NET-01") assert.doesNotMatch(head, /^optional:/m);
       assert.match(head, new RegExp(`^moduleId: "${module.id}"$`, "m"));
       assert.match(head, new RegExp(`^moduleTitle: ${JSON.stringify(titles.get(module.id))}$`, "m"));
@@ -1011,7 +1015,7 @@ test("routes, stop states, and decision tables carry distinct marks", async () =
   const header = net01.indexOf('<div class="task-header">');
   assert.ok(header >= 0 && header < net01.indexOf("<main"), "header row precedes <main>");
   assert.match(net01, /<a href="\/GESS1025\/generated\/modules\/network\.html">Network<\/a>/);
-  assert.match(net01, /<span class="task-position">Task 1 of 5<\/span>/);
+  assert.match(net01, /<span class="task-position">Task 1 of 6<\/span>/);
   assert.doesNotMatch(net01, /class="(?:task-stamp|task-jumps|task-rail|route-panel)"/);
   assert.match(net01, /<span class="sb-id">NET-01<\/span> <span class="sb-title">Check connectivity<\/span>/);
 
@@ -1616,7 +1620,7 @@ test("the task list keeps every task without directory controls", async () => {
   // The server-rendered task list keeps every published task in module order.
   const html = await text("site/.vitepress/dist/index.html");
   const directoryHtml = html.slice(html.indexOf('class="directory"'), html.indexOf('id="module-summary"'));
-  assert.equal(new Set([...directoryHtml.matchAll(/generated\/tasks\/([a-z0-9-]+)\.html/g)].map(([, id]) => id)).size, 232);
+  assert.equal(new Set([...directoryHtml.matchAll(/generated\/tasks\/([a-z0-9-]+)\.html/g)].map(([, id]) => id)).size, 233);
   assert.doesNotMatch(directoryHtml, /All 215 tasks|Directory layout|aria-pressed/);
 });
 

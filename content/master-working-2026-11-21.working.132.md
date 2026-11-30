@@ -91,7 +91,7 @@ searchsploit --nmap results.xml
 
 | Result | Next |
 | --- | --- |
-| Completed scan with open ports and versions | **NET-05**. |
+| Completed scan with open ports and versions | Optionally run **NET-06** against only those ports; otherwise **NET-05**. |
 | SearchSploit returns a plausible candidate | Keep one product-bearing service; **EXP-01**. |
 | Completed scan, no open ports | **NET-04** for a justified UDP question, otherwise **PAUSE-COVERAGE**. |
 | Stopped at host discovery | Fix the route, then the one `-Pn` retry above. |
@@ -124,7 +124,7 @@ This covers the top 1024 ports, not all UDP. `open|filtered` is unresolved, not 
 
 | Result | Next |
 | --- | --- |
-| Attributed response | **NET-05** for the matching protocol check. |
+| Attributed response | Optionally run **NET-06** against only the responsive UDP ports; otherwise **NET-05** for the matching protocol check. |
 | `open\|filtered` or silence | **NET-05** for another lead, or **PAUSE-COVERAGE**. |
 | Interrupted or failed | **PAUSE-COVERAGE**. |
 
@@ -163,6 +163,27 @@ Pick one service with a real lead and open its task. An unidentified service ret
 - product_bearing_service_selected: A non-web service carries a scanner-qualified product. One candidate review is justified. Next: EXP-01.
 - other_service: No task matches the service. Keep a specific gap. Next: GAP-SERVICE.
 - no_justified_lead: No service has a lead. Keep a resumable pause. Next: PAUSE-COVERAGE.
+
+## NET-06. Check NSE vulnerability scripts on confirmed ports (optional)
+
+Enter when: NET-02 returned open TCP ports or NET-04 returned an attributed UDP response, and the current rules permit Nmap vulnerability scripts.
+
+Run the `vuln` category only against the ports that answered. Keep TCP and UDP separate:
+
+```bash
+sudo nmap -sS -sV --script vuln -p '<OPEN_TCP_PORTS>' -oA results-vuln-tcp '<TARGET_IP>'
+sudo nmap -sU -sV --script vuln -p '<RESPONSIVE_UDP_PORTS>' -oA results-vuln-udp '<TARGET_IP>'
+```
+
+Omit the line for a protocol with no confirmed port. Do not add filtered, silent or unscanned ports. Some `vuln` scripts are intrusive or may change service state, so review the selected script names and skip this task when the engagement or exam rules do not allow them.
+
+Treat script output as a lead. Retain the script ID, port and full result, then verify the product, version, prerequisites and side effects before acting.
+
+| Result | Next |
+| --- | --- |
+| Plausible service-specific finding | Open the matching service task; use **EXP-01** only when selecting one exploit candidate. |
+| No finding reported | **NET-05**. A clean script run does not prove the service is safe. |
+| Script skipped, failed or timed out | Keep the error and continue at **NET-05**. The earlier port result still stands. |
 
 # ftp
 
@@ -7051,6 +7072,10 @@ UDP is spent only on a specific clue, and `open|filtered` is not open.
 ## NET-05. What decides this step?
 
 The scan does not rank leads; pick one service and open its task.
+
+## NET-06. What decides this step?
+
+The optional NSE pass reuses confirmed ports only. Its findings are candidates, and an empty or failed run does not close a service branch.
 
 ## FTP-01. What decides this step?
 

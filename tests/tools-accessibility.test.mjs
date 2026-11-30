@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { visibleFocusableElements } from "../site/.vitepress/theme/tools/dialog-focus.js";
 import { suidReviewStatus } from "../site/.vitepress/theme/tools/suid-status.js";
+import { serviceReviewStatus } from "../site/.vitepress/theme/tools/service-status.js";
 
 test("the dialog focus list excludes descendants with no rendered rectangle", () => {
   const visibleFirst = { getClientRects: () => [{ width: 40, height: 20 }] };
@@ -13,6 +14,32 @@ test("the dialog focus list excludes descendants with no rendered rectangle", ()
   };
 
   assert.deepEqual(visibleFocusableElements(root), [visibleFirst, visibleLast]);
+});
+
+test("a completed service review announces one bounded summary", () => {
+  const status = serviceReviewStatus({
+    records: [{}, {}],
+    counts: { priority: 0, investigate: 1, context: 0, unclassified: 1, baseline: 0 },
+  });
+
+  assert.equal(
+    status,
+    "Review complete. 2 records: 0 priority, 1 investigate, 0 context, 1 unclassified, 0 baseline-looking.",
+  );
+  assert.ok(status.length < 140);
+});
+
+test("service status has no obsolete audit-coverage branch", () => {
+  const status = serviceReviewStatus({
+    format: "audit-json",
+    records: [{}],
+    counts: { priority: 0, investigate: 0, context: 1, unclassified: 0, baseline: 0 },
+  });
+
+  assert.equal(
+    status,
+    "Review complete. 1 record: 0 priority, 0 investigate, 1 context, 0 unclassified, 0 baseline-looking.",
+  );
 });
 
 test("a completed review produces one bounded summary announcement", () => {

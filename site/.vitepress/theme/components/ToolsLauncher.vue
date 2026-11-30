@@ -2,6 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 
 import { visibleFocusableElements } from "../tools/dialog-focus.js";
+import ServiceReviewTool from "./ServiceReviewTool.vue";
 import SuidReviewTool from "./SuidReviewTool.vue";
 
 const open = ref(false);
@@ -38,14 +39,14 @@ function closeDialog() {
 }
 
 function onOpenTool(event) {
-  if (event.detail?.tool !== "suid") return;
+  if (!["services", "suid"].includes(event.detail?.tool)) return;
   const returnFocus = event.detail?.returnFocus;
-  openDialog("suid", returnFocus instanceof HTMLElement ? returnFocus : triggerRef.value);
+  openDialog(event.detail.tool, returnFocus instanceof HTMLElement ? returnFocus : triggerRef.value);
 }
 
 function selectTool(tool) {
-  if (tool !== "suid") return;
-  view.value = "suid";
+  if (!["services", "suid"].includes(tool)) return;
+  view.value = tool;
   focusEntry();
 }
 
@@ -113,7 +114,7 @@ onBeforeUnmount(() => {
           id="tools-dialog"
           ref="dialogRef"
           class="tools-dialog"
-          :class="{ 'tools-dialog-reviewer': view === 'suid' }"
+          :class="{ 'tools-dialog-reviewer': view !== 'picker' }"
           role="dialog"
           aria-modal="true"
           aria-labelledby="tools-dialog-title"
@@ -140,6 +141,24 @@ onBeforeUnmount(() => {
                 type="button"
                 class="tools-picker-row"
                 data-tool-entry
+                @click="selectTool('services')"
+              >
+                <span class="tools-picker-mark" aria-hidden="true">
+                  <svg viewBox="0 0 20 20">
+                    <path d="M4 4.5h12v11H4zM7 8h6M7 11h3M14.5 12.5l2 2M14.5 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
+                  </svg>
+                </span>
+                <span class="tools-picker-copy">
+                  <strong>Windows service review</strong>
+                  <span>Rank pasted service records and explain every signal.</span>
+                </span>
+                <svg class="tools-picker-arrow" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="m6 3 5 5-5 5" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="tools-picker-row"
                 @click="selectTool('suid')"
               >
                 <span class="tools-picker-mark" aria-hidden="true">
@@ -157,6 +176,7 @@ onBeforeUnmount(() => {
               </button>
             </div>
 
+            <ServiceReviewTool v-else-if="view === 'services'" @back="showPicker" />
             <SuidReviewTool v-else @back="showPicker" />
           </div>
         </section>

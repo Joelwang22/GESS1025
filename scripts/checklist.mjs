@@ -845,11 +845,12 @@ function taskLandmarks(task, module) {
 
 function buildTaskBody(task, module, taskIds, terminalStates) {
   const title = `${task.id}. ${task.title}`;
+  const pageTool = task.id === "WIN-02" ? "<ServiceReviewButton />\n\n" : "";
   const sections = [module.context, task.working, task.explanation].map((markdown) =>
     renderSection(markdown, taskIds, terminalStates),
   );
   const [context, working, explanation] = sections;
-  const body = `# ${title}\n\n${module.context ? moduleContextSection(module, context.markdown, { labelled: false }) : ""}${working.markdown}\n\n<section class="task-notes" aria-labelledby="explanations-and-troubleshooting">\n\n## Explanations and troubleshooting\n\n${explanation.markdown}\n\n</section>\n`;
+  const body = `# ${title}\n\n${pageTool}${module.context ? moduleContextSection(module, context.markdown, { labelled: false }) : ""}${working.markdown}\n\n<section class="task-notes" aria-labelledby="explanations-and-troubleshooting">\n\n## Explanations and troubleshooting\n\n${explanation.markdown}\n\n</section>\n`;
   return { title, body, references: sections.flatMap(({ references }) => references) };
 }
 

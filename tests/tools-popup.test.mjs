@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
@@ -18,8 +18,57 @@ test("the left side of the top bar mounts a picker-first Tools launcher", async 
   assert.match(launcher, /aria-haspopup="dialog"/);
   assert.match(launcher, /aria-modal="true"/);
   assert.match(launcher, /SUID \/ SGID review/);
+  assert.match(launcher, /Windows service review/);
   assert.match(launcher, /view === ['"]picker['"]/);
   assert.match(launcher, /selectTool\(['"]suid['"]\)/);
+  assert.match(launcher, /selectTool\(['"]services['"]\)/);
+});
+
+test("WIN-02 opens the Windows service reviewer directly", async () => {
+  const [generator, theme, launcher, shortcut, reviewer] = await Promise.all([
+    read("scripts/checklist.mjs"),
+    read("site/.vitepress/theme/index.js"),
+    read("site/.vitepress/theme/components/ToolsLauncher.vue"),
+    read("site/.vitepress/theme/components/ServiceReviewButton.vue"),
+    read("site/.vitepress/theme/components/ServiceReviewTool.vue"),
+  ]);
+
+  assert.match(generator, /task\.id === "WIN-02"[\s\S]*<ServiceReviewButton \/>/);
+  assert.match(theme, /app\.component\("ServiceReviewButton", ServiceReviewButton\)/);
+  assert.match(shortcut, />\s*Review Windows service output\s*</);
+  assert.match(shortcut, /tool: "services"/);
+  assert.match(launcher, /\["services", "suid"\]/);
+  assert.match(launcher, /<ServiceReviewTool/);
+  assert.match(reviewer, /aria-label="Windows service inventory"/);
+  assert.match(reviewer, />\s*Review services\s*</);
+  assert.match(
+    reviewer,
+    /Get-CimInstance Win32_Service \|[\s\S]*Select-Object Name, State, StartName, PathName/,
+  );
+  assert.equal(reviewer.match(/<textarea\b/g)?.length, 1);
+  assert.match(reviewer, /missing, truncated, or malformed/);
+  assert.match(reviewer, /v-for="\(record, index\) in findings"/);
+  assert.match(reviewer, /v-for="\(record, index\) in baseline"/);
+  assert.match(reviewer, /:key="`\$\{record\.name\}-\$\{record\.sourceLine \?\? 'record'\}-\$\{index\}`"/);
+
+  for (const removedCopy of [
+    String.raw`\.ps1`,
+    String.raw`type="file"`,
+    "auditMetadata",
+    "Collected evidence",
+    "ACL",
+    "signature",
+    "SHA-256",
+    "Hosted DLL",
+    "driver",
+  ]) {
+    assert.doesNotMatch(reviewer, new RegExp(removedCopy, "i"));
+  }
+
+  await assert.rejects(
+    access(path.join(repositoryRoot, "site/public/tools/collect-service-audit.ps1")),
+  );
+  assert.doesNotMatch(reviewer, /<button[^>]*>\s*(?:Run|Send|Execute|Exploit)(?:\s|<)/i);
 });
 
 test("every dialog exit restores the Tools trigger and the review view has a back path", async () => {
@@ -49,8 +98,8 @@ test("LPRIV-04 opens the SUID reviewer directly from below its heading", async (
   assert.match(shortcut, /aria-haspopup="dialog"/);
   assert.match(shortcut, /checklist:open-tool/);
   assert.match(launcher, /addEventListener\("checklist:open-tool"/);
-  assert.match(launcher, /event\.detail\?\.tool !== "suid"/);
-  assert.match(launcher, /openDialog\("suid"/);
+  assert.match(launcher, /\["services", "suid"\]\.includes\(event\.detail\?\.tool\)/);
+  assert.match(launcher, /openDialog\(event\.detail\.tool/);
 });
 
 test("the SUID reviewer keeps local review controls and exposes no execution action", async () => {

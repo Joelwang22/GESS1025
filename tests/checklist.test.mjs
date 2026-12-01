@@ -357,6 +357,12 @@ test("restricted service accounts recover their default token before impersonati
   assert.match(identify.working, /LOCAL SERVICE.*NETWORK SERVICE.*\*\*WIN-18\*\*/s);
   assert.match(recover.working, /identity is exactly `NT AUTHORITY\\LOCAL SERVICE`/);
   assert.match(recover.working, /<FULLPOWERS>/);
+  assert.match(recover.working, /github\.com\/itm4n\/FullPowers\/releases\/download\/v0\.1\/FullPowers\.exe/);
+  assert.match(recover.working, /sha256sum FullPowers\.exe/);
+  assert.match(recover.working, /python3 -m http\.server <HTTP_PORT> --bind <KALI_IP>/);
+  assert.match(recover.working, /Invoke-WebRequest.*FullPowers\.exe.*-OutFile \$tool/);
+  assert.match(recover.working, /certutil\.exe -urlcache -split -f.*FullPowers\.exe.*<FULLPOWERS>/);
+  assert.match(recover.working, /SHA-256 exactly matches the value from\s+Kali/);
   assert.match(recover.working, /Same service identity with enabled `SeImpersonatePrivilege` \| \*\*WIN-08\*\*/);
   assert.match(recover.working, /Temporary task cleanup failed \| \*\*PAUSE-RECOVERY\*\*/);
   assert.match(recover.explanation, /TASK_LOGON_SERVICE_ACCOUNT/);

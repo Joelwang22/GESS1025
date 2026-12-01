@@ -146,7 +146,7 @@ test("the home page is the module directory; the old directory URL forwards to i
   assert.match(moved, /\[home page\]\(\.\.\/\)/);
   assert.match(moved, /search: false/);
   assert.doesNotMatch(moved, /<TaskDirectory/);
-  assert.match(source, /37066174647d3c1e82645aae8c710f1b2830928b308b4f79b999c1aa1676a553/);
+  assert.match(source, /ca95148a76bb46634ecc0e329e9ec2ce597bc1fdacee9ba77e089177e967b0b6/);
   assert.match(source, /Published pages \| 239/);
 });
 

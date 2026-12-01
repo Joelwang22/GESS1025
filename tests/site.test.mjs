@@ -296,6 +296,7 @@ test("generates every public page, module, and LNX compatibility URL", async () 
   assert.equal(taskFiles.length, 249);
   assert.equal(moduleFiles.length, 48);
   assert.match(net01, /^# NET-01\. Check connectivity/m);
+  assert.match(net01, /## Procedure/);
   assert.match(net01, /## Explanations and troubleshooting/);
   assert.match(net05, /Next: \[WEB-01\]\(\.\/web-01\)/);
   assert.match(lpriv01, /^# LPRIV-01\. Establish context and immediate privileges/m);
@@ -601,6 +602,14 @@ test("task pages carry station frontmatter and verbatim module context", async (
       const page = await text(`site/generated/tasks/${task.id.toLowerCase()}.md`);
       const head = frontmatterOf(page);
       assert.match(head, new RegExp(`^taskId: "${task.id}"$`, "m"));
+      const procedureSection = page.indexOf('<section class="task-procedure"');
+      const procedureStart = page.indexOf("## Procedure", procedureSection);
+      const procedureEnd = page.indexOf("</section>", procedureStart);
+      const explanationStart = page.indexOf("## Explanations and troubleshooting");
+      assert.ok(procedureSection > page.indexOf(`# ${task.id}. `), `${task.id} procedure section`);
+      assert.ok(procedureStart > procedureSection, `${task.id} procedure heading`);
+      assert.ok(procedureEnd > procedureStart, `${task.id} procedure boundary`);
+      assert.ok(explanationStart > procedureEnd, `${task.id} explanation heading`);
       if (["NET-06", "VNC-01"].includes(task.id)) assert.match(head, /^optional: true$/m);
       if (task.id === "NET-01") assert.doesNotMatch(head, /^optional:/m);
       assert.match(head, new RegExp(`^moduleId: "${module.id}"$`, "m"));
@@ -634,6 +643,7 @@ test("task pages carry station frontmatter and verbatim module context", async (
     assert.match(head, new RegExp(`^taskId: "${id}"$`, "m"));
     assert.match(head, /^moduleTitle: "Linux"$/m);
     assert.match(head, /^operatorPage: true$/m);
+    assert.match(page, /^## .+$/m, `${id} authored section heading`);
   }
 });
 

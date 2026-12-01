@@ -2,6 +2,8 @@
 
 **Run this when:** `/etc/update-motd.d/` or a script under it is writable.
 
+## Confirm the PAM trigger
+
 Writable MOTD scripts, PAM hook:
 
 ```bash
@@ -11,6 +13,8 @@ cat /etc/pam.d/sshd 2>/dev/null | grep -n pam_motd
 ```
 
 **Look for:** a writable executable script invoked by `pam_motd` on SSH login. It runs as the logging-in user, not root, so use it for a callback or a readable proof.
+
+## Create one login proof
 
 **If found:** replace the script body and reconnect over SSH:
 

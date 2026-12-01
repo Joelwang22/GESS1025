@@ -2,6 +2,8 @@
 
 **Run this when:** the current user can write a file under `/etc/logrotate.d/` or can replace a configured rotation script.
 
+## Confirm the rotation boundary
+
 Writable logrotate configs:
 
 ```bash
@@ -11,6 +13,8 @@ cat /etc/logrotate.conf 2>/dev/null | sed -n '1,80p'
 ```
 
 **Look for:** a writable config whose rotation runs as root. A `postrotate`/`prerotate` block executes its script as the calling user; with `su root` in the config it runs as root.
+
+## Add one recoverable rotation block
 
 **If found:** append a block to the writable file, then wait for the daily cron or force one rotation if permitted:
 

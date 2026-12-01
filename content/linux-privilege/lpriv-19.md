@@ -2,6 +2,8 @@
 
 **Run this when:** `/etc/passwd` is writable by the current user.
 
+## Confirm the writable account file
+
 Writable check, backup:
 
 ```bash
@@ -15,6 +17,8 @@ command -v openssl python3 python2 perl
 account is added to `/etc/passwd` only; `/etc/shadow` stays untouched, so the
 hash lives in that second field. Field 2 accepts any crypt(3) hash the box's
 glibc understands, not one fixed algorithm.
+
+## Append one recoverable account
 
 **If found:** this block is self-contained, so paste it alone.
 

@@ -2,6 +2,8 @@
 
 **Run this when:** `id` shows `disk`, or a block device is readable/writable by the current user.
 
+## Confirm the block-device boundary
+
 Disk group and block devices:
 
 ```bash
@@ -11,6 +13,8 @@ ls -l /dev/sd* /dev/vd* /dev/nvme* 2>/dev/null
 ```
 
 **Look for:** a readable block device whose filesystem holds `/etc/shadow` or another target file.
+
+## Read one protected file
 
 **If found:** read the file with `debugfs` without mounting:
 

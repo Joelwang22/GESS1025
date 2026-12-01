@@ -850,7 +850,7 @@ function buildTaskBody(task, module, taskIds, terminalStates) {
     renderSection(markdown, taskIds, terminalStates),
   );
   const [context, working, explanation] = sections;
-  const body = `# ${title}\n\n${pageTool}${module.context ? moduleContextSection(module, context.markdown, { labelled: false }) : ""}${working.markdown}\n\n<section class="task-notes" aria-labelledby="explanations-and-troubleshooting">\n\n## Explanations and troubleshooting\n\n${explanation.markdown}\n\n</section>\n`;
+  const body = `# ${title}\n\n${pageTool}${module.context ? moduleContextSection(module, context.markdown, { labelled: false }) : ""}<section class="task-procedure" aria-labelledby="procedure">\n\n## Procedure\n\n${working.markdown}\n\n</section>\n\n<section class="task-notes" aria-labelledby="explanations-and-troubleshooting">\n\n## Explanations and troubleshooting\n\n${explanation.markdown}\n\n</section>\n`;
   return { title, body, references: sections.flatMap(({ references }) => references) };
 }
 

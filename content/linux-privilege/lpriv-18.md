@@ -4,6 +4,8 @@
 
 **Optional.** Safe to skip under exam time pressure.
 
+## Confirm the preload path
+
 LD_PRELOAD in sudo, preload writable:
 
 ```bash
@@ -13,6 +15,8 @@ ls -l /etc/ld.so.preload 2>/dev/null
 ```
 
 **Look for:** `env_keep += "LD_PRELOAD"` with any allowed command, or a writable global preload file.
+
+## Use one matching constructor library
 
 **If found:** compile a constructor library and run the allowed command with it:
 

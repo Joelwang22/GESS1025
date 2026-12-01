@@ -368,6 +368,16 @@ test("restricted service accounts recover their default token before impersonati
   assert.match(recover.explanation, /TASK_LOGON_SERVICE_ACCOUNT/);
   assert.match(recover.explanation, /IPrincipal2::AddRequiredPrivilege/);
   assert.match(impersonate.working, /WIN-01 or WIN-18 shows `SeImpersonatePrivilege` enabled/);
+  assert.match(impersonate.working, /Is64BitOperatingSystem/);
+  assert.match(impersonate.working, /PROCESSOR_ARCHITEW6432/);
+  assert.match(impersonate.working, /STATE : 4 RUNNING/);
+  assert.match(impersonate.working, /PrintSpoofer\/releases\/download\/v1\.0\/PrintSpoofer64\.exe/);
+  assert.match(impersonate.working, /PrintSpoofer\/releases\/download\/v1\.0\/PrintSpoofer32\.exe/);
+  assert.match(impersonate.working, /sha256sum PrintSpoofer64\.exe/);
+  assert.match(impersonate.working, /<PRINTSPOOFER_FILE>/);
+  assert.match(impersonate.working, /certutil\.exe -urlcache -split -f.*<PRINTSPOOFER>/);
+  assert.match(impersonate.working, /SHA-256 exactly matches the Kali\s+value/);
+  assert.match(impersonate.working, /"<PRINTSPOOFER>" -i -c cmd\.exe/);
 });
 
 test("the Windows privilege lane explains where evidence placeholders come from", async () => {

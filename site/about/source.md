@@ -18,7 +18,7 @@ checkout. `pnpm stamp` re-pins the hash and counts after an intentional edit.
 | Published pages | 239 |
 | Published modules | 48 |
 | Imported | 2026-11-23 |
-| Snapshot SHA-256 | `ca95148a76bb46634ecc0e329e9ec2ce597bc1fdacee9ba77e089177e967b0b6` |
+| Snapshot SHA-256 | `eb9151f5ee552ad36bb296e63a2d22396e9e37f3bba8f7d0600e4239b0b8fdfb` |
 | Printed source digest | `ecec4118a4af2cf2dc8f29b82712febe898620d82e82079be85ef91df4a5a731` |
 
 The snapshot's edition heading carries this note, reproduced exactly:

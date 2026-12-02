@@ -278,6 +278,12 @@ function markCues(md) {
       if (!match) continue;
       tokens[index].attrJoin("class", match[1] === "Question:" ? "cue cue-question" : "cue cue-enter");
       splitLeadingText(state, inline, match[1].length, "cue-label");
+      const bodyOpen = new state.Token("html_inline", "", 0);
+      bodyOpen.content = '<span class="cue-body">';
+      const bodyClose = new state.Token("html_inline", "", 0);
+      bodyClose.content = "</span>";
+      inline.children.splice(3, 0, bodyOpen);
+      inline.children.push(bodyClose);
     }
   });
 }

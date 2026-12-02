@@ -1170,7 +1170,9 @@ test("Enter when and Question cues and outcome lists keep their exact words", as
     const source = `${task.working}\n${task.explanation}`;
     const expectedCues = proseOutsideCode(source).match(/^(?:Enter when|Question):/gm) ?? [];
     const builtCues = html.match(/<p class="cue cue-(?:enter|question)"><span class="cue-label">(?:Enter when|Question):<\/span>/g) ?? [];
+    const builtCueBodies = html.match(/<span class="cue-body">/g) ?? [];
     assert.equal(builtCues.length, expectedCues.length, `${task.id} cues`);
+    assert.equal(builtCueBodies.length, expectedCues.length, `${task.id} cue bodies`);
     cues += builtCues.length;
     // The first outcome list on a page may also carry id="results".
     for (const list of html.matchAll(/<ul class="outcomes"[^>]*>([\s\S]*?)<\/ul>/g)) {
@@ -1192,6 +1194,21 @@ test("Enter when and Question cues and outcome lists keep their exact words", as
   assert.ok(outcomes >= 15 && outcomes <= sourceOutcomes, `outcome rows ${outcomes} of ${sourceOutcomes}`);
   const net05 = await text("site/.vitepress/dist/generated/tasks/net-05.html");
   assert.match(net05, /<li><span class="outcome-slug">http_reported<\/span>: Nmap reported an HTTP\/HTTPS label/);
+  const ftp02 = await text("site/.vitepress/dist/generated/tasks/ftp-02.html");
+  assert.match(
+    ftp02,
+    /<p class="cue cue-enter"><span class="cue-label">Enter when:<\/span><span class="cue-body"><span class="task-id"[^>]*>FTP-01<\/span> returned a listing as your identity\.<\/span><\/p>/,
+  );
+  const ftp03 = await text("site/.vitepress/dist/generated/tasks/ftp-03.html");
+  assert.match(
+    ftp03,
+    /<p class="cue cue-enter"><span class="cue-label">Enter when:<\/span><span class="cue-body"><span class="task-id"[^>]*>FTP-01<\/span> or <span class="task-id"[^>]*>FTP-02<\/span> showed a candidate directory and the lab permits a write test\.<\/span><\/p>/,
+  );
+  const ftp05 = await text("site/.vitepress/dist/generated/tasks/ftp-05.html");
+  assert.match(
+    ftp05,
+    /<p class="cue cue-enter"><span class="cue-label">Enter when:<\/span><span class="cue-body"><span class="task-id"[^>]*>FTP-02<\/span> downloaded a tree containing Rails indicators such as <code>Gemfile<\/code>, <code>config\.ru<\/code>, <code>app\/<\/code>, <code>config\/<\/code> and <code>db\/<\/code>\.<\/span><\/p>/,
+  );
 });
 
 test("command plates keep Copy visible and add Wrap only when a block needs it", async () => {

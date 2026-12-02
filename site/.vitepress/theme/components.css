@@ -1483,6 +1483,10 @@
   color: var(--rb-ink-2);
 }
 
+.vp-doc .cue-body {
+  min-width: 0;
+}
+
 /* Outcome lists: one ruled row per outcome slug. */
 .vp-doc ul.outcomes {
   margin: 1rem 0 1.5rem;

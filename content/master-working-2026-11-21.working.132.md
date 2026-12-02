@@ -270,13 +270,14 @@ For text files, also use `less -- '<FILE>'`. Do not run downloaded executables.
 
 Recognize exposed application source from the directory shape. A Rails tree
 commonly contains `Gemfile`, `config.ru`, `app/`, `config/`, `db/` and `public/`.
-For Rails, retrieve `config/routes.rb` and the relevant files under
-`app/controllers/`, then map their routes and parameters to the live web service.
+Mirror the tree, then use **FTP-05** to map Rails routes, controller parameters
+and database calls to the live web service.
 
 | Result | Next |
 | --- | --- |
 | File downloaded and identified | ZIP, archive or key material goes to **ART-01**; credentials for an observed service go to that service's login task. |
-| Application source maps a route and parameter | Replay the normal request at **WEB-06** or **WEB-08**. |
+| Rails source tree downloaded | **FTP-05**. |
+| Other application source maps a route and parameter | Replay the normal request at **WEB-06** or **WEB-08**. |
 | Directory appears writable and a write test is permitted | **FTP-03**. |
 | Access denied or file missing | Keep the exact path and response; inspect another listed relevant file or return to **NET-05**. |
 | Transfer is partial or corrupt | Delete the local partial copy and retry once in `binary`; otherwise **PAUSE-COVERAGE**. |
@@ -349,6 +350,71 @@ with `-k`.
 | Certificate name or trust failure | Obtain the correct hostname or CA at **PAUSE-ROUTE**. |
 | TLS fails before authentication | **NET-03**. |
 | Authentication is denied | **NET-05**. |
+
+## FTP-05. Does the exposed Rails source map an HTTP parameter into SQL?
+
+Enter when: FTP-02 downloaded a tree containing Rails indicators such as
+`Gemfile`, `config.ru`, `app/`, `config/` and `db/`.
+
+Work from the root of the local mirror. Confirm the expected files before reading
+deeper:
+
+```bash
+cd './ftp-mirror'
+find . -maxdepth 2 -type f \( -name 'Gemfile' -o -name 'config.ru' -o -name 'routes.rb' -o -name 'database.yml' \) -print
+```
+
+Map HTTP methods and paths to controller actions:
+
+```bash
+sed -n '1,240p' config/routes.rb
+find app/controllers -type f -name '*.rb' -print
+```
+
+Search separately for request parameters and SQL-building methods. The context
+lines help show whether both occur in the same action:
+
+```bash
+rg -n -C 3 --glob '*.rb' 'params(\[|\.fetch|\.require|\.permit)' app/controllers
+rg -n -C 3 --glob '*.rb' 'find_by_sql|connection\.(execute|exec_query|select_(all|one|value|rows))|Arel\.sql|\.where\s*\(|\.order\s*\(' app
+```
+
+Open each matching controller and follow the value from `params` into the query.
+An interpolated or concatenated value inside a SQL string is a strong injection
+lead:
+
+```ruby
+User.find_by_sql("SELECT * FROM users WHERE id = #{params[:id]}")
+```
+
+Do not flag parameterized Active Record calls as the same finding. These forms
+bind or structure the value instead of inserting it into the SQL text:
+
+```ruby
+User.where(id: params[:id])
+User.where("id = ?", params[:id])
+```
+
+Identify the adapter and database name so later SQL tests use the right engine:
+
+```bash
+rg -n '^\s*(adapter|database|host|port):' config/database.yml
+```
+
+Do not copy database passwords into general notes. Record only what is needed for
+the authorized lab.
+
+For each candidate, write down four facts: HTTP method and path from
+`config/routes.rb`, controller action, parameter name, and the exact SQL-building
+line. Confirm that the same route exists on the live service before testing it.
+
+| Result | Next |
+| --- | --- |
+| GET parameter reaches interpolated or concatenated SQL | Capture a normal request at **WEB-06**, then use **WSQL-01** for numeric context or **WSQL-02** for a known single-quoted context. |
+| Form or API field reaches interpolated or concatenated SQL | Capture every required field at **WEB-08**, then continue to **WSQL-01** or **WSQL-02**. |
+| Parameter reaches only a bound or hash-style Active Record query | Do not call that sink SQL injection; inspect the next source candidate or return to **NET-05**. |
+| Source route does not exist on the observed web service | Verify the origin and port at **WEB-01**; the FTP tree may belong to another service. |
+| Rails tree is incomplete | Return to **FTP-02** for the specifically missing route or controller file. |
 
 # smb
 
@@ -7593,6 +7659,12 @@ they do not prove that any file is readable.
 A complete local file with an identified type is the evidence. Framework files
 connect an exposed source tree to a live web application only after its routes
 and parameters match observed HTTP behavior. A download is never execution.
+
+## FTP-05. What decides this step?
+
+The source finding is the data flow, not the presence of Rails. A route, controller
+parameter and raw SQL construction must line up with the live HTTP request.
+Parameterized Active Record calls are not treated as injection evidence.
 
 ## SMB-01. What decides this step?
 

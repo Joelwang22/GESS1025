@@ -137,8 +137,8 @@ test("parses the retained checklist edition with working and explanation parity"
     checklist.sourceDigest,
     "ecec4118a4af2cf2dc8f29b82712febe898620d82e82079be85ef91df4a5a731",
   );
-  assert.equal(checklist.tasks.length, 244);
-  assert.equal(new Set(checklist.tasks.map(({ id }) => id)).size, 244);
+  assert.equal(checklist.tasks.length, 245);
+  assert.equal(new Set(checklist.tasks.map(({ id }) => id)).size, 245);
   assert.deepEqual(
     checklist.modules.slice(0, 5).map(({ id }) => id),
     ["network", "ftp", "smb", "remote_access", "http"],
@@ -150,7 +150,7 @@ test("the provenance manifest pins the exact imported bytes", async () => {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 
   assert.equal(manifest.edition, "2026-11-21.working.132");
-  assert.equal(manifest.expectedTaskCount, 244);
+  assert.equal(manifest.expectedTaskCount, 245);
   assert.equal(manifest.snapshotSha256, await sha256(sourcePath));
 });
 
@@ -172,10 +172,12 @@ test("the FTP lane follows the interactive anonymous-enumeration workflow", asyn
   const login = checklist.tasks.find(({ id }) => id === "FTP-01");
   const download = checklist.tasks.find(({ id }) => id === "FTP-02");
   const upload = checklist.tasks.find(({ id }) => id === "FTP-03");
+  const rails = checklist.tasks.find(({ id }) => id === "FTP-05");
 
   assert.ok(login);
   assert.ok(download);
   assert.ok(upload);
+  assert.ok(rails);
   assert.match(login.working, /ftp '<TARGET_IP>' '<FTP_PORT>'/);
   assert.match(login.working, /username `anonymous` and press Enter for the password/);
   assert.match(login.working, /^pwd\nls\nls -la$/m);
@@ -185,10 +187,17 @@ test("the FTP lane follows the interactive anonymous-enumeration workflow", asyn
   assert.match(download.working, /mirror --continue --verbose \. \.\/ftp-mirror/);
   assert.match(download.working, /strings -- '<FILE>' \| less/);
   assert.match(download.working, /A Rails tree/);
-  assert.match(download.working, /`config\/routes\.rb`/);
+  assert.match(download.working, /Rails source tree downloaded \| \*\*FTP-05\*\*/);
   assert.match(upload.working, /put ftp-test-<ID>\.txt/);
   assert.match(upload.working, /delete ftp-test-<ID>\.txt/);
   assert.match(upload.working, /\/etc\/vsftpd\.conf/);
+  assert.match(rails.working, /sed -n '1,240p' config\/routes\.rb/);
+  assert.match(rails.working, /find_by_sql/);
+  assert.match(rails.working, /params\[:id\]/);
+  assert.match(rails.working, /User\.where\("id = \?", params\[:id\]\)/);
+  assert.match(rails.working, /adapter\|database\|host\|port/);
+  assert.match(rails.working, /\*\*WSQL-01\*\*/);
+  assert.match(rails.working, /\*\*WSQL-02\*\*/);
 });
 
 test("the Squid lane proves the proxy path before classifying internal services", async () => {
@@ -785,9 +794,9 @@ test("generation is deterministic for identical input", async () => {
     const second = await generateSite({ sourcePath, manifestPath, outputRoot });
     const secondDigest = await digestTree(outputRoot);
 
-    assert.equal(first.taskCount, 239);
+    assert.equal(first.taskCount, 240);
     assert.equal(first.moduleCount, 48);
-    assert.equal(first.sourceTaskCount, 244);
+    assert.equal(first.sourceTaskCount, 245);
     assert.equal(first.sourceModuleCount, 49);
     assert.deepEqual(second, first);
     assert.equal(secondDigest, firstDigest);

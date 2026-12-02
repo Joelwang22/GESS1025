@@ -187,90 +187,168 @@ Treat script output as a lead. Retain the script ID, port and full result, then 
 
 # ftp
 
-One authorized write test on an observed FTP path.
+Start with the normal interactive client. Confirm anonymous access, understand the
+directory tree, download relevant files, then inspect them locally. Test uploads
+only when the lab permits a write, and remove the exact test file afterward.
 
-Verified FTPS or STARTTLS listing on one endpoint.
-
-## FTP-01. List under the exact permitted identity
+## FTP-01. Can anonymous FTP list the server?
 
 Enter when: an FTP service answered.
 
 ```bash
-curl -sS 'ftp://<TARGET_IP>:<FTP_PORT>/'
+ftp '<TARGET_IP>'
 ```
 
-For a supplied account on plain FTP, curl prompts for the password:
+For a non-default port:
 
 ```bash
-curl --disable --globoff -sS --connect-timeout 5 --ftp-pasv --ftp-skip-pasv-ip --user '<USERNAME>' 'ftp://<TARGET_IP>:<FTP_PORT>/'
+ftp '<TARGET_IP>' '<FTP_PORT>'
 ```
 
-If the server requires TLS, use **FTP-04** instead.
+At the prompts, try username `anonymous` and press Enter for the password. Once
+connected, establish where you are and what the identity can see:
+
+```text
+pwd
+ls
+ls -la
+```
+
+Do not treat a server banner or an Nmap `ftp-anon` result as a successful login.
 
 | Result | Next |
 | --- | --- |
-| Listing returned | **FTP-02**. A listing is not file access. |
-| Login denied | **PASS-03** against `ftp://`, or **NET-05** when no username is suspected. |
-| Login works, listing or data channel fails | Check the route at **NET-01**, then **NET-05**. |
-| Writable directory and write test permitted | **FTP-03**. |
-| TLS required | **FTP-04**. |
+| Anonymous login and listing succeed | **FTP-02**. A listing is not file access. |
+| Listing resembles application source | **FTP-02**. Preserve the names that identify the framework and web root. |
+| Anonymous login denied | **PASS-03** only with a suspected username; otherwise **NET-05**. |
+| Login works but `ls` hangs or fails | Toggle passive mode with `passive`, retry once, then **NET-01** / **PAUSE-COVERAGE**. |
+| Server requires TLS | **FTP-04**. |
 
-## FTP-02 Check one relevant FTP file
+## FTP-02. Download and inspect the relevant files
 
 Enter when: FTP-01 returned a listing as your identity.
 
-```bash
-curl --disable --globoff --path-as-is -sS --fail --connect-timeout 5 --max-filesize 1048576 --ftp-pasv --ftp-skip-pasv-ip --user 'anonymous:' --output './<LOCAL_COPY>.bin' 'ftp://<TARGET_IP>:<FTP_PORT>/<LISTED_PATH>'
+Inside the FTP client, navigate and switch to binary transfers before downloading:
+
+```text
+pwd
+ls -la
+cd <DIRECTORY>
+binary
+get <FILE>
+mget *
 ```
 
-Use your supplied username in place of `anonymous:`. For FTPS, copy the matching verified command from FTP-04.
+Use `lcd <LOCAL_DIRECTORY>` before `get` when you need a specific local destination.
+Use `mget *` only for the current directory. If it prompts for every file, run
+`prompt` once to disable prompting, then run `mget *` again.
+
+When a whole directory tree is relevant, leave the basic client and mirror it
+with `lftp`:
 
 ```bash
-sha256sum -- './<LOCAL_COPY>.bin'; file -- './<LOCAL_COPY>.bin'
-sed -n '1,80p' './<LOCAL_COPY>.bin' | cat -v
+lftp -u 'anonymous,anonymous' -p '<FTP_PORT>' '<TARGET_IP>'
+```
+
+```text
+mirror --continue --verbose . ./ftp-mirror
+```
+
+Use `mirror --continue --verbose --parallel=5 . ./ftp-mirror` only when the
+server is stable and the engagement permits parallel transfers.
+
+Inspect each relevant local file before acting on its contents:
+
+```bash
+sha256sum -- '<FILE>'
+file -- '<FILE>'
+strings -- '<FILE>' | less
+exiftool -- '<FILE>'
+```
+
+For text files, also use `less -- '<FILE>'`. Do not run downloaded executables.
+
+Recognize exposed application source from the directory shape. A Rails tree
+commonly contains `Gemfile`, `config.ru`, `app/`, `config/`, `db/` and `public/`.
+For Rails, retrieve `config/routes.rb` and the relevant files under
+`app/controllers/`, then map their routes and parameters to the live web service.
+
+| Result | Next |
+| --- | --- |
+| File downloaded and identified | ZIP, archive or key material goes to **ART-01**; credentials for an observed service go to that service's login task. |
+| Application source maps a route and parameter | Replay the normal request at **WEB-06** or **WEB-08**. |
+| Directory appears writable and a write test is permitted | **FTP-03**. |
+| Access denied or file missing | Keep the exact path and response; inspect another listed relevant file or return to **NET-05**. |
+| Transfer is partial or corrupt | Delete the local partial copy and retry once in `binary`; otherwise **PAUSE-COVERAGE**. |
+
+Keep only the files needed for the authorized lab and record their hashes.
+
+## FTP-03. Can one listed directory accept and remove a test upload?
+
+Enter when: FTP-01 or FTP-02 showed a candidate directory and the lab permits a
+write test.
+
+Create a unique inert file locally:
+
+```bash
+echo 'ftp-test-<ID>' > 'ftp-test-<ID>.txt'
+```
+
+Inside the same FTP session:
+
+```text
+cd <CANDIDATE_DIRECTORY>
+put ftp-test-<ID>.txt
+ls -la
+get ftp-test-<ID>.txt ftp-test-<ID>.downloaded.txt
+delete ftp-test-<ID>.txt
+ls -la
+```
+
+Back in the local shell, verify the round trip and remove both local copies:
+
+```bash
+cmp -- 'ftp-test-<ID>.txt' 'ftp-test-<ID>.downloaded.txt'
+rm -i -- 'ftp-test-<ID>.txt' 'ftp-test-<ID>.downloaded.txt'
 ```
 
 | Result | Next |
 | --- | --- |
-| Transfer completed | Inspect the copy. ZIP or key material goes to **ART-01**; an account for observed SSH goes to **SSH-01**; otherwise **NET-05**. |
-| Login denied | **FTP-01**, or **FTP-04** for the FTPS context. |
-| Access denied or file missing | Keep the path and response; **NET-05**. |
-| Data-channel or TLS failure | **NET-01** / **FTP-04**. A partial file is not a read. |
+| Upload, download, comparison and deletion succeed | Record a writable FTP directory, then **NET-05**. This proves file write, not execution. |
+| `put` is denied | Stop testing that directory; **NET-05**. |
+| Upload succeeds but verification fails | Delete the remote test file, keep the error and use **PAUSE-COVERAGE**. |
+| Delete is denied or the file remains | Record the exact remote path and use **PAUSE-RECOVERY**. |
 
-Delete the copy once it is triaged: `rm -i -- './<LOCAL_COPY>.bin'`.
-
-## FTP-03. Does one observed FTP write path accept and remove an inert file?
+If you later obtain a shell on a server that uses vsftpd, map the FTP view to the
+host filesystem by checking its configuration locally:
 
 ```bash
-printf 'probe\n' | curl --disable --globoff -sS --fail --user '<USERNAME>' --upload-file - 'ftp://<TARGET_IP>:<PORT>/<DIR>/probe-<ID>.txt'
-curl --disable --globoff -sS --fail --user '<USERNAME>' -o probe.copy 'ftp://<TARGET_IP>:<PORT>/<DIR>/probe-<ID>.txt'
-curl --disable --globoff --list-only -sS --fail --user '<USERNAME>' --quote '+DELE probe-<ID>.txt' 'ftp://<TARGET_IP>:<PORT>/<DIR>/'
-rm probe.copy
+grep -E '^(local_root|anon_root|write_enable|anon_upload_enable|chown_uploads|chown_username)=' /etc/vsftpd.conf
 ```
+
+This requires an existing shell. The path is not available through FTP unless
+the server explicitly exposes it.
+
+## FTP-04. Connect when the server requires FTP over TLS
+
+Enter when: the plain FTP client explicitly reports that TLS is required.
+
+For implicit FTPS, verify the certificate with curl and list the target directory:
+
+```bash
+curl --disable --globoff --path-as-is -sS --fail --ftp-pasv --cacert '<CA_FILE>' --resolve '<CERT_HOST>:<FTP_PORT>:<TARGET_IP>' --user '<USERNAME>' -w 'TLS %{ssl_verify_result}\n' 'ftps://<CERT_HOST>:<FTP_PORT>/<DIRECTORY>/'
+```
+
+For explicit FTP with STARTTLS, use the same command with `--ssl-reqd` and an
+`ftp://` URL. Curl prompts for the password. Do not bypass certificate validation
+with `-k`.
 
 | Result | Next |
 | --- | --- |
-| Upload, read and delete succeed | **NET-05**; not execution. |
-| Write denied | **FTP-01** / **NET-05**. |
-| Upload ok, read fails | Attempt cleanup, otherwise **PAUSE-RECOVERY**. |
-| Delete denied or file remains | **PAUSE-RECOVERY**. |
-
-## FTP-04. Does the observed FTP TLS endpoint give a verified listing?
-
-Implicit FTPS:
-
-```bash
-curl --disable --globoff --path-as-is -sS --fail --ftp-pasv --cacert '<CA>' --resolve '<CERT_HOST>:<PORT>:<TARGET_IP>' --user '<USERNAME>' -w 'TLS %{ssl_verify_result}\n' 'ftps://<CERT_HOST>:<PORT>/<DIR>/'
-```
-
-For STARTTLS use `--ssl-reqd` and `ftp://`.
-
-| Result | Next |
-| --- | --- |
-| Verified TLS and listing | **FTP-02** in this TLS context. |
-| Certificate failure | **PAUSE-ROUTE**; do not use `-k`. |
-| TLS fails before auth | **NET-03**. |
-| Login denied | **NET-05**. |
+| Verified TLS and listing | Download a relevant file with the same verified options, then inspect it as in **FTP-02**. |
+| Certificate name or trust failure | Obtain the correct hostname or CA at **PAUSE-ROUTE**. |
+| TLS fails before authentication | **NET-03**. |
+| Authentication is denied | **NET-05**. |
 
 # smb
 
@@ -7506,11 +7584,15 @@ The optional NSE pass reuses confirmed ports only. Its findings are candidates, 
 
 ## FTP-01. What decides this step?
 
-A listing proves the login, not read access to a file.
+Anonymous access is confirmed only when the client logs in and lists a directory.
+The names in that listing can identify an exposed application source tree, but
+they do not prove that any file is readable.
 
 ## FTP-02. What decides this step?
 
-One completed read is the evidence; a transfer alone is not execution.
+A complete local file with an identified type is the evidence. Framework files
+connect an exposed source tree to a live web application only after its routes
+and parameters match observed HTTP behavior. A download is never execution.
 
 ## SMB-01. What decides this step?
 

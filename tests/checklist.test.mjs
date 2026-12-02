@@ -167,6 +167,30 @@ test("NET-06 keeps the optional NSE pass on confirmed ports", async () => {
   assert.doesNotMatch(task.working, /(?:^|\s)-p-(?:\s|$)/m);
 });
 
+test("the FTP lane follows the interactive anonymous-enumeration workflow", async () => {
+  const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
+  const login = checklist.tasks.find(({ id }) => id === "FTP-01");
+  const download = checklist.tasks.find(({ id }) => id === "FTP-02");
+  const upload = checklist.tasks.find(({ id }) => id === "FTP-03");
+
+  assert.ok(login);
+  assert.ok(download);
+  assert.ok(upload);
+  assert.match(login.working, /ftp '<TARGET_IP>' '<FTP_PORT>'/);
+  assert.match(login.working, /username `anonymous` and press Enter for the password/);
+  assert.match(login.working, /^pwd\nls\nls -la$/m);
+  for (const command of ["cd <DIRECTORY>", "binary", "get <FILE>", "mget *"]) {
+    assert.ok(download.working.includes(command));
+  }
+  assert.match(download.working, /mirror --continue --verbose \. \.\/ftp-mirror/);
+  assert.match(download.working, /strings -- '<FILE>' \| less/);
+  assert.match(download.working, /A Rails tree/);
+  assert.match(download.working, /`config\/routes\.rb`/);
+  assert.match(upload.working, /put ftp-test-<ID>\.txt/);
+  assert.match(upload.working, /delete ftp-test-<ID>\.txt/);
+  assert.match(upload.working, /\/etc\/vsftpd\.conf/);
+});
+
 test("the Squid lane proves the proxy path before classifying internal services", async () => {
   const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
   const identify = checklist.tasks.find(({ id }) => id === "SQUID-01");

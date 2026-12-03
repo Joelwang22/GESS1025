@@ -17,6 +17,7 @@ const { record } = defineProps({
 
 const evidenceId = `service-permission-${useId()}`;
 const session = useToolsSession();
+const { persistenceAvailable } = session;
 const draftKey = createPermissionDraftKey(record);
 const savedDraft = session.state.permissions[draftKey];
 const evidenceInput = ref(savedDraft?.input ?? "");
@@ -84,7 +85,10 @@ if (savedDraft?.reviewed && evidenceInput.value.trim()) applyReview();
         spellcheck="false"
         @input="onInput"
       />
-      <p class="tool-session-note">Saved in this browser tab until you clear it or close the tab.</p>
+      <p class="tool-session-note">
+        <span v-if="persistenceAvailable">Saved in this browser tab until you clear it or close the tab.</span>
+        <span v-else>Browser session storage is unavailable. This draft remains only in the current page.</span>
+      </p>
       <div class="service-permission-actions">
         <button type="submit" class="service-review-submit" :disabled="!evidenceInput.trim()">
           Review permissions

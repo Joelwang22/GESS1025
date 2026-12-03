@@ -3,7 +3,8 @@ import { inject, provide, reactive, ref, watch } from "vue";
 export const TOOLS_SESSION_SCHEMA_VERSION = 1;
 export const TOOLS_SESSION_STORAGE_KEY = "oscp-checklist:tools-session:v1";
 
-const MAX_DRAFT_CHARACTERS = 250_000;
+const SERVICE_DRAFT_MAX_CHARACTERS = 250_000;
+const SUID_DRAFT_MAX_CHARACTERS = 50_000;
 const TOOL_VIEWS = new Set(["picker", "services", "suid"]);
 const TOOLS_SESSION_CONTEXT = Symbol("tools-session");
 
@@ -29,9 +30,9 @@ function defaultStorage() {
   }
 }
 
-function sanitizeDraft(value) {
+function sanitizeDraft(value, maximumCharacters) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return emptyDraft();
-  if (typeof value.input !== "string" || value.input.length > MAX_DRAFT_CHARACTERS) {
+  if (typeof value.input !== "string" || value.input.length > maximumCharacters) {
     return emptyDraft();
   }
   return {
@@ -45,12 +46,12 @@ function sanitizeState(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return state;
 
   if (TOOL_VIEWS.has(value.view)) state.view = value.view;
-  state.services = sanitizeDraft(value.services);
-  state.suid = sanitizeDraft(value.suid);
+  state.services = sanitizeDraft(value.services, SERVICE_DRAFT_MAX_CHARACTERS);
+  state.suid = sanitizeDraft(value.suid, SUID_DRAFT_MAX_CHARACTERS);
 
   if (value.permissions && typeof value.permissions === "object" && !Array.isArray(value.permissions)) {
     for (const [key, candidate] of Object.entries(value.permissions)) {
-      const draft = sanitizeDraft(candidate);
+      const draft = sanitizeDraft(candidate, SERVICE_DRAFT_MAX_CHARACTERS);
       if (key && draft.input) state.permissions[key] = draft;
     }
   }
@@ -103,7 +104,7 @@ export function createPermissionDraftKey(record) {
 
 export function provideToolsSession(storage = defaultStorage()) {
   const state = reactive(loadToolsSession(storage));
-  const persistenceAvailable = ref(Boolean(storage));
+  const persistenceAvailable = ref(saveToolsSession(state, storage));
   watch(state, () => {
     persistenceAvailable.value = saveToolsSession(state, storage);
   }, { deep: true });

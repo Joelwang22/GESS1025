@@ -85,6 +85,8 @@ test("session retention notes stay descriptive rather than interruptive", async 
 
   for (const component of files) {
     assert.match(component, /class="tool-session-note"/);
+    assert.match(component, /persistenceAvailable/);
+    assert.match(component, /Browser session storage is unavailable/);
     assert.doesNotMatch(component, /class="tool-session-note"[^>]*role=/);
   }
 });

@@ -83,6 +83,21 @@ test("tools session loading drops invalid and oversized draft fields", () => {
   });
 });
 
+test("tools session loading enforces each reviewer's own input limit", () => {
+  const input = "x".repeat(50_001);
+  const stored = JSON.stringify({
+    schemaVersion: 1,
+    view: "suid",
+    services: { input, reviewed: true },
+    suid: { input, reviewed: true },
+    permissions: {},
+  });
+
+  const state = loadToolsSession(memoryStorage(stored));
+  assert.deepEqual(state.services, { input, reviewed: true });
+  assert.deepEqual(state.suid, { input: "", reviewed: false });
+});
+
 test("storage exceptions never prevent in-memory tool use", () => {
   const unavailable = {
     getItem() {

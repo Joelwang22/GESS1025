@@ -12,6 +12,7 @@ import ServiceReviewFinding from "./ServiceReviewFinding.vue";
 defineEmits(["back"]);
 
 const session = useToolsSession();
+const { persistenceAvailable } = session;
 const draft = session.state.services;
 const input = computed({
   get: () => draft.input,
@@ -109,7 +110,10 @@ if (draft.reviewed && input.value.trim()) applyReview();
         spellcheck="false"
         @input="onInput"
       />
-      <p class="tool-session-note">Saved in this browser tab until you clear it or close the tab.</p>
+      <p class="tool-session-note">
+        <span v-if="persistenceAvailable">Saved in this browser tab until you clear it or close the tab.</span>
+        <span v-else>Browser session storage is unavailable. This draft remains only in the current page.</span>
+      </p>
       <div class="service-tool-actions">
         <button type="submit" class="service-review-submit" :disabled="!input.trim()">
           Review services

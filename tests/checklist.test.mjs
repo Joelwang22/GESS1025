@@ -383,6 +383,42 @@ test("the Windows application lane supports PowerShell and CMD shells", async ()
   assert.match(consumer.explanation, /inherited `%PATH%`/);
 });
 
+test("WIN-04 uses a guarded service-binary rename transaction", async () => {
+  const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
+  const replaceServiceBinary = checklist.tasks.find(({ id }) => id === "WIN-04");
+
+  assert.ok(replaceServiceBinary);
+  assert.match(replaceServiceBinary.working, /WIN-02.*WIN-06/s);
+  assert.match(replaceServiceBinary.working, /windows\/shell_reverse_tcp/);
+  assert.match(replaceServiceBinary.working, /windows\/x64\/shell_reverse_tcp/);
+  assert.equal(replaceServiceBinary.working.match(/^msfvenom /gm)?.length, 1);
+  assert.match(replaceServiceBinary.working, /architecture.*WIN-06/is);
+  assert.match(replaceServiceBinary.working, /nc -lvnp '<PORT>'/);
+  assert.match(replaceServiceBinary.working, /<FILE_PATH>\.win04-original/);
+  assert.match(replaceServiceBinary.working, /<FILE_PATH>\.win04-payload/);
+  assert.match(replaceServiceBinary.working, /try\s*\{.*Move-Item.*-ErrorAction Stop.*catch\s*\{/s);
+  assert.match(replaceServiceBinary.working, /catch\s*\{.*Move-Item.*\$heldOriginal.*\$filePath.*Rollback succeeded/s);
+  assert.match(replaceServiceBinary.working, /service-control rights.*sc\.exe stop.*sc\.exe start/is);
+  assert.match(replaceServiceBinary.working, /automatic.*authorized.*reboot/is);
+  assert.match(replaceServiceBinary.working, /Restore from the new elevated shell.*\$recoveryPayload.*Move-Item.*\$heldOriginal.*\$filePath/s);
+  assert.match(replaceServiceBinary.working, /Active payload rollback succeeded/i);
+  assert.match(replaceServiceBinary.working, /Original restored but payload cleanup failed/i);
+  assert.match(replaceServiceBinary.working, /recovery files remain.*\*\*PAUSE-RECOVERY\*\*/is);
+  assert.match(replaceServiceBinary.explanation, /same-directory rename/i);
+  assert.match(replaceServiceBinary.explanation, /rollback/i);
+
+  for (const redundantCommand of [
+    /Get-FileHash/,
+    /\[IO\.File\]::Copy/,
+    /Copy-Item -LiteralPath '<STAGE>' -Destination '<FILE_PATH>' -Force/,
+    /whoami \/groups/,
+    /icacls/,
+    /sc\.exe qc/,
+  ]) {
+    assert.doesNotMatch(replaceServiceBinary.working, redundantCommand);
+  }
+});
+
 test("restricted service accounts recover their default token before impersonation", async () => {
   const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
   const identify = checklist.tasks.find(({ id }) => id === "WIN-01");

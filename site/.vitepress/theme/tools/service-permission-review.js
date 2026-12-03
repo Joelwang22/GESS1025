@@ -121,6 +121,17 @@ function parentWindowsPath(value) {
   return separator > 2 ? path.slice(0, separator) : path.slice(0, separator + 1);
 }
 
+function executableFromServicePath(value) {
+  const command = String(value ?? "").trim();
+  if (!command) return "";
+  if (command.startsWith('"')) {
+    const closingQuote = command.indexOf('"', 1);
+    return closingQuote > 1 ? command.slice(1, closingQuote) : "";
+  }
+  const match = command.match(/^(.+?\.(?:exe|com|bat|cmd))(?=\s|$)/i);
+  return match?.[1] ?? "";
+}
+
 function normalizeAccount(value) {
   return String(value ?? "").trim().toLowerCase().replaceAll("/", "\\");
 }
@@ -139,6 +150,12 @@ function validatePathEvidence(value, label) {
     return `${label} evidence is missing.`;
   }
   if (!Array.isArray(value.rules)) return `${label} ACL rules are missing.`;
+  if (typeof value.exists !== "boolean" || typeof value.isReparsePoint !== "boolean") {
+    return `${label} contains invalid collection-state fields.`;
+  }
+  if (value.error !== null && typeof value.error !== "string") {
+    return `${label} contains an invalid collection error.`;
+  }
   for (const rule of value.rules) {
     if (
       !rule ||
@@ -198,13 +215,20 @@ export function reviewServicePermissionEvidence(input, expectedRecord) {
   if (String(evidence.service.name ?? "").toLowerCase() !== String(expectedRecord?.name ?? "").toLowerCase()) {
     return invalid("Permission evidence belongs to a different service.");
   }
+  if (!Array.isArray(evidence.errors) || evidence.errors.some((message) => typeof message !== "string")) {
+    return invalid("Permission evidence contains malformed collection errors.");
+  }
 
   const expectedPath = normalizeWindowsPath(expectedRecord?.executable);
   const servicePath = normalizeWindowsPath(evidence.service.executable);
+  const liveServicePath = normalizeWindowsPath(executableFromServicePath(evidence.service.pathName));
   const filePath = normalizeWindowsPath(evidence.file?.path);
   const parentPath = normalizeWindowsPath(evidence.parent?.path);
   if (!expectedPath || servicePath !== expectedPath || filePath !== expectedPath) {
     return invalid("Permission evidence executable path does not match the reviewed service.");
+  }
+  if (liveServicePath !== expectedPath) {
+    return invalid("Permission evidence live service path does not match the reviewed executable.");
   }
   if (parentPath !== parentWindowsPath(expectedPath)) {
     return invalid("Permission evidence parent path does not match the reviewed executable.");
@@ -244,11 +268,9 @@ export function reviewServicePermissionEvidence(input, expectedRecord) {
       warnings.push(`${label} collection error: ${boundedText(object.error)}`);
     }
   }
-  if (Array.isArray(evidence.errors)) {
-    for (const message of evidence.errors) {
-      incomplete = true;
-      warnings.push(`Collection error: ${boundedText(message)}`);
-    }
+  for (const message of evidence.errors) {
+    incomplete = true;
+    warnings.push(`Collection error: ${boundedText(message)}`);
   }
 
   const directFile = capability(evidence.file, tokenSids, WRITE_DATA);

@@ -194,6 +194,26 @@ test("permission evidence rejects malformed, unsupported, and mismatched input",
     reviewServicePermissionEvidence(JSON.stringify(permissionEvidence({ file: { path: "C:\\other\\svc.exe" } })), expectedRecord).error,
     /path/i,
   );
+  assert.match(
+    reviewServicePermissionEvidence(JSON.stringify(permissionEvidence({
+      service: { pathName: '"C:\\other\\svc.exe" --service' },
+    })), expectedRecord).error,
+    /live service path/i,
+  );
+});
+
+test("permission evidence rejects malformed collection-state fields", () => {
+  const cases = [
+    permissionEvidence({ errors: "collection failed" }),
+    permissionEvidence({ file: { exists: "true" } }),
+    permissionEvidence({ file: { isReparsePoint: "false" } }),
+    permissionEvidence({ file: { error: { message: "denied" } } }),
+  ];
+
+  for (const evidence of cases) {
+    const result = reviewServicePermissionEvidence(JSON.stringify(evidence), expectedRecord);
+    assert.match(result.error, /invalid|malformed/i);
+  }
 });
 
 test("permission evidence matches Windows paths without case or slash sensitivity", () => {

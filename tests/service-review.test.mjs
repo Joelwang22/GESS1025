@@ -176,6 +176,8 @@ test("flags a root-level LocalSystem vendor service for investigation without cl
     record.signals.map(({ label, detail }) => `${label} ${detail}`).join(" "),
     /writable|modifiable|exploitable/i,
   );
+  assert.match(record.permissionCommand, /\$serviceName\s*=\s*'bd'/);
+  assert.match(record.permissionCommand, /ConvertTo-Json -Depth 8/);
 });
 
 test("flags privileged vendor install locations without inferring path permissions", () => {
@@ -222,6 +224,7 @@ test("does not promote unresolved or malformed privileged paths", () => {
       !signalIds(record).has("privileged-nonbaseline-image"),
       `${record.name} should require complete local path evidence`,
     );
+    assert.equal(record.permissionCommand, "");
   }
 });
 
@@ -235,6 +238,7 @@ test("keeps canonical Windows services out of privileged vendor triage", () => {
 
   assert.equal(result.records[0].priority, "baseline");
   assert.ok(!signalIds(result.records[0]).has("privileged-nonbaseline-image"));
+  assert.equal(result.records[0].permissionCommand, "");
 });
 
 test("does not treat ordinary vendor URLs or config flags as shell behavior", () => {

@@ -1,3 +1,5 @@
+import { buildServicePermissionCommand } from "./service-permission-review.js";
+
 export const SERVICE_REVIEW_MAX_CHARACTERS = 250_000;
 export const SERVICE_REVIEW_MAX_RECORDS = 2_000;
 
@@ -648,12 +650,16 @@ function classify(record) {
 
   const evidenceLimited = !command || truncated || unbalancedQuote;
   const wqlFilter = `Name='${record.name.replaceAll("'", "''")}'`;
+  const permissionCommand = signals.some((signal) => signal.id === "privileged-nonbaseline-image")
+    ? buildServicePermissionCommand({ ...record, executable })
+    : "";
   return rankRecord({
     ...record,
     executable,
     image,
     signals,
     evidenceLimited,
+    permissionCommand,
     followUp: record.name
       ? `Get-CimInstance Win32_Service -Filter ${powerShellSingleQuoted(wqlFilter)} | Format-List Name, State, StartName, PathName`
       : "",

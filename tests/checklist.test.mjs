@@ -370,6 +370,11 @@ test("the Windows application lane supports PowerShell and CMD shells", async ()
   assert.match(chooseLead.working, /sc\.exe query state= all/);
   assert.match(chooseLead.working, /sc\.exe qc "<SERVICE_NAME>"/);
   assert.match(chooseLead.working, /CurrentVersion\\Run/);
+  assert.match(chooseLead.working, /first-stage review surfaces privileged non-baseline service images/i);
+  assert.match(chooseLead.working, /location is a lead, not permission evidence/i);
+  assert.match(chooseLead.working, /current\s+token SIDs.*exact executable.*parent-directory ACLs/is);
+  assert.match(chooseLead.working, /write-capable\s+ACL result.*\*\*WIN-04\*\*/is);
+  assert.match(chooseLead.working, /uncertain\s+or denied.*\*\*PAUSE-COVERAGE\*\*/is);
   assert.match(inventory.working, /reg\.exe query "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall"/);
   assert.match(consumer.working, /sc\.exe queryex/);
   assert.match(consumer.working, /Session Manager\\Environment" \/v Path/);

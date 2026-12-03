@@ -1488,6 +1488,17 @@ schtasks.exe /query /fo LIST /v
 Get-CimInstance Win32_StartupCommand | Select-Object Name, Command, User, Location
 ```
 
+Paste the complete service table into the Windows service reviewer. Its
+first-stage review surfaces privileged non-baseline service images wherever the
+vendor installed them. Location is a lead, not permission evidence.
+
+For one surfaced service, open **Collect permission evidence** and run its
+generated read-only PowerShell command. The second stage correlates the current
+token SIDs with the exact executable and parent-directory ACLs. A write-capable
+ACL result goes to **WIN-04** for controlled backup and validation. An uncertain
+or denied result stays on **WIN-02**; use **PAUSE-COVERAGE** when required
+evidence is missing.
+
 For one service candidate, query its configuration by service name. `Get-Service`
 does not include the executable path or service account:
 

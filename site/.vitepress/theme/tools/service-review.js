@@ -28,7 +28,7 @@ export const SERVICE_REVIEW_SIGNAL_LABELS = {
   "windows-image-outside-system-directory": "Windows image name appears outside its canonical directory",
   "unexpected-system-service-account": "Built-in service uses an unexpected account class",
   "defense-service-stopped": "Security service is stopped",
-  "privileged-third-party": "Third-party service runs as LocalSystem",
+  "privileged-nonbaseline-image": "Non-baseline service image runs as LocalSystem",
   "local-user-account": "Service uses a local user account",
   "domain-user-account": "Service uses a domain user account",
   "interactive-user-account": "Service identity resembles an interactive user",
@@ -198,8 +198,6 @@ const PERSISTENCE_PRONE_LOCATION = /(?:^|\\)(?:\$recycle\.bin|windows\\tasks|sys
 const ENVIRONMENT_PATH = /%[^%]+%|^\$env:/i;
 const DEVICE_PATH = /^(?:\\\\[.?]\\|\\device\\)/i;
 const UNICODE_DIRECTION_CONTROL = /[\u202A-\u202E\u2066-\u2069]/;
-const STANDARD_PROGRAM_LOCATION = /^[a-z]:\\program files(?: \(x86\))?\\/i;
-
 function normalizeAccount(value) {
   return String(value ?? "").trim().toLowerCase().replaceAll("/", "\\");
 }
@@ -608,8 +606,17 @@ function classify(record) {
       }
     }
 
-    if (highPrivilege && STANDARD_PROGRAM_LOCATION.test(executable)) {
-      addSignal(signals, "privileged-third-party", 12, "A third-party image runs as LocalSystem. This is common, but the service has a large trust boundary.");
+    if (
+      highPrivilege &&
+      /^[a-z]:\\/i.test(executable) &&
+      !isExpectedSystemServiceImage({ ...record, executable, image })
+    ) {
+      addSignal(
+        signals,
+        "privileged-nonbaseline-image",
+        25,
+        "A non-baseline local image runs as LocalSystem. Its location does not establish write access; confirm the exact service and filesystem permissions.",
+      );
     }
   }
 

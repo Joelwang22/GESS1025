@@ -148,7 +148,7 @@ test("catalogues shell and command-line execution behavior", () => {
   assert.ok(signalIds(result.records.find((record) => record.name === "ScriptPayload")).has("script-payload"));
 });
 
-test("treats a quoted Program Files vendor service as context, not a suspicious path", () => {
+test("treats a quoted Program Files vendor service as an investigation lead, not a writable path", () => {
   const result = review({
     Name: "VendorAgent",
     State: "Running",
@@ -157,8 +157,84 @@ test("treats a quoted Program Files vendor service as context, not a suspicious 
   });
   const record = result.records[0];
 
-  assert.equal(record.priority, "context");
-  assert.deepEqual([...signalIds(record)], ["privileged-third-party"]);
+  assert.equal(record.priority, "investigate");
+  assert.deepEqual([...signalIds(record)], ["privileged-nonbaseline-image"]);
+});
+
+test("flags a root-level LocalSystem vendor service for investigation without claiming writability", () => {
+  const result = review({
+    Name: "bd",
+    State: "Running",
+    StartName: "LocalSystem",
+    PathName: "C:\\bd\\bd.exe",
+  });
+  const record = result.records[0];
+
+  assert.ok(signalIds(record).has("privileged-nonbaseline-image"));
+  assert.equal(record.priority, "investigate");
+  assert.doesNotMatch(
+    record.signals.map(({ label, detail }) => `${label} ${detail}`).join(" "),
+    /writable|modifiable|exploitable/i,
+  );
+});
+
+test("flags privileged vendor install locations without inferring path permissions", () => {
+  const result = review([
+    {
+      Name: "RootVendor",
+      State: "Running",
+      StartName: "LocalSystem",
+      PathName: "C:\\Vendor\\svc.exe",
+    },
+    {
+      Name: "OtherDriveVendor",
+      State: "Running",
+      StartName: "LocalSystem",
+      PathName: "D:\\Apps\\svc.exe",
+    },
+    {
+      Name: "ProgramFilesVendor",
+      State: "Running",
+      StartName: "LocalSystem",
+      PathName: '"C:\\Program Files\\Vendor\\svc.exe" --service',
+    },
+  ]);
+
+  for (const record of result.records) {
+    assert.ok(
+      signalIds(record).has("privileged-nonbaseline-image"),
+      `${record.name} should be reviewed as a privileged non-baseline image`,
+    );
+  }
+});
+
+test("does not promote unresolved or malformed privileged paths", () => {
+  const result = review([
+    { Name: "Relative", State: "Running", StartName: "LocalSystem", PathName: "bin\\svc.exe" },
+    { Name: "Unc", State: "Running", StartName: "LocalSystem", PathName: "\\\\server\\share\\svc.exe" },
+    { Name: "Environment", State: "Running", StartName: "LocalSystem", PathName: "%ProgramData%\\svc.exe" },
+    { Name: "Truncated", State: "Running", StartName: "LocalSystem", PathName: "C:\\Vendor\\svc..." },
+    { Name: "Malformed", State: "Running", StartName: "LocalSystem", PathName: '"C:\\Vendor\\svc.exe' },
+  ]);
+
+  for (const record of result.records) {
+    assert.ok(
+      !signalIds(record).has("privileged-nonbaseline-image"),
+      `${record.name} should require complete local path evidence`,
+    );
+  }
+});
+
+test("keeps canonical Windows services out of privileged vendor triage", () => {
+  const result = review({
+    Name: "EventLog",
+    State: "Running",
+    StartName: "NT AUTHORITY\\LocalService",
+    PathName: "C:\\Windows\\System32\\svchost.exe -k LocalServiceNetworkRestricted",
+  });
+
+  assert.equal(result.records[0].priority, "baseline");
+  assert.ok(!signalIds(result.records[0]).has("privileged-nonbaseline-image"));
 });
 
 test("does not treat ordinary vendor URLs or config flags as shell behavior", () => {
@@ -178,8 +254,8 @@ test("does not treat ordinary vendor URLs or config flags as shell behavior", ()
   ]);
 
   for (const record of result.records) {
-    assert.equal(record.priority, "context");
-    assert.deepEqual([...signalIds(record)], ["privileged-third-party"]);
+    assert.equal(record.priority, "investigate");
+    assert.deepEqual([...signalIds(record)], ["privileged-nonbaseline-image"]);
   }
 });
 
@@ -191,7 +267,7 @@ test("does not treat vendor mentions of curl as download execution", () => {
     PathName: '"C:\\Program Files\\Vendor\\agent.exe" --transport curl --endpoint https://example.com',
   });
 
-  assert.equal(result.records[0].priority, "context");
+  assert.equal(result.records[0].priority, "investigate");
   assert.ok(!signalIds(result.records[0]).has("encoded-or-download-command"));
 });
 
@@ -371,7 +447,7 @@ test("flags familiar Windows image names outside their canonical directories", (
   assert.equal(result.records[0].priority, "priority");
 });
 
-test("does not baseline an unknown service merely because it launches svchost", () => {
+test("investigates an unknown service that launches svchost", () => {
   const result = review({
     Name: "UnknownHostGroup",
     State: "Running",
@@ -379,7 +455,7 @@ test("does not baseline an unknown service merely because it launches svchost", 
     PathName: "C:\\Windows\\System32\\svchost.exe -k UnknownHostGroup",
   });
 
-  assert.equal(result.records[0].priority, "context");
+  assert.equal(result.records[0].priority, "investigate");
 });
 
 test("defers canonical built-in checks for unresolved environment paths", () => {
@@ -454,8 +530,8 @@ test("keeps representative Windows images baseline-looking and VMware contextual
     assert.equal(result.records.find((record) => record.name === name).priority, "baseline", `${name} should be baseline-looking`);
   }
   const vmware = result.records.find((record) => record.name === "VMTools");
-  assert.equal(vmware.priority, "context");
-  assert.ok(signalIds(vmware).has("privileged-third-party"));
+  assert.equal(vmware.priority, "investigate");
+  assert.ok(signalIds(vmware).has("privileged-nonbaseline-image"));
 });
 
 test("preserves and annotates duplicate service names", () => {

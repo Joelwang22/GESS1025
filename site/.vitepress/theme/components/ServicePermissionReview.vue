@@ -6,31 +6,55 @@ import {
   SERVICE_PERMISSION_MAX_CHARACTERS,
 } from "../tools/service-permission-review.js";
 import { servicePermissionStatus } from "../tools/service-permission-status.js";
+import {
+  createPermissionDraftKey,
+  useToolsSession,
+} from "../tools/tools-session.js";
 
 const { record } = defineProps({
   record: { type: Object, required: true },
 });
 
 const evidenceId = `service-permission-${useId()}`;
-const evidenceInput = ref("");
+const session = useToolsSession();
+const draftKey = createPermissionDraftKey(record);
+const savedDraft = session.state.permissions[draftKey];
+const evidenceInput = ref(savedDraft?.input ?? "");
 const result = ref(null);
 const statusMessage = ref("");
 
-function reviewPermissions() {
+function applyReview() {
   result.value = reviewServicePermissionEvidence(evidenceInput.value, record);
   statusMessage.value = result.value.error ? "" : servicePermissionStatus(result.value);
 }
 
+function saveDraft(reviewed) {
+  session.state.permissions[draftKey] = {
+    input: evidenceInput.value,
+    reviewed,
+  };
+}
+
+function reviewPermissions() {
+  saveDraft(true);
+  applyReview();
+}
+
 function clearEvidence() {
   evidenceInput.value = "";
+  delete session.state.permissions[draftKey];
   result.value = null;
   statusMessage.value = "";
 }
 
 function onInput() {
+  if (evidenceInput.value) saveDraft(false);
+  else delete session.state.permissions[draftKey];
   result.value = null;
   statusMessage.value = "";
 }
+
+if (savedDraft?.reviewed && evidenceInput.value.trim()) applyReview();
 </script>
 
 <template>
@@ -60,6 +84,7 @@ function onInput() {
         spellcheck="false"
         @input="onInput"
       />
+      <p class="tool-session-note">Saved in this browser tab until you clear it or close the tab.</p>
       <div class="service-permission-actions">
         <button type="submit" class="service-review-submit" :disabled="!evidenceInput.trim()">
           Review permissions

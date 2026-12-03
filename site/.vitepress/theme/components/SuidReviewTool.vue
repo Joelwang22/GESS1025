@@ -7,11 +7,19 @@ import {
   SUID_REVIEW_MAX_CHARACTERS,
 } from "../tools/suid-review.js";
 import { suidReviewStatus } from "../tools/suid-status.js";
+import { useToolsSession } from "../tools/tools-session.js";
 import SuidReviewFinding from "./SuidReviewFinding.vue";
 
 defineEmits(["back"]);
 
-const input = ref("");
+const session = useToolsSession();
+const draft = session.state.suid;
+const input = computed({
+  get: () => draft.input,
+  set: (value) => {
+    draft.input = value;
+  },
+});
 const result = ref(null);
 const statusMessage = ref("");
 
@@ -33,21 +41,30 @@ const baselineGroups = computed(() =>
     : [],
 );
 
-function review() {
+function applyReview() {
   result.value = reviewSuidOutput(input.value);
   statusMessage.value = result.value.error ? "" : suidReviewStatus(result.value);
 }
 
+function review() {
+  draft.reviewed = true;
+  applyReview();
+}
+
 function clear() {
   input.value = "";
+  draft.reviewed = false;
   result.value = null;
   statusMessage.value = "";
 }
 
 function onInput() {
+  draft.reviewed = false;
   result.value = null;
   statusMessage.value = "";
 }
+
+if (draft.reviewed && input.value.trim()) applyReview();
 </script>
 
 <template>
@@ -83,6 +100,7 @@ function onInput() {
         spellcheck="false"
         @input="onInput"
       />
+      <p class="tool-session-note">Saved in this browser tab until you clear it or close the tab.</p>
       <div class="suid-tool-actions">
         <button type="submit" class="suid-review-submit" :disabled="!input.trim()">
           Review lines

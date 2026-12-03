@@ -1,12 +1,19 @@
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 
 import { visibleFocusableElements } from "../tools/dialog-focus.js";
+import { provideToolsSession } from "../tools/tools-session.js";
 import ServiceReviewTool from "./ServiceReviewTool.vue";
 import SuidReviewTool from "./SuidReviewTool.vue";
 
 const open = ref(false);
-const view = ref("picker");
+const session = provideToolsSession();
+const view = computed({
+  get: () => session.state.view,
+  set: (value) => {
+    session.state.view = value;
+  },
+});
 const triggerRef = ref(null);
 const dialogRef = ref(null);
 let previousOverflow = "";
@@ -18,7 +25,7 @@ function focusEntry() {
   });
 }
 
-function openDialog(nextView = "picker", returnFocus = triggerRef.value) {
+function openDialog(nextView = view.value, returnFocus = triggerRef.value) {
   view.value = nextView;
   returnFocusElement = returnFocus;
   if (!open.value) {
@@ -97,7 +104,7 @@ onBeforeUnmount(() => {
       aria-haspopup="dialog"
       aria-controls="tools-dialog"
       :aria-expanded="String(open)"
-      @click="open ? closeDialog() : openDialog()"
+      @click="open ? closeDialog() : openDialog(view.value)"
     >
       <svg viewBox="0 0 18 18" aria-hidden="true">
         <path d="M3 5.25h12M3 9h12M3 12.75h12" />

@@ -6,11 +6,19 @@ import {
   SERVICE_REVIEW_MAX_CHARACTERS,
 } from "../tools/service-review.js";
 import { serviceReviewStatus } from "../tools/service-status.js";
+import { useToolsSession } from "../tools/tools-session.js";
 import ServiceReviewFinding from "./ServiceReviewFinding.vue";
 
 defineEmits(["back"]);
 
-const input = ref("");
+const session = useToolsSession();
+const draft = session.state.services;
+const input = computed({
+  get: () => draft.input,
+  set: (value) => {
+    draft.input = value;
+  },
+});
 const result = ref(null);
 const statusMessage = ref("");
 
@@ -32,21 +40,30 @@ const baseline = computed(() =>
   result.value?.records.filter((record) => record.priority === "baseline") ?? [],
 );
 
-function review() {
+function applyReview() {
   result.value = reviewServiceOutput(input.value);
   statusMessage.value = result.value.error ? "" : serviceReviewStatus(result.value);
 }
 
+function review() {
+  draft.reviewed = true;
+  applyReview();
+}
+
 function clear() {
   input.value = "";
+  draft.reviewed = false;
   result.value = null;
   statusMessage.value = "";
 }
 
 function onInput() {
+  draft.reviewed = false;
   result.value = null;
   statusMessage.value = "";
 }
+
+if (draft.reviewed && input.value.trim()) applyReview();
 </script>
 
 <template>
@@ -92,6 +109,7 @@ function onInput() {
         spellcheck="false"
         @input="onInput"
       />
+      <p class="tool-session-note">Saved in this browser tab until you clear it or close the tab.</p>
       <div class="service-tool-actions">
         <button type="submit" class="service-review-submit" :disabled="!input.trim()">
           Review services

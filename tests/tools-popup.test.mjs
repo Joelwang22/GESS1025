@@ -109,6 +109,33 @@ test("every dialog exit restores the Tools trigger and the review view has a bac
   assert.match(launcher, /data-tool-entry/);
 });
 
+test("tool drafts and reviewed outputs persist for the browser tab", async () => {
+  const [launcher, services, suid, permissions] = await Promise.all([
+    read("site/.vitepress/theme/components/ToolsLauncher.vue"),
+    read("site/.vitepress/theme/components/ServiceReviewTool.vue"),
+    read("site/.vitepress/theme/components/SuidReviewTool.vue"),
+    read("site/.vitepress/theme/components/ServicePermissionReview.vue"),
+  ]);
+
+  assert.match(launcher, /provideToolsSession/);
+  assert.match(launcher, /openDialog\(view\.value\)/);
+  assert.match(launcher, /openDialog\(event\.detail\.tool/);
+
+  for (const reviewer of [services, suid, permissions]) {
+    assert.match(reviewer, /useToolsSession/);
+    assert.match(reviewer, /reviewed/);
+    assert.match(reviewer, /Saved in this browser tab until you clear it or close the tab\./);
+  }
+
+  assert.match(services, /session\.state\.services/);
+  assert.match(services, /reviewServiceOutput\(input\.value\)/);
+  assert.match(suid, /session\.state\.suid/);
+  assert.match(suid, /reviewSuidOutput\(input\.value\)/);
+  assert.match(permissions, /createPermissionDraftKey\(record\)/);
+  assert.match(permissions, /delete session\.state\.permissions\[draftKey\]/);
+  assert.match(permissions, /reviewServicePermissionEvidence\(evidenceInput\.value, record\)/);
+});
+
 test("LPRIV-04 opens the SUID reviewer directly from below its heading", async () => {
   const [generator, theme, launcher, shortcut] = await Promise.all([
     read("scripts/checklist.mjs"),

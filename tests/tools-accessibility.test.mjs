@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import test from "node:test";
 
 import { visibleFocusableElements } from "../site/.vitepress/theme/tools/dialog-focus.js";
 import { suidReviewStatus } from "../site/.vitepress/theme/tools/suid-status.js";
 import { serviceReviewStatus } from "../site/.vitepress/theme/tools/service-status.js";
 import { servicePermissionStatus } from "../site/.vitepress/theme/tools/service-permission-status.js";
+
+const repositoryRoot = path.resolve(import.meta.dirname, "..");
 
 test("the dialog focus list excludes descendants with no rendered rectangle", () => {
   const visibleFirst = { getClientRects: () => [{ width: 40, height: 20 }] };
@@ -67,4 +71,20 @@ test("a completed review produces one bounded summary announcement", () => {
     "Review complete. 3 records: 1 priority, 0 investigate, 0 unclassified, 2 baseline-looking.",
   );
   assert.ok(status.length < 120);
+});
+
+test("session retention notes stay descriptive rather than interruptive", async () => {
+  const files = await Promise.all([
+    "ServiceReviewTool.vue",
+    "SuidReviewTool.vue",
+    "ServicePermissionReview.vue",
+  ].map((name) => readFile(
+    path.join(repositoryRoot, "site/.vitepress/theme/components", name),
+    "utf8",
+  )));
+
+  for (const component of files) {
+    assert.match(component, /class="tool-session-note"/);
+    assert.doesNotMatch(component, /class="tool-session-note"[^>]*role=/);
+  }
 });

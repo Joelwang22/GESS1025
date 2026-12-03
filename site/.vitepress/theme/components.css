@@ -1036,6 +1036,13 @@
   line-height: 1.5;
 }
 
+.tool-session-note {
+  margin: -0.1rem 0 0;
+  color: var(--rb-ink-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .service-permission-actions {
   display: flex;
   flex-wrap: wrap;

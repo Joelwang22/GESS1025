@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from "vue";
 
+import ServicePermissionReview from "./ServicePermissionReview.vue";
+
 const props = defineProps({
   record: { type: Object, required: true },
 });
@@ -63,5 +65,7 @@ const serviceTitle = computed(() => props.record.name || "Unnamed service");
       <p>Run this read-only query on the reviewed host to recover the service's complete values.</p>
       <pre><code>{{ record.followUp }}</code></pre>
     </details>
+
+    <ServicePermissionReview v-if="record.permissionCommand" :record="record" />
   </li>
 </template>

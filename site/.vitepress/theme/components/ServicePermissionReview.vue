@@ -1,0 +1,107 @@
+<script setup>
+import { ref, useId } from "vue";
+
+import {
+  reviewServicePermissionEvidence,
+  SERVICE_PERMISSION_MAX_CHARACTERS,
+} from "../tools/service-permission-review.js";
+import { servicePermissionStatus } from "../tools/service-permission-status.js";
+
+const { record } = defineProps({
+  record: { type: Object, required: true },
+});
+
+const evidenceId = `service-permission-${useId()}`;
+const evidenceInput = ref("");
+const result = ref(null);
+const statusMessage = ref("");
+
+function reviewPermissions() {
+  result.value = reviewServicePermissionEvidence(evidenceInput.value, record);
+  statusMessage.value = result.value.error ? "" : servicePermissionStatus(result.value);
+}
+
+function clearEvidence() {
+  evidenceInput.value = "";
+  result.value = null;
+  statusMessage.value = "";
+}
+
+function onInput() {
+  result.value = null;
+  statusMessage.value = "";
+}
+</script>
+
+<template>
+  <section class="service-permission-review" :data-status="result?.status">
+    <details class="service-permission-collection">
+      <summary>Collect permission evidence</summary>
+      <p>
+        Run this read-only PowerShell command on the reviewed host. The path location alone does
+        not prove write access.
+      </p>
+      <pre><code>{{ record.permissionCommand }}</code></pre>
+    </details>
+
+    <p class="service-permission-status" role="status" aria-live="polite" aria-atomic="true">
+      {{ statusMessage }}
+    </p>
+
+    <form class="service-permission-form" @submit.prevent="reviewPermissions">
+      <label :for="evidenceId">Permission evidence for {{ record.name }}</label>
+      <textarea
+        :id="evidenceId"
+        v-model="evidenceInput"
+        rows="8"
+        :maxlength="SERVICE_PERMISSION_MAX_CHARACTERS + 1"
+        :aria-label="`Permission evidence for ${record.name}`"
+        placeholder='{ "schemaVersion": 1, "service": { ... } }'
+        spellcheck="false"
+        @input="onInput"
+      />
+      <div class="service-permission-actions">
+        <button type="submit" class="service-review-submit" :disabled="!evidenceInput.trim()">
+          Review permissions
+        </button>
+        <button
+          type="button"
+          class="service-review-clear"
+          :disabled="!evidenceInput && !result"
+          @click="clearEvidence"
+        >
+          Clear permission evidence
+        </button>
+      </div>
+    </form>
+
+    <p v-if="result?.error" class="service-tool-alert" role="alert">
+      {{ result.error }}
+    </p>
+
+    <div v-else-if="result" class="service-permission-result">
+      <dl class="service-finding-facts" aria-label="Permission evidence service facts">
+        <div v-if="result.service.startMode">
+          <dt>Start mode</dt>
+          <dd>{{ result.service.startMode }}</dd>
+        </div>
+        <div v-if="result.service.startName">
+          <dt>Account</dt>
+          <dd><code>{{ result.service.startName }}</code></dd>
+        </div>
+      </dl>
+
+      <ul class="service-permission-checks" aria-label="Permission checks">
+        <li v-for="entry in result.checks" :key="entry.id" :data-outcome="entry.outcome">
+          <strong>{{ entry.id }}</strong>
+          <span>{{ entry.outcome }}</span>
+          <p>{{ entry.detail }}</p>
+        </li>
+      </ul>
+
+      <ul v-if="result.warnings.length" class="service-permission-warnings" aria-label="Permission warnings">
+        <li v-for="warning in result.warnings" :key="warning">{{ warning }}</li>
+      </ul>
+    </div>
+  </section>
+</template>

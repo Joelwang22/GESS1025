@@ -4,6 +4,7 @@ import test from "node:test";
 import { visibleFocusableElements } from "../site/.vitepress/theme/tools/dialog-focus.js";
 import { suidReviewStatus } from "../site/.vitepress/theme/tools/suid-status.js";
 import { serviceReviewStatus } from "../site/.vitepress/theme/tools/service-status.js";
+import { servicePermissionStatus } from "../site/.vitepress/theme/tools/service-permission-status.js";
 
 test("the dialog focus list excludes descendants with no rendered rectangle", () => {
   const visibleFirst = { getClientRects: () => [{ width: 40, height: 20 }] };
@@ -40,6 +41,19 @@ test("service status has no obsolete audit-coverage branch", () => {
     status,
     "Review complete. 1 record: 0 priority, 0 investigate, 1 context, 0 unclassified, 0 baseline-looking.",
   );
+});
+
+test("permission review announces one bounded outcome", () => {
+  const messages = [
+    servicePermissionStatus({ status: "candidate" }),
+    servicePermissionStatus({ status: "uncertain" }),
+    servicePermissionStatus({ status: "not-indicated" }),
+  ];
+
+  assert.match(messages[0], /candidate/i);
+  assert.match(messages[1], /uncertain/i);
+  assert.match(messages[2], /not indicated/i);
+  assert.ok(messages.every((message) => message.length < 140));
 });
 
 test("a completed review produces one bounded summary announcement", () => {

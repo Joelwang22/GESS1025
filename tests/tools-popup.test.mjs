@@ -71,6 +71,31 @@ test("WIN-02 opens the Windows service reviewer directly", async () => {
   assert.doesNotMatch(reviewer, /<button[^>]*>\s*(?:Run|Send|Execute|Exploit)(?:\s|<)/i);
 });
 
+test("service findings offer a local evidence-only permission review", async () => {
+  const [finding, permissionReview] = await Promise.all([
+    read("site/.vitepress/theme/components/ServiceReviewFinding.vue"),
+    read("site/.vitepress/theme/components/ServicePermissionReview.vue"),
+  ]);
+
+  assert.match(finding, /import ServicePermissionReview from/);
+  assert.match(
+    finding,
+    /<ServicePermissionReview[^>]*v-if="record\.permissionCommand"[^>]*:record="record"/,
+  );
+  assert.match(permissionReview, />\s*Collect permission evidence\s*</);
+  assert.match(permissionReview, /:aria-label="`Permission evidence for \$\{record\.name\}`"/);
+  assert.match(permissionReview, />\s*Review permissions\s*</);
+  assert.match(permissionReview, />\s*Clear permission evidence\s*</);
+  assert.match(permissionReview, /path location alone does\s+not prove write access/i);
+  assert.match(permissionReview, /reviewServicePermissionEvidence\(evidenceInput\.value, record\)/);
+  assert.match(permissionReview, /role="status"[\s\S]*aria-live="polite"/);
+  assert.match(permissionReview, /role="alert"/);
+  assert.doesNotMatch(
+    permissionReview,
+    /<button[^>]*>\s*(?:Run|Send|Execute|Exploit)(?:\s|<)/i,
+  );
+});
+
 test("every dialog exit restores the Tools trigger and the review view has a back path", async () => {
   const launcher = await read("site/.vitepress/theme/components/ToolsLauncher.vue");
 

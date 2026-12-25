@@ -1,0 +1,1517 @@
+{
+  "coldboxeasy": {
+    "name": "ColdBoxEasy",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "In this lab, you will enumerate a WordPress site, uncover user credentials through brute-forcing, and gain initial access using a PHP reverse shell. You will escalate privileges by exploiting an SUID binary to obtain root access.",
+    "machineLink": "https://portal.offsec.com/machine/coldboxeasy-207264/overview/details",
+    "topics": [
+      "WordPress",
+      "Reverse shell",
+      "SUID abuse"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/ColdBoxEasy.md"
+  },
+  "cybersploit1": {
+    "name": "CyberSploit1",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "In this lab, attackers exploit weak credentials disclosed through a web application to gain SSH access to the system. Once a foothold is established, local privilege escalation is achieved by exploiting a vulnerable Linux kernel version (3.13.0-32-generic) using the overlayfs exploit. This lab highlights the importance of secure password management and keeping systems updated to prevent known kernel exploits.",
+    "machineLink": "https://portal.offsec.com/machine/cybersploit1-425/overview/details",
+    "topics": [
+      "SSH",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/CyberSploit1.md"
+  },
+  "dawn": {
+    "name": "Dawn",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates the exploitation of a misconfigured SMB share and scheduled cron jobs to achieve remote code execution. By uploading malicious files to an open SMB share, the attacker leverages a cron job to execute them. Privilege escalation is accomplished through a misconfigured SUID binary, zsh, which provides root access. This exercise highlights SMB abuse, cron job exploitation, and privilege escalation through SUID binaries.",
+    "machineLink": "https://portal.offsec.com/machine/dawn-129/overview/details",
+    "topics": [
+      "SMB",
+      "Remote code execution",
+      "SUID abuse",
+      "Cron abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/Dawn.md"
+  },
+  "dc1": {
+    "name": "DC-1",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "In this lab, we will exploit a vulnerable Drupal 7.x web application using a Remote Code Execution (RCE) exploit known as Drupalgeddon2. After obtaining a foothold, we will escalate privileges to root by abusing an SUID binary (find) that allows us to bypass system restrictions.",
+    "machineLink": "https://portal.offsec.com/machine/dc-1-37495/overview/details",
+    "topics": [
+      "Remote code execution",
+      "SUID abuse"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/DC-1.md"
+  },
+  "dc2": {
+    "name": "DC-2",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/dc-2-37499/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/DC-2.md"
+  },
+  "funboxeasy": {
+    "name": "FunboxEasy",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "This lab involves exploiting an SQL Injection vulnerability to leak credentials for a web application, leading to a file upload vulnerability that provides initial access. Privilege escalation is achieved via user password disclosure and multiple sudo misconfigurations, ultimately granting root access through tools like pkexec or time.",
+    "machineLink": "https://portal.offsec.com/machine/funboxeasy-497/overview/details",
+    "topics": [
+      "SQL injection",
+      "File upload",
+      "sudo abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/FunboxEasy.md"
+  },
+  "funboxrookie": {
+    "name": "FunboxRookie",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "In this lab, an anonymous FTP server leaks a password-protected archive containing a private SSH key. The key allows initial access to the system, which is further exploited by recovering user credentials from a MySQL history file. Privilege escalation is achieved by exploiting unrestricted sudo access for the user.",
+    "machineLink": "https://portal.offsec.com/machine/funboxrookie-467/overview/details",
+    "topics": [
+      "MySQL",
+      "FTP",
+      "SSH",
+      "sudo abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/FunboxRookie.md"
+  },
+  "gaara": {
+    "name": "Gaara",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "In this lab, you will exploit a system by brute-forcing credentials for the SSH service and escalating privileges by abusing misconfigured SUID permissions on /usr/bin/gdb. The lab highlights scenarios involving password brute-forcing and leveraging SUID binaries for privilege escalation. This works better with VirtualBox rather than VMware.",
+    "machineLink": "https://portal.offsec.com/machine/gaara-664/overview/details",
+    "topics": [
+      "SSH",
+      "SUID abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/Gaara.md"
+  },
+  "infosecprep": {
+    "name": "InfosecPrep",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "This lab involves exploiting a disclosed SSH private key to gain initial access to a user account. The privilege escalation phase utilizes misconfigured SUID permissions on /bin/bash, allowing the user to escalate to root privileges",
+    "machineLink": "https://portal.offsec.com/machine/infosecprep-399/overview/details",
+    "topics": [
+      "SSH",
+      "SUID abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/InfosecPrep.md"
+  },
+  "moneybox": {
+    "name": "Moneybox",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "In this lab, you will thoroughly enumerate a web application to uncover hidden directories, retrieve a secret key, and brute-force SSH login credentials. You will escalate privileges by exploiting a misconfigured SUID binary to gain root access.",
+    "machineLink": "https://portal.offsec.com/machine/moneybox-42547/overview/details",
+    "topics": [
+      "SSH",
+      "Web enumeration",
+      "SUID abuse"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/Moneybox.md"
+  },
+  "onsystemshelldredd": {
+    "name": "OnSystemShellDredd",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "This lab challenges you to exploit an exposed FTP service to uncover a hidden SSH private key, granting initial access to the system. From there, privilege escalation is achieved by leveraging a misconfigured SUID binary, cpulimit, to execute arbitrary commands as root. Understanding SUID abuses and service enumeration techniques is key to completing this challenge. Ideal for penetration testers, red teamers, and security analysts seeking experience in FTP enumeration, SSH exploitation, and SUID privilege escalation.",
+    "machineLink": "https://portal.offsec.com/machine/onsystemshelldredd-594/overview/details",
+    "topics": [
+      "FTP",
+      "SSH",
+      "SUID abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/OnSystemShellDredd.md"
+  },
+  "photographer": {
+    "name": "Photographer",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab challenges you to exploit an authenticated file upload vulnerability in Koken CMS v0.22.24, leading to remote code execution. The CMS credentials are retrieved from a publicly accessible Samba share. Privilege escalation is achieved via SUID misconfiguration on the /usr/bin/php7.2 binary.",
+    "machineLink": "https://portal.offsec.com/machine/photographer-364/overview/details",
+    "topics": [
+      "SMB",
+      "CMS exploitation",
+      "File upload",
+      "Remote code execution",
+      "SUID abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/Photographer.md"
+  },
+  "potato": {
+    "name": "Potato",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/potato-445/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/Potato.md"
+  },
+  "sams": {
+    "name": "Sams",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Very Hard",
+    "os": "Windows",
+    "description": "In this lab, you will exploit an authenticated remote code execution vulnerability in SCHLIX CMS 2.2.6-6 to gain initial access to the lab. You will then escalate privileges using the HiveNightmare vulnerability to retrieve sensitive registry hive files and achieve SYSTEM access.",
+    "machineLink": "",
+    "topics": [
+      "CMS exploitation",
+      "Remote code execution"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/Sams.md"
+  },
+  "sar": {
+    "name": "Sar",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "This lab demonstrates how to exploit a remote code execution (RCE) vulnerability in a vulnerable version of sar2html. By discovering the application via the robots.txt file and leveraging the RCE, you gain an initial shell. Privilege escalation is achieved by exploiting a cronjob misconfiguration that allows overwriting a custom .sh script executed as root. The exercise focuses on RCE, cronjob abuse, and obtaining root access through writable scripts.",
+    "machineLink": "https://portal.offsec.com/machine/sar-124/overview/details",
+    "topics": [
+      "Remote code execution",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/Sar.md"
+  },
+  "solstice": {
+    "name": "Solstice",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Hard",
+    "os": "Linux",
+    "description": "In this lab, attackers combine a Local File Inclusion (LFI) vulnerability with a log poisoning attack to gain remote code execution. By leveraging world-writable file permissions on a PHP script executed by a root-level process, they escalate privileges to obtain a root shell. This scenario highlights the dangers of misconfigured web servers and file permissions.",
+    "machineLink": "https://portal.offsec.com/machine/solstice-319/overview/details",
+    "topics": [
+      "LFI",
+      "Remote code execution"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/Solstice.md"
+  },
+  "sunsetdecoy": {
+    "name": "SunsetDecoy",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Hard",
+    "os": "Linux",
+    "description": "In this lab, the target is exploited through a leaked backup of /etc/shadow, which is cracked to obtain user credentials. Privilege escalation is achieved by exploiting a known local vulnerability in Chkrootkit v0.49 that allows arbitrary command execution as root.",
+    "machineLink": "https://portal.offsec.com/machine/sunsetdecoy-419/overview/details",
+    "topics": [
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/SunsetDecoy.md"
+  },
+  "sunsetnoontide": {
+    "name": "SunsetNoontide",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "This lab focuses on exploiting a remote code execution (RCE) vulnerability in the Unreal IRC server v3.2.8.1 to gain a foothold on the system. Privilege escalation is achieved using a weak root password, highlighting the importance of strong password management. It is recommended to run this machine in Virtualbox.",
+    "machineLink": "https://portal.offsec.com/machine/sunsetnoontide-547/overview/details",
+    "topics": [
+      "Remote code execution",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/SunsetNoontide.md"
+  },
+  "vegeta1": {
+    "name": "Vegeta1",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "In this lab, you will uncover SSH credentials encoded in Morse code hidden inside an audio file. Privilege escalation is achieved by exploiting writable file permissions on /etc/passwd, allowing the creation of a root-equivalent user.",
+    "machineLink": "https://portal.offsec.com/machine/vegeta1-314/overview/details",
+    "topics": [
+      "SSH",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/Vegeta1.md"
+  },
+  "wpwn": {
+    "name": "Wpwn",
+    "type": "PG Play",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "This lab challenges you to exploit a remote code execution vulnerability in the social-warfare WordPress plugin version 3.5.2 to gain initial access. Privilege escalation is achieved through user password reuse and open sudo permissions.",
+    "machineLink": "https://portal.offsec.com/machine/wpwn-542/overview/details",
+    "topics": [
+      "WordPress",
+      "Password reuse",
+      "Remote code execution",
+      "sudo abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Fundamental/Wpwn.md"
+  },
+  "election1": {
+    "name": "Election1",
+    "type": "PG Play",
+    "officialDifficulty": "Intermediate",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/election1-39653/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Intermediate/Election1.md"
+  },
+  "sosimple": {
+    "name": "SoSimple",
+    "type": "PG Play",
+    "officialDifficulty": "Intermediate",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/sosimple-389/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Play/Intermediate/SoSimple.md"
+  },
+  "nagoya": {
+    "name": "Nagoya",
+    "type": "PG Practice",
+    "officialDifficulty": "Advanced",
+    "rating": "Very Hard",
+    "os": "Windows",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/nagoya-50426/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Advanced/Nagoya.md"
+  },
+  "vault": {
+    "name": "Vault",
+    "type": "PG Practice",
+    "officialDifficulty": "Advanced",
+    "rating": "Hard",
+    "os": "Windows",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/vault-33015/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Advanced/Vault.md"
+  },
+  "algernon": {
+    "name": "Algernon",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Windows",
+    "description": "This lab demonstrates exploiting a remote code execution vulnerability in SmarterMail build 6985 to gain SYSTEM-level access on a Windows server. Learners will identify the application version, leverage an RCE exploit, and use a reverse shell payload to compromise the target. This lab emphasizes web application exploitation and highlights the risks of unpatched software.",
+    "machineLink": "https://portal.offsec.com/machine/algernon-239/overview/details",
+    "topics": [
+      "Remote code execution",
+      "Reverse shell"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Algernon.md"
+  },
+  "astronaut": {
+    "name": "Astronaut",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting an unauthenticated arbitrary YAML write/update vulnerability in Grav CMS to achieve Remote Code Execution (RCE). Learners escalate privileges by leveraging a SUID-enabled php7.4 binary, which allows command execution as root. This lab highlights misconfigured CMS systems, RCE exploitation via YAML manipulation, and SUID abuse for privilege escalation.",
+    "machineLink": "https://portal.offsec.com/machine/astronaut-49479/overview/details",
+    "topics": [
+      "Grav CMS",
+      "CMS exploitation",
+      "Remote code execution",
+      "SUID abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Astronaut.md"
+  },
+  "bratarina": {
+    "name": "Bratarina",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab challenges learners to exploit OpenSMTPD version 6.6.2 through a remote code execution vulnerability (CVE-2020-7247). Learners will uncover and exploit the flaw to gain remote access and achieve a reverse shell on the target machine, highlighting critical concepts of SMTP service exploitation and post-exploitation techniques.",
+    "machineLink": "https://portal.offsec.com/machine/bratarina-159/overview/details",
+    "topics": [
+      "CVE-2020-7247",
+      "Remote code execution",
+      "Reverse shell"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Bratarina.md"
+  },
+  "clamav": {
+    "name": "ClamAV",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates the exploitation of a remote code execution vulnerability in Sendmail configured with clamav-milter in black-hole mode. Learners will use a public exploit to open a bind shell on the target server, granting root access. This exercise focuses on service enumeration, exploitation of vulnerable configurations, and post-exploitation techniques.",
+    "machineLink": "https://portal.offsec.com/machine/clamav-179/overview/details",
+    "topics": [
+      "Remote code execution"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/ClamAV.md"
+  },
+  "codo": {
+    "name": "Codo",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting a Remote Code Execution (RCE) vulnerability in Codoforum (CVE-2022-31854) by uploading a malicious PHP shell through the \"Upload Logo\" feature in the admin panel. The vulnerability allows an attacker to execute arbitrary commands as the www-data user. The lab highlights web application exploitation, file upload vulnerabilities, and initial foothold techniques.",
+    "machineLink": "https://portal.offsec.com/machine/codo-50406/overview/details",
+    "topics": [
+      "CVE-2022-31854",
+      "File upload",
+      "Remote code execution"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Codo.md"
+  },
+  "compromised": {
+    "name": "Compromised",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Very Hard",
+    "os": "Windows",
+    "description": "This lab demonstrates exploiting an SMB share to discover credentials encoded within PowerShell scripts. Learners will decode the credentials, gain access to the target system via WinRM, and escalate privileges to Administrator by deobfuscating and executing PowerShell commands to retrieve a hidden password. The lab emphasizes SMB enumeration, PowerShell analysis, and credential exploitation.",
+    "machineLink": "https://portal.offsec.com/machine/compromised-17336/overview/details",
+    "topics": [
+      "SMB",
+      "WinRM"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Compromised.md"
+  },
+  "cve202346818": {
+    "name": "CVE-2023-46818",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "This lab focuses on exploiting a vulnerability in ISPConfig version 3.2.10p1, leveraging CVE-2023-46818, which allows PHP code injection via the language file editor. Participants will perform reconnaissance, identify vulnerabilities, and execute a proof-of-concept (PoC) exploit to achieve Remote Code Execution (RCE).",
+    "machineLink": "https://portal.offsec.com/machine/cve-2023-46818-185272/overview/details",
+    "topics": [
+      "CVE-2023-46818",
+      "Remote code execution"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/CVE-2023-46818.md"
+  },
+  "detection": {
+    "name": "Detection",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "This lab focuses on exploiting CVE-2024-32651, a Server-Side Template Injection (SSTI) vulnerability in Changedetection.io v0.45.1. By leveraging Jinja2's template engine, attackers can execute arbitrary commands, leading to Remote Code Execution (RCE) and a full server compromise.",
+    "machineLink": "https://portal.offsec.com/machine/detection-184328/overview/details",
+    "topics": [
+      "CVE-2024-32651",
+      "SSTI",
+      "Remote code execution"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Detection.md"
+  },
+  "exfiltrated": {
+    "name": "Exfiltrated",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting an authenticated file upload bypass vulnerability in Subrion CMS 4.2.1 to achieve remote code execution. Learners will escalate privileges by leveraging a root cron job that executes ExifTool against uploaded images, exploiting a vulnerability (CVE-2021-22204) in the DjVu file format. The lab emphasizes web application exploitation, cron job abuse, and privilege escalation through malicious file uploads.",
+    "machineLink": "https://portal.offsec.com/machine/exfiltrated-17398/overview/details",
+    "topics": [
+      "CVE-2021-22204",
+      "CMS exploitation",
+      "File upload",
+      "Remote code execution",
+      "Cron abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Exfiltrated.md"
+  },
+  "exghost": {
+    "name": "Exghost",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Hard",
+    "os": "Linux",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/exghost-37039/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Exghost.md"
+  },
+  "fanatastic": {
+    "name": "Fanatastic",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Hard",
+    "os": "Linux",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/fanatastic-37029/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Fanatastic.md"
+  },
+  "flimsy": {
+    "name": "Flimsy",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting a Remote Code Execution (RCE) vulnerability in Apache APISIX 2.8 (CVE-2022-24112) to bypass IP restrictions and achieve a reverse shell as the franklin user. Privilege escalation is performed by leveraging a writable apt configuration directory to inject a reverse shell payload into the cron-executed apt-get update command. This lab emphasizes API exploitation, cronjob abuse, and misconfigured package management for root access.",
+    "machineLink": "https://portal.offsec.com/machine/flimsy-40299/overview/details",
+    "topics": [
+      "CVE-2022-24112",
+      "Remote code execution",
+      "Reverse shell",
+      "Cron abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Flimsy.md"
+  },
+  "hawat": {
+    "name": "Hawat",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Very Hard",
+    "os": "Linux",
+    "description": "This lab demonstrates leveraging an SQL injection vulnerability in a Java Spring application to gain remote code execution. Learners will write a web shell to the server’s web root using a UNION SELECT-based SQL injection. The lab culminates in achieving a reverse shell as root by transferring a crafted payload, highlighting SQL injection exploitation, web shell deployment, and privilege escalation techniques.",
+    "machineLink": "https://portal.offsec.com/machine/hawat-15710/overview/details",
+    "topics": [
+      "SQL injection",
+      "Remote code execution",
+      "Reverse shell",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Hawat.md"
+  },
+  "hub": {
+    "name": "Hub",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting a Remote Code Execution (RCE) vulnerability in FuguHub 8.1 (CVE-2023-24078) through the file upload feature. By crafting and uploading a malicious .lsp file, learners execute arbitrary system commands and gain a reverse shell. This lab highlights file upload abuse, Lua scripting for exploitation, and achieving initial access on the target system.",
+    "machineLink": "https://portal.offsec.com/machine/hub-50416/overview/details",
+    "topics": [
+      "CVE-2023-24078",
+      "File upload",
+      "Remote code execution",
+      "Reverse shell"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Hub.md"
+  },
+  "internal": {
+    "name": "Internal",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Windows",
+    "description": "This lab allows Learners to exploit the SMBv2 negotiation vulnerability (CVE-2009-3103) on a Windows Server 2008 system. Learners will leverage the Metasploit framework to execute this vulnerability, bypassing authentication to obtain a SYSTEM-level shell. This challenge highlights the importance of patching legacy systems and the risks associated with unpatched SMB services.",
+    "machineLink": "https://portal.offsec.com/machine/internal-169/overview/details",
+    "topics": [
+      "CVE-2009-3103",
+      "SMB"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Internal.md"
+  },
+  "kevin": {
+    "name": "Kevin",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Windows",
+    "description": "This lab focuses on exploiting a buffer overflow vulnerability in HP Power Manager v4.2 Build 7 to achieve remote code execution. Learners will use both a Python-based exploit and a Metasploit module to gain SYSTEM-level access on a Windows 7 machine. The exercise highlights buffer overflow exploitation and the risks of using default credentials.",
+    "machineLink": "https://portal.offsec.com/machine/kevin-189/overview/details",
+    "topics": [
+      "Default credentials",
+      "Remote code execution"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Kevin.md"
+  },
+  "levram": {
+    "name": "Levram",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Easy",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting an authenticated Remote Code Execution (RCE) vulnerability in Gerapy v0.9.7 (CVE-2021-32849) to gain a foothold as the app user. Privilege escalation is achieved using two methods: leveraging Python capabilities to gain root access and exploiting misconfigured systemd unit files containing plaintext root credentials. This lab highlights authenticated RCE exploitation, binary capabilities abuse, and service misconfiguration for privilege escalation.",
+    "machineLink": "https://portal.offsec.com/machine/levram-50411/overview/details",
+    "topics": [
+      "CVE-2021-32849",
+      "Remote code execution",
+      "Linux capabilities",
+      "Service abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Levram.md"
+  },
+  "mice": {
+    "name": "Mice",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Hard",
+    "os": "Windows",
+    "description": "This lab demonstrates exploiting RemoteMouse 3.008 to achieve remote code execution via a modified exploit that delivers a reverse shell. Learners will escalate privileges by extracting and decoding credentials from FileZilla's configuration files, gaining RDP access as a user. Finally, they will exploit the RemoteMouse application's admin privileges to spawn a Command Prompt as Administrator. This lab emphasizes RCE, credential exploitation, and leveraging application misconfigurations for privilege escalation.",
+    "machineLink": "",
+    "topics": [
+      "RDP",
+      "Remote code execution",
+      "Reverse shell",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Mice.md"
+  },
+  "monster": {
+    "name": "Monster",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Very Hard",
+    "os": "Windows",
+    "description": "This lab demonstrates leveraging a weak password to access Monstra CMS, extracting password hashes from its backup system, and cracking them to gain RDP access. Privilege escalation is achieved by exploiting a writable xampp-control.ini file to inject a reverse shell payload, triggered upon interaction with the XAMPP Control Panel by an administrator. This lab emphasizes web application exploitation, credential cracking, and local privilege escalation through misconfigured services.",
+    "machineLink": "https://portal.offsec.com/machine/monster-37024/overview/details",
+    "topics": [
+      "RDP",
+      "CMS exploitation",
+      "Reverse shell",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Monster.md"
+  },
+  "muddy": {
+    "name": "Muddy",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Hard",
+    "os": "Linux",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/muddy-17383/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Muddy.md"
+  },
+  "pebbles": {
+    "name": "Pebbles",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Hard",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting a SQL injection vulnerability in the ZoneMinder web application to gain database access. Learners will leverage misconfigured database privileges and use a User Defined Function (UDF) to execute operating system commands as root. The lab culminates in deploying a reverse shell, achieving complete control of the target system.",
+    "machineLink": "https://portal.offsec.com/machine/pebbles-304/overview/details",
+    "topics": [
+      "SQL injection",
+      "Reverse shell"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Pebbles.md"
+  },
+  "robust": {
+    "name": "Robust",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Hard",
+    "os": "Windows",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/robust-38783/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Robust.md"
+  },
+  "rubydome": {
+    "name": "RubyDome",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting a Remote Code Execution (RCE) vulnerability in the PDFKit gem (CVE-2022-25765) used in a RubyDome HTML-to-PDF conversion service. Privilege escalation is achieved by leveraging a sudo misconfiguration that allows the andrew user to execute a Ruby script (app.rb) with root privileges. By injecting a malicious payload into the script, learners gain a root shell. The lab highlights command injection, sudo privilege abuse, and RCE chaining for full system compromise.",
+    "machineLink": "https://portal.offsec.com/machine/rubydome-50401/overview/details",
+    "topics": [
+      "CVE-2022-25765",
+      "Command injection",
+      "Remote code execution",
+      "sudo abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/RubyDome.md"
+  },
+  "squid": {
+    "name": "Squid",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Hard",
+    "os": "Windows",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/squid-38173/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Squid.md"
+  },
+  "twiggy": {
+    "name": "Twiggy",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting a pre-auth remote code execution vulnerability in SaltStack Master (CVE-2020-11651). Learners will leverage the SaltStack API to execute arbitrary commands, resulting in a root shell on the target. This lab highlights the risks of unpatched critical vulnerabilities in infrastructure management tools.",
+    "machineLink": "https://portal.offsec.com/machine/twiggy-244/overview/details",
+    "topics": [
+      "CVE-2020-11651",
+      "Remote code execution"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Twiggy.md"
+  },
+  "wombo": {
+    "name": "Wombo",
+    "type": "PG Practice",
+    "officialDifficulty": "Fundamental",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting a misconfigured Redis key-value store (version 5.0.9) to gain root-level access. Learners will use a rogue Redis server technique to execute commands on the target system, highlighting the risks of improper service configuration and exposed database ports.",
+    "machineLink": "https://portal.offsec.com/machine/wombo-219/overview/details",
+    "topics": [
+      "Redis"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Fundamental/Wombo.md"
+  },
+  "bullybox": {
+    "name": "bullyBox",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting a git directory exposure to retrieve sensitive configuration files, including database credentials. Using these credentials, learners log into the BoxBilling admin panel and exploit an authenticated RCE vulnerability (CVE-2022-XXXX). Privilege escalation is achieved as the compromised user yuki is part of the sudo group, enabling direct root access. This lab highlights misconfigured git repositories, web exploitation, and privilege escalation via sudo permissions.",
+    "machineLink": "https://portal.offsec.com/machine/bullybox-52203/overview/details",
+    "topics": [
+      "Remote code execution",
+      "sudo abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/bullyBox.md"
+  },
+  "cockpit": {
+    "name": "Cockpit",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting a SQL Injection (SQLi) vulnerability in a login page to extract credentials and gain access via SSH. Privilege escalation is achieved by abusing a wildcard bug in a custom SUID binary (AuthChecker), allowing learners to manipulate the cp command to preserve permissions and create a root-owned SUID binary. This lab emphasizes SQLi exploitation, binary analysis, and wildcard-based privilege escalation for root access.",
+    "machineLink": "https://portal.offsec.com/machine/cockpit-49474/overview/details",
+    "topics": [
+      "SSH",
+      "SQL injection",
+      "SUID abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/Cockpit.md"
+  },
+  "dvr4": {
+    "name": "DVR4",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Hard",
+    "os": "Windows",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/dvr4-36048/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/DVR4.md"
+  },
+  "extplorer": {
+    "name": "Extplorer",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting a file upload vulnerability in eXtplorer to gain a foothold on the system by uploading a PHP web shell. Privilege escalation is performed by abusing the target user’s membership in the disk group, allowing unrestricted access to sensitive system files such as /etc/passwd and /etc/shadow. Learners will crack the root password hash and gain full root access. This lab highlights file upload exploitation, sensitive file abuse, and password cracking for privilege escalation.",
+    "machineLink": "https://portal.offsec.com/machine/extplorer-49489/overview/details",
+    "topics": [
+      "File upload",
+      "Credential brute forcing",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/Extplorer.md"
+  },
+  "mzeeav": {
+    "name": "MZEEAV",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/mzeeav-150716/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/MZEEAV.md"
+  },
+  "pc": {
+    "name": "pc",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting a Remote Code Execution (RCE) vulnerability in rpc.py (CVE-2022-35411), an ASGI-based RPC framework, to achieve initial access. Privilege escalation is achieved by leveraging the RCE to set the SUID bit on /bin/bash, enabling root access. This lab highlights RPC exploitation, serialized payload crafting using pickle, and SUID abuse for privilege escalation.",
+    "machineLink": "https://portal.offsec.com/machine/pc-52193/overview/details",
+    "topics": [
+      "CVE-2022-35411",
+      "Remote code execution",
+      "SUID abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/pc.md"
+  },
+  "plum": {
+    "name": "plum",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting a Remote Code Execution (RCE) vulnerability in PluXml v5.8.7 (CVE-2022-25018) by injecting a malicious PHP payload into a static page. Privilege escalation is achieved by discovering root credentials in the mail directory, enabling direct root access. This lab highlights weak web protections, file upload vulnerabilities, and privilege escalation through credential disclosure.",
+    "machineLink": "https://portal.offsec.com/machine/plum-52208/overview/details",
+    "topics": [
+      "CVE-2022-25018",
+      "File upload",
+      "Remote code execution",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/plum.md"
+  },
+  "resourced": {
+    "name": "Resourced",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Very Hard",
+    "os": "Windows",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/resourced-36043/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/Resourced.md"
+  },
+  "shenzi": {
+    "name": "Shenzi",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Hard",
+    "os": "Windows",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/shenzi-284/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/Shenzi.md"
+  },
+  "slort": {
+    "name": "Slort",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Intermediate",
+    "os": "Windows",
+    "description": "In this lab, you will exploit a remote file inclusion vulnerability in a web application. You will then escalate privileges by leveraging misconfigured permissions on an executable that operates under the system job scheduler. This exercise enhances your skills in vulnerability exploitation and privilege escalation techniques.",
+    "machineLink": "https://portal.offsec.com/machine/slort-269/overview/details",
+    "topics": [
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/Slort.md"
+  },
+  "sorcerer": {
+    "name": "Sorcerer",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates exploiting an SCP wrapper script to gain a reverse shell on the target system. Learners will escalate privileges by leveraging a misconfigured SUID binary (start-stop-daemon) to achieve root access. This lab emphasizes exploiting SSH configurations, modifying scripts for persistence, and utilizing SUID binaries for privilege escalation.",
+    "machineLink": "https://portal.offsec.com/machine/sorcerer-472/overview/details",
+    "topics": [
+      "SSH",
+      "Reverse shell",
+      "SUID abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/Sorcerer.md"
+  },
+  "vanity": {
+    "name": "Vanity",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Hard",
+    "os": "Linux",
+    "description": "",
+    "machineLink": "https://portal.offsec.com/machine/vanity-42542/overview/details",
+    "topics": [],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/Vanity.md"
+  },
+  "walla": {
+    "name": "Walla",
+    "type": "PG Practice",
+    "officialDifficulty": "Intermediate",
+    "rating": "Intermediate",
+    "os": "Linux",
+    "description": "This lab demonstrates leveraging default credentials in a RaspAP web application to gain remote code execution through its web console. Learners will escalate privileges by exploiting Python module import order to execute a malicious payload as root through a script allowed by sudo. This lab emphasizes web application misconfigurations and creative privilege escalation techniques in Python.",
+    "machineLink": "https://portal.offsec.com/machine/walla-619/overview/details",
+    "topics": [
+      "Default credentials",
+      "Remote code execution",
+      "sudo abuse",
+      "Privilege escalation"
+    ],
+    "writeupUrl": "https://github.com/Cajac/ProvingGrounds-Writeups/blob/main/PG_Practice/Intermediate/Walla.md"
+  },
+  "badcorp": {
+    "name": "BadCorp",
+    "rating": "Very Hard",
+    "ratingSource": "https://systemweakness.com/proving-grounds-badcorp-walkthrough-54c393758380"
+  },
+  "blackgate": {
+    "name": "Blackgate",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@SilentExploit"
+  },
+  "craft2": {
+    "name": "Craft2",
+    "rating": "Very Hard",
+    "ratingSource": "https://medium.com/@Dpsypher"
+  },
+  "dc4": {
+    "name": "DC-4",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@Inching-Towards-Intelligence/pg-play-dc-4-63-100-76cbfa8be464"
+  },
+  "driftingblue6": {
+    "name": "DriftingBlue6",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@Inching-Towards-Intelligence/pg-play-driftingblues6-72-100-62c6df948537"
+  },
+  "evilboxone": {
+    "name": "EvilBox-One",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@Inching-Towards-Intelligence/pg-play-evilbox-one-89-100-cb8f495528db"
+  },
+  "five862": {
+    "name": "Five86.2",
+    "rating": "Hard",
+    "ratingSource": "https://medium.com/@SilentExploit"
+  },
+  "hanatraj": {
+    "name": "Ha-natraj",
+    "rating": "Hard",
+    "ratingSource": "https://medium.com/@inotp/offsec-pg-ha-natraj-walkthrough-6359fd406ed1"
+  },
+  "image": {
+    "name": "Image",
+    "rating": "Intermediate",
+    "ratingSource": "https://meetcyber.net/offsec-pg-pratice-image-walkthrough-by-tobi-e08de6108789"
+  },
+  "inclusiveness": {
+    "name": "Inclusiveness",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@inotp/offsec-pg-inclusiveness-walkthrough-073e0e30cc45"
+  },
+  "katana": {
+    "name": "Katana",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@Inching-Towards-Intelligence/pg-play-katana-54-100-17b541ec1b5e"
+  },
+  "lampiao": {
+    "name": "Lampiao",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@Inching-Towards-Intelligence/pg-play-lampiao-99-100-e1e2cc2e173d"
+  },
+  "lazysysadmin": {
+    "name": "LazySysAdmin",
+    "rating": "Easy",
+    "ratingSource": "https://medium.com/@SilentExploit/lazysysadmin-proving-grounds-oscp-preparation-0f409f174386"
+  },
+  "monitoring": {
+    "name": "Monitoring",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@Inching-Towards-Intelligence/pg-play-monitoring-30202e3f208e"
+  },
+  "noname": {
+    "name": "NoName",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@Inching-Towards-Intelligence/pg-play-noname-e9504220ae31"
+  },
+  "outdated": {
+    "name": "Outdated",
+    "rating": "Hard",
+    "ratingSource": "https://medium.com/@Makoyi/proving-grounds-practice-outdated-b940a1680532"
+  },
+  "pyexp": {
+    "name": "PyExp",
+    "rating": "Intermediate",
+    "ratingSource": "https://plantplants213607121.wordpress.com/2021/11/15/offsec-proving-grounds-play-write-up-pyexp/"
+  },
+  "seppuku": {
+    "name": "Seppuku",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@danielndias/seppuku-7a727e28c14c"
+  },
+  "shakabrah": {
+    "name": "Shakabrah",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@Inching-Towards-Intelligence/pg-play-shakabrah-57-100-5c377da592"
+  },
+  "sumo": {
+    "name": "Sumo",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@Inching-Towards-Intelligence/pg-play-sumo-81-100-7de98134702"
+  },
+  "sunsetmidnight": {
+    "name": "SunsetMidnight",
+    "rating": "Intermediate",
+    "ratingSource": "https://medium.com/@Inching-Towards-Intelligence/pg-play-sunsetmidnight-84-100-bc230e87baa2"
+  },
+  "tre": {
+    "name": "Tre",
+    "rating": "Hard",
+    "ratingSource": "https://medium.com/@Inching-Towards-Intelligence/pg-play-tre-92-100-9b73ef8d0918"
+  },
+  "geisha": {
+    "name": "Geisha",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/geisha-339/overview/details"
+  },
+  "law": {
+    "name": "law",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/law-52188/overview/details"
+  },
+  "assignment": {
+    "name": "Assignment",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/assignment-40962/overview/details"
+  },
+  "bossplayersctf": {
+    "name": "BossPlayersCTF",
+    "rating": "Easy",
+    "ratingSource": "https://portal.offsec.com/machine/bossplayersctf-74/overview/details"
+  },
+  "covfefe": {
+    "name": "Covfefe",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/covfefe-104/overview/details"
+  },
+  "fowsniff": {
+    "name": "Fowsniff",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/fowsniff-89/overview/details"
+  },
+  "fractal": {
+    "name": "Fractal",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/fractal-42557/overview/details"
+  },
+  "jisctf": {
+    "name": "JISCTF",
+    "rating": "Easy",
+    "ratingSource": "https://portal.offsec.com/machine/jisctf-49/overview/details"
+  },
+  "planetexpress": {
+    "name": "PlanetExpress",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/planetexpress-39628/overview/details"
+  },
+  "pwnlab": {
+    "name": "PwnLab",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/pwnlab-29/overview/details"
+  },
+  "pyloader": {
+    "name": "PyLoader",
+    "rating": "Easy",
+    "ratingSource": "https://portal.offsec.com/machine/pyloader-52198/overview/details"
+  },
+  "sunsettwilight": {
+    "name": "SunsetTwilight",
+    "rating": "Easy",
+    "ratingSource": "https://portal.offsec.com/machine/sunsettwilight-404/overview/details"
+  },
+  "btrsys21": {
+    "name": "BTRSys2.1",
+    "rating": "Easy",
+    "ratingSource": "https://portal.offsec.com/machine/btrsys21-114/overview/details"
+  },
+  "dc9": {
+    "name": "DC-9",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/dc-9-39643/overview/details"
+  },
+  "deception": {
+    "name": "Deception",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/deception-119/overview/details"
+  },
+  "funbox": {
+    "name": "Funbox",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/funbox-359/overview/details"
+  },
+  "icmp": {
+    "name": "ICMP",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/icmp-40272/overview/details"
+  },
+  "mycmsms": {
+    "name": "My-CMSMS",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/my-cmsms-324/overview/details"
+  },
+  "pwned1": {
+    "name": "Pwned1",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/pwned1-414/overview/details"
+  },
+  "born2root": {
+    "name": "Born2Root",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/born2root-99/overview/details"
+  },
+  "bottleneck": {
+    "name": "Bottleneck",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/bottleneck-64/overview/details"
+  },
+  "dawn2": {
+    "name": "Dawn2",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/dawn2-134/overview/details"
+  },
+  "dawn3": {
+    "name": "Dawn3",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/dawn3-139/overview/details"
+  },
+  "hawordy": {
+    "name": "HAWordy",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/hawordy-59/overview/details"
+  },
+  "butch": {
+    "name": "butch",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/butch-299/overview/details"
+  },
+  "reconstruction": {
+    "name": "Reconstruction",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/reconstruction-492/overview/details"
+  },
+  "splodge": {
+    "name": "Splodge",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/splodge-552/overview/details"
+  },
+  "uc404": {
+    "name": "UC404",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/uc404-482/overview/details"
+  },
+  "banzai": {
+    "name": "Banzai",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/banzai-289/overview/details"
+  },
+  "boolean": {
+    "name": "Boolean",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/boolean-42552/overview/details"
+  },
+  "breakout": {
+    "name": "Breakout",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/breakout-37034/overview/details"
+  },
+  "brokengallery": {
+    "name": "BrokenGallery",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/brokengallery-54/overview/details"
+  },
+  "charlotte": {
+    "name": "Charlotte",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/charlotte-37044/overview/details"
+  },
+  "assertion101": {
+    "name": "Assertion101",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/assertion101-409/overview/details"
+  },
+  "cassios": {
+    "name": "Cassios",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/cassios-537/overview/details"
+  },
+  "catto": {
+    "name": "Catto",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/catto-649/overview/details"
+  },
+  "wheels": {
+    "name": "Wheels",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/wheels-38793/overview/details"
+  },
+  "chatty": {
+    "name": "Chatty",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/chatty-27666/overview/details"
+  },
+  "cobweb": {
+    "name": "Cobweb",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/cobweb-17388/overview/details"
+  },
+  "dc5": {
+    "name": "DC5",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/dc5-44/overview/details"
+  },
+  "depreciated": {
+    "name": "Depreciated",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/depreciated-34626/overview/details"
+  },
+  "depthb2r": {
+    "name": "DepthB2R",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/depthb2r-69/overview/details"
+  },
+  "dibble": {
+    "name": "Dibble",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/dibble-477/overview/details"
+  },
+  "educated": {
+    "name": "Educated",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/educated-49484/overview/details"
+  },
+  "erp": {
+    "name": "ERP",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/erp-42226/overview/details"
+  },
+  "fail": {
+    "name": "Fail",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/fail-569/overview/details"
+  },
+  "flasky": {
+    "name": "Flasky",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/flasky-659/overview/details"
+  },
+  "forward": {
+    "name": "Forward",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/forward-17373/overview/details"
+  },
+  "g00g": {
+    "name": "G00g",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/g00g-9549/overview/details"
+  },
+  "hallucination": {
+    "name": "Hallucination",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/hallucination-40228/overview/details"
+  },
+  "illusion": {
+    "name": "Illusion",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/illusion-38798/overview/details"
+  },
+  "keyvault": {
+    "name": "KeyVault",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/keyvault-39633/overview/details"
+  },
+  "kyoto": {
+    "name": "Kyoto",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/kyoto-52223/overview/details"
+  },
+  "lunar": {
+    "name": "Lunar",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/lunar-40223/overview/details"
+  },
+  "malbec": {
+    "name": "Malbec",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/malbec-584/overview/details"
+  },
+  "maria": {
+    "name": "Maria",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/maria-27697/overview/details"
+  },
+  "marshalled": {
+    "name": "Marshalled",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/marshalled-43696/overview/details"
+  },
+  "matrimony": {
+    "name": "Matrimony",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/matrimony-38183/overview/details"
+  },
+  "nappa": {
+    "name": "Nappa",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/nappa-507/overview/details"
+  },
+  "nullbyte": {
+    "name": "NullByte",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/nullbyte-84/overview/details"
+  },
+  "press": {
+    "name": "Press",
+    "rating": "Easy",
+    "ratingSource": "https://portal.offsec.com/machine/press-52213/overview/details"
+  },
+  "rpc1": {
+    "name": "RPC1",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/rpc1-43686/overview/details"
+  },
+  "scarecrow11": {
+    "name": "Scarecrow1.1",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/scarecrow1-1-24/overview/details"
+  },
+  "scarlet": {
+    "name": "Scarlet",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/scarlet-40952/overview/details"
+  },
+  "shiftdel": {
+    "name": "Shiftdel",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/shiftdel-34362/overview/details"
+  },
+  "sona": {
+    "name": "Sona",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/sona-17368/overview/details"
+  },
+  "source": {
+    "name": "Source",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/source-42973/overview/details"
+  },
+  "spaghetti": {
+    "name": "Spaghetti",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/spaghetti-17378/overview/details"
+  },
+  "surf": {
+    "name": "Surf",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/surf-29929/overview/details"
+  },
+  "symbolic": {
+    "name": "Symbolic",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/symbolic-38080/overview/details"
+  },
+  "usv2017": {
+    "name": "USV2017",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/usv2017-79/overview/details"
+  },
+  "voip": {
+    "name": "VoIP",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/voip-17331/overview/details"
+  },
+  "y0usef": {
+    "name": "Y0usef",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/y0usef-644/overview/details"
+  },
+  "zino": {
+    "name": "Zino",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/zino-234/overview/details"
+  },
+  "djinn3": {
+    "name": "Djinn3",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/djinn3-435/overview/details"
+  },
+  "glasgowsmile": {
+    "name": "GlasgowSmile",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/glasgowsmile-374/overview/details"
+  },
+  "insanityhosting": {
+    "name": "InsanityHosting",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/insanityhosting-559/overview/details"
+  },
+  "escape": {
+    "name": "Escape",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/escape-502/overview/details"
+  },
+  "megavolt": {
+    "name": "Megavolt",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/megavolt-512/overview/details"
+  },
+  "phobos": {
+    "name": "Phobos",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/phobos-599/overview/details"
+  },
+  "shifty": {
+    "name": "Shifty",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/shifty-254/overview/details"
+  },
+  "bunyip": {
+    "name": "Bunyip",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/bunyip-15787/overview/details"
+  },
+  "cookiecutter": {
+    "name": "CookieCutter",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/cookiecutter-487/overview/details"
+  },
+  "deployer": {
+    "name": "Deployer",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/deployer-17393/overview/details"
+  },
+  "develop": {
+    "name": "Develop",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/develop-634/overview/details"
+  },
+  "emporium": {
+    "name": "Emporium",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/emporium-40957/overview/details"
+  },
+  "flower": {
+    "name": "Flower",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/flower-40213/overview/details"
+  },
+  "gitroot": {
+    "name": "Gitroot",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/gitroot-379/overview/details"
+  },
+  "glider": {
+    "name": "Glider",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/glider-40972/overview/details"
+  },
+  "heist": {
+    "name": "Heist",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/heist-27692/overview/details"
+  },
+  "injecto": {
+    "name": "Injecto",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/injecto-33405/overview/details"
+  },
+  "osaka": {
+    "name": "Osaka",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/osaka-50421/overview/details"
+  },
+  "powergrid": {
+    "name": "Powergrid",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/powergrid-334/overview/details"
+  },
+  "sirol": {
+    "name": "Sirol",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/sirol-279/overview/details"
+  },
+  "synapse": {
+    "name": "Synapse",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/synapse-15775/overview/details"
+  },
+  "ted": {
+    "name": "Ted",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/ted-39/overview/details"
+  },
+  "thor": {
+    "name": "Thor",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/thor-39638/overview/details"
+  },
+  "tico": {
+    "name": "Tico",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/tico-7963/overview/details"
+  },
+  "upsploit": {
+    "name": "Upsploit",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/upsploit-43701/overview/details"
+  },
+  "vector": {
+    "name": "Vector",
+    "rating": "Very Hard",
+    "ratingSource": "https://portal.offsec.com/machine/vector-564/overview/details"
+  },
+  "filebrowser": {
+    "name": "Filebrowser",
+    "rating": "Easy",
+    "ratingSource": "https://portal.offsec.com/machine/filebrowser-213910/overview/details"
+  },
+  "passport": {
+    "name": "Passport",
+    "rating": "Intermediate",
+    "ratingSource": "https://portal.offsec.com/machine/passport-187346/overview/details"
+  },
+  "workaholic": {
+    "name": "Workaholic",
+    "rating": "Hard",
+    "ratingSource": "https://portal.offsec.com/machine/workaholic-211082/overview/details"
+  }
+}

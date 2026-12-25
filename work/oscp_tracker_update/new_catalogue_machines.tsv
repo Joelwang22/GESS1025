@@ -1,0 +1,101 @@
+name	id	access	os	rating
+AdminPanel	214269	PAID	Linux	Very Hard
+Air	184331	PAID	Linux	Hard
+Arin	37509	PAID	Linux	Very Hard
+BackupBuddy	182192	PAID	Linux	Hard
+Bitest	192874	PAID	Linux	Intermediate
+Bossline	215376	PAID	Linux	unrated
+Bottleup	49053	PAID	Linux	Very Hard
+CVE-2023-33831	150724	PAID	Linux	Easy
+CVE-2023-40582	150728	PAID	Linux	Easy
+CVE-2023-6019	150732	PAID	Linux	Easy
+CVE-2024-12029	208390	PAID	Linux	Easy
+CVE-2024-25180	187293	PAID	Linux	Easy
+CVE-2024-27292	182754	PAID	Linux	Hard
+CVE-2024-32880	217230	PAID	Linux	unrated
+CVE-2024-35374	212199	PAID	Linux	unrated
+CVE-2024-36401_Attack	219032	PAID	Linux	unrated
+CVE-2024-3673	218008	PAID	Linux	unrated
+CVE-2024-39914	211397	PAID	Linux	unrated
+CVE-2024-40453	185275	PAID	Linux	Intermediate
+CVE-2024-46507_Attack	217228	PAID	Linux	unrated
+CVE-2024-46986_Attack	216832	PAID	Linux	Hard
+CVE-2024-48061	189005	PAID	Linux	Easy
+CVE-2024-48573	211122	PAID	Linux	unrated
+CVE-2024-48914_Attack	217833	PAID	Linux	unrated
+CVE-2024-51482	189003	PAID	Linux	Easy
+CVE-2024-5334	239824	PAID	Linux	unrated
+CVE-2024-55415	211372	PAID	Linux	unrated
+CVE-2024-55963	210759	PAID	Linux	unrated
+CVE-2024-56145	192261	PAID	Linux	Easy
+CVE-2025-10952	243309	PAID	Linux	unrated
+CVE-2025-21624	208092	PAID	Linux	Intermediate
+CVE-2025-27136	218821	PAID	Linux	unrated
+CVE-2025-27520	211070	PAID	Linux	Easy
+CVE-2025-27636	213425	PAID	Linux	Easy
+CVE-2025-2945_attack	246562	PAID	Linux	unrated
+CVE-2025-30208	211068	PAID	Linux	unrated
+CVE-2025-31131	211145	PAID	Linux	unrated
+CVE-2025-32101_Attack	215378	PAID	Linux	unrated
+CVE-2025-32375	215228	PAID	Linux	unrated
+CVE-2025-50817	237595	PAID	Linux	unrated
+CVE-2025-50946	236358	PAID	Linux	unrated
+CVE-2025-5880_Attack	238525	PAID	Linux	unrated
+ChatRoom	185974	PAID	Linux	Hard
+Clipper	191977	PAID	Linux	Hard
+Clone	209319	PAID	Linux	Easy
+Cobbles	40218	FREE	Linux	Very Hard
+Confusion	184492	PAID	Linux	Hard
+Convertex	207343	PAID	Linux	Very Hard
+Crane	52178	PAID	Linux	Easy
+Devnal	188804	PAID	Linux	Very Hard
+DocsGPT	211393	PAID	Linux	unrated
+Fikklish	207269	FREE	Linux	Very Hard
+Fuxa	207364	PAID	Linux	Easy
+GLPI	49045	FREE	Linux	Very Hard
+GRPC	207785	PAID	Linux	Very Hard
+GourmetDelight	212733	PAID	Linux	Very Hard
+Gradle	207273	PAID	Linux	Very Hard
+Graph	38788	FREE	Linux	Very Hard
+Groove	181023	PAID	Linux	Hard
+Hasura	207234	PAID	Linux	Very Hard
+Infilo	212274	PAID	Linux	Hard
+Interface	462	FREE	Linux	Very Hard
+InvokeAI_RCE	209077	PAID	Linux	Easy
+Jordak	185720	PAID	Linux	Easy
+Keights	185871	PAID	Linux	Very Hard
+Leaked	213578	PAID	Linux	Very Hard
+Leyla	187309	PAID	Linux	Very Hard
+Mailserver_phase2	54415	PAID	Windows	unrated
+Markers	150720	PAID	Linux	Very Hard
+Matt	207756	PAID	Linux	Hard
+MediTrack	215966	PAID	Linux	Very Hard
+MiddlewareBypass	208704	PAID	Linux	Easy
+Muon_phase2	54411	PAID	Windows	unrated
+MyForum	207201	PAID	Linux	unrated
+Needle	216334	PAID	Linux	unrated
+Ochima	150712	PAID	Linux	Intermediate
+Orbiton_phase2	54413	PAID	Windows	unrated
+Panic	15780	PAID	Windows	Very Hard
+Pathway	208461	PAID	Linux	Hard
+Pier	191946	PAID	Linux	Easy
+Pipe	181018	PAID	Linux	Intermediate
+Precision	212205	PAID	Linux	unrated
+ProStore	49058	PAID	Linux	Very Hard
+Rayeih	207259	PAID	Linux	Very Hard
+Rookie Mistake	40304	PAID	Linux	Very Hard
+RussianDolls	187438	PAID	Linux	Hard
+Sea	213074	PAID	Linux	Intermediate
+Serialrunning	183348	PAID	Linux	Very Hard
+Silicon	191980	PAID	Linux	Intermediate
+SkillForge	211143	PAID	Linux	Very Hard
+SpringAuth_attack	216390	PAID	Linux	Very Hard
+SugarVale	246565	PAID	Linux	unrated
+Tux	245238	PAID	Linux	unrated
+Validator	49063	PAID	Linux	Very Hard
+cacti	192657	PAID	Linux	Very Hard
+carryover	188659	PAID	Linux	Hard
+dev_working	192634	PAID	Linux	Hard
+flow	185281	PAID	Linux	Intermediate
+midnight	150740	PAID	Windows	Very Hard
+sshcontrol	214566	PAID	Linux	unrated

@@ -1,0 +1,192 @@
+{
+  "ratings": {
+    "BadCorp": {
+      "rating": "Very Hard",
+      "source": "https://systemweakness.com/proving-grounds-badcorp-walkthrough-54c393758380"
+    },
+    "Blackgate": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@SilentExploit"
+    },
+    "Craft2": {
+      "rating": "Very Hard",
+      "source": "https://medium.com/@Dpsypher"
+    },
+    "DC-4": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@Inching-Towards-Intelligence/pg-play-dc-4-63-100-76cbfa8be464"
+    },
+    "DriftingBlue6": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@Inching-Towards-Intelligence/pg-play-driftingblues6-72-100-62c6df948537"
+    },
+    "EvilBox-One": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@Inching-Towards-Intelligence/pg-play-evilbox-one-89-100-cb8f495528db"
+    },
+    "Five86.2": {
+      "rating": "Hard",
+      "source": "https://medium.com/@SilentExploit"
+    },
+    "Ha-natraj": {
+      "rating": "Hard",
+      "source": "https://medium.com/@inotp/offsec-pg-ha-natraj-walkthrough-6359fd406ed1"
+    },
+    "Image": {
+      "rating": "Intermediate",
+      "source": "https://meetcyber.net/offsec-pg-pratice-image-walkthrough-by-tobi-e08de6108789"
+    },
+    "Inclusiveness": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@inotp/offsec-pg-inclusiveness-walkthrough-073e0e30cc45"
+    },
+    "Katana": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@Inching-Towards-Intelligence/pg-play-katana-54-100-17b541ec1b5e"
+    },
+    "Lampiao": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@Inching-Towards-Intelligence/pg-play-lampiao-99-100-e1e2cc2e173d"
+    },
+    "LazySysAdmin": {
+      "rating": "Easy",
+      "source": "https://medium.com/@SilentExploit/lazysysadmin-proving-grounds-oscp-preparation-0f409f174386"
+    },
+    "Monitoring": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@Inching-Towards-Intelligence/pg-play-monitoring-30202e3f208e"
+    },
+    "NoName": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@Inching-Towards-Intelligence/pg-play-noname-e9504220ae31"
+    },
+    "Outdated": {
+      "rating": "Hard",
+      "source": "https://medium.com/@Makoyi/proving-grounds-practice-outdated-b940a1680532"
+    },
+    "PyExp": {
+      "rating": "Intermediate",
+      "source": "https://plantplants213607121.wordpress.com/2021/11/15/offsec-proving-grounds-play-write-up-pyexp/"
+    },
+    "Seppuku": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@danielndias/seppuku-7a727e28c14c"
+    },
+    "Shakabrah": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@Inching-Towards-Intelligence/pg-play-shakabrah-57-100-5c377da592"
+    },
+    "Sumo": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@Inching-Towards-Intelligence/pg-play-sumo-81-100-7de98134702"
+    },
+    "SunsetMidnight": {
+      "rating": "Intermediate",
+      "source": "https://medium.com/@Inching-Towards-Intelligence/pg-play-sunsetmidnight-84-100-bc230e87baa2"
+    },
+    "Tre": {
+      "rating": "Hard",
+      "source": "https://medium.com/@Inching-Towards-Intelligence/pg-play-tre-92-100-9b73ef8d0918"
+    },
+    "Geisha": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/geisha-339/overview/details"
+    },
+    "law": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/law-52188/overview/details"
+    },
+    "Assignment": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/assignment-40962/overview/details"
+    },
+    "BossPlayersCTF": {
+      "rating": "Easy",
+      "source": "https://portal.offsec.com/machine/bossplayersctf-74/overview/details"
+    },
+    "Covfefe": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/covfefe-104/overview/details"
+    },
+    "Fowsniff": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/fowsniff-89/overview/details"
+    },
+    "Fractal": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/fractal-42557/overview/details"
+    },
+    "JISCTF": {
+      "rating": "Easy",
+      "source": "https://portal.offsec.com/machine/jisctf-49/overview/details"
+    },
+    "PlanetExpress": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/planetexpress-39628/overview/details"
+    },
+    "PwnLab": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/pwnlab-29/overview/details"
+    },
+    "PyLoader": {
+      "rating": "Easy",
+      "source": "https://portal.offsec.com/machine/pyloader-52198/overview/details"
+    },
+    "SunsetTwilight": {
+      "rating": "Easy",
+      "source": "https://portal.offsec.com/machine/sunsettwilight-404/overview/details"
+    },
+    "BTRSys2.1": {
+      "rating": "Easy",
+      "source": "https://portal.offsec.com/machine/btrsys21-114/overview/details"
+    },
+    "DC-9": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/dc-9-39643/overview/details"
+    },
+    "Deception": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/deception-119/overview/details"
+    },
+    "Funbox": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/funbox-359/overview/details"
+    },
+    "ICMP": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/icmp-40272/overview/details"
+    },
+    "My-CMSMS": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/my-cmsms-324/overview/details"
+    },
+    "Pwned1": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/pwned1-414/overview/details"
+    },
+    "Born2Root": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/born2root-99/overview/details"
+    },
+    "Bottleneck": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/bottleneck-64/overview/details"
+    },
+    "Dawn2": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/dawn2-134/overview/details"
+    },
+    "Dawn3": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/dawn3-139/overview/details"
+    },
+    "HAWordy": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/hawordy-59/overview/details"
+    },
+    "butch": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/butch-299/overview/details"
+    }
+  }
+}

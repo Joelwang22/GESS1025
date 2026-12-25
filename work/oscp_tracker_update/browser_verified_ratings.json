@@ -1,0 +1,399 @@
+{
+  "ratings": {
+    "PlanetExpress": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/planetexpress-39628/overview/details"
+    },
+    "PwnLab": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/pwnlab-29/overview/details"
+    },
+    "PyLoader": {
+      "rating": "Easy",
+      "source": "https://portal.offsec.com/machine/pyloader-52198/overview/details"
+    },
+    "SunsetTwilight": {
+      "rating": "Easy",
+      "source": "https://portal.offsec.com/machine/sunsettwilight-404/overview/details"
+    },
+    "BTRSys2.1": {
+      "rating": "Easy",
+      "source": "https://portal.offsec.com/machine/btrsys21-114/overview/details"
+    },
+    "DC-9": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/dc-9-39643/overview/details"
+    },
+    "Deception": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/deception-119/overview/details"
+    },
+    "Funbox": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/funbox-359/overview/details"
+    },
+    "ICMP": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/icmp-40272/overview/details"
+    },
+    "My-CMSMS": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/my-cmsms-324/overview/details"
+    },
+    "Pwned1": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/pwned1-414/overview/details"
+    },
+    "Born2Root": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/born2root-99/overview/details"
+    },
+    "Bottleneck": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/bottleneck-64/overview/details"
+    },
+    "Dawn2": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/dawn2-134/overview/details"
+    },
+    "Dawn3": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/dawn3-139/overview/details"
+    },
+    "HAWordy": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/hawordy-59/overview/details"
+    },
+    "butch": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/butch-299/overview/details"
+    },
+    "Reconstruction": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/reconstruction-492/overview/details"
+    },
+    "Splodge": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/splodge-552/overview/details"
+    },
+    "UC404": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/uc404-482/overview/details"
+    },
+    "Banzai": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/banzai-289/overview/details"
+    },
+    "Boolean": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/boolean-42552/overview/details"
+    },
+    "Breakout": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/breakout-37034/overview/details"
+    },
+    "BrokenGallery": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/brokengallery-54/overview/details"
+    },
+    "Charlotte": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/charlotte-37044/overview/details"
+    },
+    "Assertion101": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/assertion101-409/overview/details"
+    },
+    "Cassios": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/cassios-537/overview/details"
+    },
+    "Catto": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/catto-649/overview/details"
+    },
+    "Wheels": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/wheels-38793/overview/details"
+    },
+    "Chatty": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/chatty-27666/overview/details"
+    },
+    "Cobweb": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/cobweb-17388/overview/details"
+    },
+    "DC5": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/dc5-44/overview/details"
+    },
+    "Depreciated": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/depreciated-34626/overview/details"
+    },
+    "DepthB2R": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/depthb2r-69/overview/details"
+    },
+    "Dibble": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/dibble-477/overview/details"
+    },
+    "Educated": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/educated-49484/overview/details"
+    },
+    "ERP": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/erp-42226/overview/details"
+    },
+    "Fail": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/fail-569/overview/details"
+    },
+    "Flasky": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/flasky-659/overview/details"
+    },
+    "Forward": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/forward-17373/overview/details"
+    },
+    "G00g": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/g00g-9549/overview/details"
+    },
+    "Hallucination": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/hallucination-40228/overview/details"
+    },
+    "Illusion": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/illusion-38798/overview/details"
+    },
+    "KeyVault": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/keyvault-39633/overview/details"
+    },
+    "Kyoto": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/kyoto-52223/overview/details"
+    },
+    "Lunar": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/lunar-40223/overview/details"
+    },
+    "Malbec": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/malbec-584/overview/details"
+    },
+    "Maria": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/maria-27697/overview/details"
+    },
+    "Marshalled": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/marshalled-43696/overview/details"
+    },
+    "Matrimony": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/matrimony-38183/overview/details"
+    },
+    "Nappa": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/nappa-507/overview/details"
+    },
+    "NullByte": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/nullbyte-84/overview/details"
+    },
+    "Press": {
+      "rating": "Easy",
+      "source": "https://portal.offsec.com/machine/press-52213/overview/details"
+    },
+    "RPC1": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/rpc1-43686/overview/details"
+    },
+    "Scarecrow1.1": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/scarecrow1-1-24/overview/details"
+    },
+    "Scarlet": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/scarlet-40952/overview/details"
+    },
+    "Shiftdel": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/shiftdel-34362/overview/details"
+    },
+    "Sona": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/sona-17368/overview/details"
+    },
+    "Source": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/source-42973/overview/details"
+    },
+    "Spaghetti": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/spaghetti-17378/overview/details"
+    },
+    "Surf": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/surf-29929/overview/details"
+    },
+    "Symbolic": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/symbolic-38080/overview/details"
+    },
+    "USV2017": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/usv2017-79/overview/details"
+    },
+    "VoIP": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/voip-17331/overview/details"
+    },
+    "Y0usef": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/y0usef-644/overview/details"
+    },
+    "Zino": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/zino-234/overview/details"
+    },
+    "Djinn3": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/djinn3-435/overview/details"
+    },
+    "GlasgowSmile": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/glasgowsmile-374/overview/details"
+    },
+    "InsanityHosting": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/insanityhosting-559/overview/details"
+    },
+    "Escape": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/escape-502/overview/details"
+    },
+    "Megavolt": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/megavolt-512/overview/details"
+    },
+    "Phobos": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/phobos-599/overview/details"
+    },
+    "Shifty": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/shifty-254/overview/details"
+    },
+    "Bunyip": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/bunyip-15787/overview/details"
+    },
+    "CookieCutter": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/cookiecutter-487/overview/details"
+    },
+    "Deployer": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/deployer-17393/overview/details"
+    },
+    "Develop": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/develop-634/overview/details"
+    },
+    "Emporium": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/emporium-40957/overview/details"
+    },
+    "Flower": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/flower-40213/overview/details"
+    },
+    "Gitroot": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/gitroot-379/overview/details"
+    },
+    "Glider": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/glider-40972/overview/details"
+    },
+    "Heist": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/heist-27692/overview/details"
+    },
+    "Injecto": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/injecto-33405/overview/details"
+    },
+    "Osaka": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/osaka-50421/overview/details"
+    },
+    "Powergrid": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/powergrid-334/overview/details"
+    },
+    "Sirol": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/sirol-279/overview/details"
+    },
+    "Synapse": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/synapse-15775/overview/details"
+    },
+    "Ted": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/ted-39/overview/details"
+    },
+    "Thor": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/thor-39638/overview/details"
+    },
+    "Tico": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/tico-7963/overview/details"
+    },
+    "Upsploit": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/upsploit-43701/overview/details"
+    },
+    "Vector": {
+      "rating": "Very Hard",
+      "source": "https://portal.offsec.com/machine/vector-564/overview/details"
+    },
+    "Filebrowser": {
+      "rating": "Easy",
+      "source": "https://portal.offsec.com/machine/filebrowser-213910/overview/details"
+    },
+    "Passport": {
+      "rating": "Intermediate",
+      "source": "https://portal.offsec.com/machine/passport-187346/overview/details"
+    },
+    "Workaholic": {
+      "rating": "Hard",
+      "source": "https://portal.offsec.com/machine/workaholic-211082/overview/details"
+    }
+  },
+  "available_without_community_rating": {
+    "DevArmor": "https://portal.offsec.com/machine/devarmor-242016/overview/details",
+    "Flink": "https://portal.offsec.com/machine/flink-213582/overview/details"
+  },
+  "challenge_labs_without_machine_details_panel": {
+    "Medtech": "https://portal.offsec.com/machine/challenge-1-medtech-46865/overview",
+    "Relia": "https://portal.offsec.com/machine/challenge-2-relia-47091/overview",
+    "Skylark": "https://portal.offsec.com/machine/challenge-3-skylark-46677/overview",
+    "OSCP A": "https://portal.offsec.com/machine/challenge-4-oscp-a-47167/overview",
+    "OSCP B": "https://portal.offsec.com/machine/challenge-5-oscp-b-47174/overview",
+    "OSCP C": "https://portal.offsec.com/machine/challenge-6-oscp-c-47181/overview"
+  },
+  "unavailable_confirmed_by_redirect": [
+    "Nara"
+  ]
+}

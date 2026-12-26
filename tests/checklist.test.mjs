@@ -248,23 +248,24 @@ test("the PostgreSQL lane keeps a clear remote-login and server-execution path",
   const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
   const sharedLogin = checklist.tasks.find(({ id }) => id === "DB-01");
   const login = checklist.tasks.find(({ id }) => id === "DB-18");
+  const mysqlLogin = checklist.tasks.find(({ id }) => id === "DB-14");
   const postgres = checklist.tasks.find(({ id }) => id === "DB-19");
   const execution = checklist.tasks.find(({ id }) => id === "DB-07");
 
   assert.ok(sharedLogin);
   assert.ok(login);
+  assert.ok(mysqlLogin);
   assert.ok(postgres);
   assert.ok(execution);
   assert.ok(
     login.working.includes(
-      "psql -h '<TARGET_IP>' -p '<PORT>' -U postgres -d postgres",
+      "psql -h '<TARGET_IP>' -p '<PORT>' -U '<AUTHORIZED_ROLE>' -d '<DATABASE>'",
     ),
   );
-  assert.ok(
-    sharedLogin.working.includes(
-      "psql -h '<TARGET_IP>' -p '<PORT>' -U '<USERNAME>' -d postgres",
-    ),
-  );
+  assert.match(sharedLogin.working, /PostgreSQL endpoint and authorized role.*\*\*DB-18\*\*/);
+  assert.match(sharedLogin.working, /MySQL or MariaDB endpoint and authorized account.*\*\*DB-14\*\*/);
+  assert.match(mysqlLogin.working, /mariadb --no-defaults --protocol=tcp --host='<OBSERVED_HOST>'/);
+  assert.doesNotMatch(mysqlLogin.working, /--disable-ssl|--ssl-mode=DISABLED/);
   assert.doesNotMatch(`${sharedLogin.working}\n${login.working}`, /PGSSLMODE=disable|PGHOSTADDR/);
   for (const command of [
     String.raw`\r`,
@@ -523,7 +524,7 @@ test("the checklist never assumes a required file or path is known in advance", 
   assert.match(linuxIdentity.working, /<EXACT_REQUIRED_FILE_PATH>/);
 });
 
-test("the WordPress lane keeps WPScan enumeration, credential, and Site Editor paths", async () => {
+test("the WordPress lane keeps WPScan enumeration, credentials, and a reviewed candidate route", async () => {
   const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
   const cms = checklist.tasks.find(({ id }) => id === "WEB-11");
   const wordpress = checklist.tasks.find(({ id }) => id === "WEB-28");
@@ -539,14 +540,29 @@ test("the WordPress lane keeps WPScan enumeration, credential, and Site Editor p
     "--themes-detection aggressive",
     "--usernames '<CONFIRMED_USERNAME>'",
     "--passwords /usr/share/wordlists/rockyou.txt",
-    "searchsploit -x 44340",
-    "ajax_shortcode_pattern.php",
-    "--data-urlencode 'ajax_path=/etc/passwd'",
+    "searchsploit -x <EDB_ID>",
+    "reviewed source of the exact installed component",
   ]) {
     assert.ok(wordpress.working.includes(expected), expected);
   }
-  assert.match(wordpress.working, /CVE-2018-7422/);
-  assert.match(wordpress.working, /pre-foothold file-read check/);
+  assert.match(wordpress.working, /reviewed file-read candidate.*\*\*WREAD-01\*\*/i);
+  assert.doesNotMatch(wordpress.working, /ColdBoxEasy|ajax_shortcode_pattern\.php/);
+});
+
+test("the repaired cross-task routes match their observed prerequisites", async () => {
+  const checklist = parseChecklist(await readFile(sourcePath, "utf8"));
+  const task = (id) => checklist.tasks.find((entry) => entry.id === id).working;
+
+  assert.match(task("ADCS-09"), /ESC11.*RPC-specific branch at \*\*RELAY-02\*\*/s);
+  assert.doesNotMatch(task("ADCS-09"), /-t 'http:\/\/<CA_HOST>'/);
+  assert.match(task("RELAY-02"), /certipy-ad relay -target 'rpc:\/\/<CA_HOST>'/);
+  assert.match(task("RELAY-02"), /Certificate and private key issued.*\*\*ADCS-03\*\*/);
+  assert.match(task("ADCS-03"), /-pfx '<ISSUED_PFX>'/);
+
+  assert.match(task("WPRIV-06"), /Test-Path -LiteralPath \$destination/);
+  assert.match(task("WPRIV-06"), /File\]::Copy\(\$source, \$destination, \$false\)/);
+  assert.match(task("X11-01"), /Access granted.*\*\*NET-05\*\*/);
+  assert.match(task("ADIDNS-01"), /Record resolves to Kali.*\*\*NET-05\*\*/);
 });
 
 test("the Git index preserves the exact supporting reference bytes", async () => {

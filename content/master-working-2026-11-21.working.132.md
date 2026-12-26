@@ -3025,37 +3025,31 @@ nxc smb '<DC_IP>' -u users.txt -p '<PASSWORD>' --continue-on-success
 
 ## PASS-02. Can a captured hash be identified and cracked?
 
-Save one captured hash per line in a local file. For a Linux `/etc/shadow`
-entry, copy only its hash field (such as `$6$...`) to `shadow.hash`, omitting
-the username and aging fields. For an application bcrypt hash, save the hash
-alone. Keep captured hashes and recovered values private.
+Identify the hash format from its prefix and source, then choose one supported
+mode and one available wordlist. Save only the hash in a local file, one per
+line. For a Linux `/etc/shadow` entry, omit the username and aging fields.
+Keep captured hashes and recovered values private.
 
 ```bash
-hashid '<HASH>'
-hashcat -m 1000 '<NTLM_HASH>' /usr/share/wordlists/rockyou.txt
-hashcat -m 5600 '<NETNTLMv2_HASH>' /usr/share/wordlists/rockyou.txt
-hashcat -m 7300 '<IPMI_HASH>' /usr/share/wordlists/rockyou.txt
-hashcat -m 3200 bcrypt.hash /usr/share/wordlists/rockyou.txt
-hashcat -m 3200 --show bcrypt.hash
-hashcat -m 1800 shadow.hash /usr/share/wordlists/rockyou.txt
-hashcat -m 1800 --show shadow.hash
-john --format=bcrypt --wordlist=/usr/share/wordlists/rockyou.txt bcrypt.hash
-john --show --format=bcrypt bcrypt.hash
-john --wordlist=/usr/share/wordlists/rockyou.txt shadow.hash
-john --show shadow.hash
+hashid '<CAPTURED_HASH>'
+hashcat -m '<HASHCAT_MODE>' '<HASH_FILE>' '<WORDLIST>'
+hashcat -m '<HASHCAT_MODE>' --show '<HASH_FILE>'
+john --wordlist='<WORDLIST>' '<HASH_FILE>'
+john --show '<HASH_FILE>'
 ```
 
-`-m 1000` is NTLM, `-m 5600` is NetNTLMv2, `-m 7300` is IPMI2 RAKP HMAC-SHA1, `-m 3200` is bcrypt (`$2a$`, `$2b$` or `$2y$`), and `-m 1800` is SHA-512 crypt (`$6$`). Select a mode from the actual hash format. John can identify a supported `/etc/shadow` hash from its prefix. Use the matching `--show` command to display recovered values.
+Common Hashcat modes: `1000` for NTLM, `5600` for NetNTLMv2, `7300` for IPMI2 RAKP HMAC-SHA1, `3200` for bcrypt (`$2a$`, `$2b$`, `$2y$`), and `1800` for SHA-512 crypt (`$6$`). These are examples, not a mode list to run in sequence. John can identify many supported formats automatically; specify its format only when the identified hash requires it.
 
 Use Hashcat's `--username` only if the input file has `username:<hash>` on each
-line. A bare hash with `--username` produces a parse error. Do not pass the
-wordlist to `--show`.
+line, and keep that option on both the cracking and `--show` commands. A bare
+hash with `--username` produces a parse error. Do not pass the wordlist to
+`--show`.
 
 | Result | Next |
 | --- | --- |
-| Plaintext recovered | **AD-03** for one host, or **WIN-10** for a process switch. |
+| Service or domain password recovered | Validate it once against the observed permitted account and service; **AD-03** or its matching service task if applicable. |
 | Linux account password recovered | Test it once with `su - <account>`; if the identity changes, return to **LNX-01**. An application password may not be reused by the local account. |
-| Not in rockyou | Record it; **PAUSE-COVERAGE** or a selected rule set. |
+| No hit in the selected wordlist | Record the exhausted list; **PAUSE-COVERAGE** or a justified selected rule set. |
 | Wrong mode | **hashid** output again; do not try every mode. |
 | NTLM used directly | Pass-the-hash at **AD-03** with `-H`. |
 
@@ -6286,7 +6280,7 @@ If none is known, use LNX-08 or return to one process/service lead at LNX-06.
 Do not invent an application directory to run this template.
 
 List an observed configuration subdirectory with `ls -la --` as well; hidden
-PHP account files may not match common config filename patterns. Read one
+or application-specific account files may not match common config filename patterns. Read one
 relevant regular text config, backup or history file after LNX-04's
 permissions/symlink check. A denied directory listing does not settle whether an
 exact file named by a service or application is readable. This bounded read

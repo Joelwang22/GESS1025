@@ -19,8 +19,8 @@ find /home -xdev -maxdepth 4 -type f -readable -name '.*history' -ls 2>/dev/null
 
 When the application directory is already known, list it and its observed
 configuration subdirectory with `ls -la -- '<OBSERVED_DIRECTORY>'` before
-searching by filename. Hidden account files can have application-specific PHP
-names that the patterns below miss. Inspect one relevant readable file rather
+searching by filename. Hidden or application-specific account and config files
+may not match the patterns below. Inspect one relevant readable file rather
 than treating a negative filename search as evidence that no credentials exist.
 
 Readable config and backups:

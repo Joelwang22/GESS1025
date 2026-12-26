@@ -3026,15 +3026,17 @@ nxc smb '<DC_IP>' -u users.txt -p '<PASSWORD>' --continue-on-success
 ## PASS-02. Can a captured hash be identified and cracked?
 
 Identify the hash format from its prefix and source, then choose one supported
-mode and one available wordlist. Save only the hash in a local file, one per
-line. For a Linux `/etc/shadow` entry, omit the username and aging fields.
-Keep captured hashes and recovered values private.
+mode. Use `/usr/share/wordlists/rockyou.txt` as the first wordlist when it is
+available; substitute another justified local list if it is absent or this
+pass is exhausted. Save only the hash in a local file, one per line. For a
+Linux `/etc/shadow` entry, omit the username and aging fields. Keep captured
+hashes and recovered values private.
 
 ```bash
 hashid '<CAPTURED_HASH>'
-hashcat -m '<HASHCAT_MODE>' '<HASH_FILE>' '<WORDLIST>'
+hashcat -m '<HASHCAT_MODE>' '<HASH_FILE>' /usr/share/wordlists/rockyou.txt
 hashcat -m '<HASHCAT_MODE>' --show '<HASH_FILE>'
-john --wordlist='<WORDLIST>' '<HASH_FILE>'
+john --wordlist=/usr/share/wordlists/rockyou.txt '<HASH_FILE>'
 john --show '<HASH_FILE>'
 ```
 

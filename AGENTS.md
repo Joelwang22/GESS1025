@@ -28,6 +28,9 @@ the site.
   Distinguish a clue from proof, and route both success and relevant failure to
   the next task. Avoid commands that silently assume a mount, device, shell,
   hash format, credential reuse, or privilege transition.
+- Keep each `LPRIV` page's "Next by result" table tied to its actual checks.
+  Include the no-lead or blocked result, and link a technique only when its
+  entry condition is satisfied. Page order is not a substitute for a route.
 - Keep examples conditional. A common default such as RockYou may be the first
   wordlist, but the hash mode and input file must come from observed evidence;
   say what to do if the default is unavailable or exhausted.

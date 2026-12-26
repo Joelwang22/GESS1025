@@ -59,3 +59,11 @@ rm -i -- '<NEW_PRIVATE_LOOKUP_DIRECTORY>/whoami' && rmdir -- '<NEW_PRIVATE_LOOKU
 If the helper changed or the directory contains other files, stop and preserve it. Do not recursively delete a shared or unexpected path.
 
 **If nothing stands out:** continue to [LPRIV-10](./lpriv-10).
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Exact privileged command lookup is confirmed | [LPRIV-07](./lpriv-07) for the consumer, then [LPRIV-14](./lpriv-14) only if the full path and trigger are proved. |
+| SUID or capability condition changes the hypothesis | [LPRIV-04](./lpriv-04). |
+| No controlled lookup or inherited environment | [LPRIV-10](./lpriv-10); do not create a PATH artifact. |

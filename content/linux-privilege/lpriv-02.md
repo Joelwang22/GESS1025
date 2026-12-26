@@ -1,4 +1,4 @@
-# LPRIV-02. SUID or capability identity change
+# LPRIV-02. Users, homes, and application accounts
 
 **Run this when:** the current identity is an application account, or you need to identify normal users and account-specific files.
 
@@ -15,7 +15,7 @@ last -n 20 2>/dev/null
 
 **Look for:** interactive users, active sessions, home directories, service accounts with real shells, and usernames reused by an application.
 
-**If found:** inspect only the matching user's readable files below. Credentials route to [LPRIV-08](./lpriv-08); a changed identity returns to [LPRIV-01](./lpriv-01).
+**If found:** inspect only the matching user's readable files below. Credentials route to [LPRIV-08](./lpriv-08); a changed identity goes to [LPRIV-15](./lpriv-15).
 
 ## Inspect readable home material
 
@@ -63,3 +63,12 @@ ps -u "$(id -u)" -o pid,ppid,cmd --forest
 For `www-data` and similar accounts, prefer application-owned configuration over a broad filesystem search. A database password may support a normal-user pivot, but it does not prove local account reuse.
 
 **If nothing stands out:** continue to [LPRIV-03](./lpriv-03) and review delegated commands.
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Readable account or application material | [LPRIV-08](./lpriv-08) for the exact file or credential. |
+| Relevant writable file or directory | [LPRIV-06](./lpriv-06), then identify its privileged consumer. |
+| Account switch succeeds | [LPRIV-15](./lpriv-15) under the new identity. |
+| No usable account-specific lead | [LPRIV-03](./lpriv-03) for delegation. |

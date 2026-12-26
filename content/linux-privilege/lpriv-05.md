@@ -70,3 +70,12 @@ sha256sum -- '<SCHEDULED_SCRIPT>' 2>/dev/null
 ```
 
 **If nothing stands out:** continue to [LPRIV-06](./lpriv-06).
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Scheduled command references a writable path | [LPRIV-06](./lpriv-06) for permissions, then [LPRIV-14](./lpriv-14) only after the consumer and trigger are proved. |
+| Observed job is a log rotation | [LPRIV-16](./lpriv-16) if its configuration or invoked script is writable. |
+| Process is visible but its execution identity is unclear | [LPRIV-07](./lpriv-07). |
+| No relevant recurring command in the observed window | [LPRIV-06](./lpriv-06); record the observation limit. |

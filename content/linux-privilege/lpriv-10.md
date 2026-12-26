@@ -52,3 +52,11 @@ nmap -sV -p111,2049 '<TARGET_IP>'
 **If found:** a file placed for a privileged local consumer routes to [LPRIV-06](./lpriv-06). A custom service using the mount routes to [LPRIV-07](./lpriv-07).
 
 **If nothing stands out:** continue to [LPRIV-11](./lpriv-11).
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Mount options affect an observed SUID or capability candidate | Recheck that candidate at [LPRIV-04](./lpriv-04). |
+| Writable mount or export connects to a privileged consumer | [LPRIV-06](./lpriv-06) for the path and [LPRIV-07](./lpriv-07) for the consumer. |
+| No relevant mount or NFS lead | [LPRIV-11](./lpriv-11). |

@@ -12,7 +12,7 @@ find /etc/sudoers.d -maxdepth 1 -type f -ls 2>/dev/null
 
 **Look for:** scripts, configuration, unit files, sudoers fragments, service executables, and writable parents consumed by a higher-privileged process.
 
-**If found:** establish the consumer in [LPRIV-07](./lpriv-07). Scheduled consumers route to [LPRIV-05](./lpriv-05). A writable account file (`/etc/passwd`, `/etc/group`) routes to [LPRIV-19](./lpriv-19). Do not edit a file based on writability alone.
+**If found:** establish the consumer in [LPRIV-07](./lpriv-07). Scheduled consumers route to [LPRIV-05](./lpriv-05). A writable `/etc/passwd` routes to [LPRIV-19](./lpriv-19); other account files need their own recovery plan. Do not edit a file based on writability alone.
 
 ## Widen only when needed
 
@@ -51,3 +51,14 @@ getent passwd '<FRESH_LAB_ACCOUNT>'; printf 'Name lookup exit: %s\n' "$?"
 Do not proceed without the original hash, recovery copy, exact installed-program behavior, and preselected recovery. A backup does not grant restore rights. Route a fully satisfied, authorized case through [LPRIV-14](./lpriv-14); otherwise choose another lead.
 
 **If nothing stands out:** continue to [LPRIV-07](./lpriv-07).
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Writable file is consumed by a scheduled job | [LPRIV-05](./lpriv-05) for the trigger and execution identity. |
+| Writable file is consumed by a service | [LPRIV-07](./lpriv-07) for the live consumer. |
+| Writable logrotate configuration or invoked script | [LPRIV-16](./lpriv-16), after establishing the rotation context. |
+| Writable MOTD script | [LPRIV-17](./lpriv-17) to check its actual login identity. |
+| Writable `/etc/passwd` | [LPRIV-19](./lpriv-19) for account-file recovery prerequisites. |
+| No higher-privilege consumer is known | [LPRIV-07](./lpriv-07); writability alone is not escalation. |

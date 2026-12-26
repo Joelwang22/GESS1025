@@ -54,3 +54,12 @@ The retired exact cases for SUID GDB and SUID PHP required embedded Python or CL
 Verify any opened process with absolute `/usr/bin/id`, `/bin/hostname`, and `/proc/self/status`. Exit the child shell; never remove or chmod the installed binary.
 
 **If nothing stands out:** continue to [LPRIV-05](./lpriv-05).
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Candidate has a reviewed identity-changing behavior and satisfied prerequisites | [LPRIV-14](./lpriv-14) before execution; verify any new identity at [LPRIV-15](./lpriv-15). |
+| Privileged program resolves a relative command | [LPRIV-09](./lpriv-09) for the exact lookup. |
+| Candidate consumes a writable file or parent | [LPRIV-06](./lpriv-06) and [LPRIV-07](./lpriv-07) for its consumer. |
+| No usable attribute in the inspected extent | [LPRIV-05](./lpriv-05). |

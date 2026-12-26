@@ -1,4 +1,4 @@
-# LPRIV-12. Delegated service wrapper to shell
+# LPRIV-12. Nonstandard software and packages
 
 **Run this when:** a process, service, SUID file, or writable path points to nonstandard or version-sensitive software.
 
@@ -44,3 +44,12 @@ Do not run a system-wide package inventory unless a lead requires it. Version st
 **If found:** verify technique prerequisites at [LPRIV-14](./lpriv-14). If the lead depends on the kernel or architecture, go to [LPRIV-13](./lpriv-13).
 
 **If nothing stands out:** continue to [LPRIV-13](./lpriv-13).
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Installed software is tied to a privileged live process | [LPRIV-07](./lpriv-07) for exact consumer behavior. |
+| Writable dependency or relative command is observed | [LPRIV-06](./lpriv-06) or [LPRIV-09](./lpriv-09) for the matching fact. |
+| Version-specific technique has verified prerequisites | [LPRIV-14](./lpriv-14) for execution and recovery. |
+| No relevant nonstandard software lead | [LPRIV-13](./lpriv-13) only if a specific OS or kernel hypothesis remains; otherwise revisit an unresolved lead at [LPRIV-02](./lpriv-02). |

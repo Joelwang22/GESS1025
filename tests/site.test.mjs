@@ -234,6 +234,26 @@ test("every Linux operator command group is introduced by its purpose", async ()
   }
 });
 
+test("every Linux privilege result has an onward decision", async () => {
+  const routes = JSON.parse(await text("site/.vitepress/generated/routes.json"));
+  for (let index = 1; index <= 20; index += 1) {
+    const id = `LPRIV-${String(index).padStart(2, "0")}`;
+    const source = await text(`content/linux-privilege/${id.toLowerCase()}.md`);
+    const table = source.split(/## Next by result\r?\n/)[1];
+    assert.ok(table, `${id} needs result-based routing`);
+    const outcomes = table.split("\n").map((line) => line.trim()).filter((line) => /^\|[^|]+\|[^|]+\|$/.test(line))
+      .filter((line) => !/^\| (?:Result|---)/.test(line));
+    assert.ok(outcomes.length >= 2, `${id} needs success and blocked/no-lead results`);
+    for (const outcome of outcomes) {
+      assert.match(outcome, /\]\([^)]*\)|\b(?:return|revisit|stop)\b/i, `${id}: ${outcome}`);
+    }
+    assert.ok(routes[id].outbound.length > 0, `${id} is a navigation dead end`);
+  }
+  for (const id of ["LPRIV-16", "LPRIV-17", "LPRIV-18", "LPRIV-19"]) {
+    assert.ok(routes[id].inbound.length > 0, `${id} has no evidence-based entry`);
+  }
+});
+
 test("the operator corpus retains the field pass and every retired Linux privilege case", async () => {
   const corpus = (
     await Promise.all(

@@ -46,3 +46,11 @@ Require a primary advisory or source, an affected range that accounts for backpo
 Kernel paths are last resort because a wrong assumption can crash the lab, corrupt state, or leave less evidence than a user-space path. Prefer a confirmed sudo, SUID, scheduled job, writable service, credential, container-group, or custom-software lead.
 
 **If nothing stands out:** go to [LPRIV-14](./lpriv-14) only if another page already produced a complete path. Otherwise return to [LPRIV-02](./lpriv-02) and revisit the strongest unresolved lead.
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| One researched candidate meets its exact build and runtime prerequisites | [LPRIV-14](./lpriv-14) for execution and recovery. |
+| Candidate is ruled out or a prerequisite is missing | Record the boundary; return to the strongest unresolved evidence at [LPRIV-02](./lpriv-02). |
+| No specific candidate exists | Stop kernel guessing and revisit an observed application, delegation, or file lead at [LPRIV-02](./lpriv-02). |

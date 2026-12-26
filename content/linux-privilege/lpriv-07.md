@@ -51,3 +51,13 @@ namei -l -- '<OBSERVED_EXECUTABLE_OR_CONFIG>'
 **If found:** credentials and configuration go to [LPRIV-08](./lpriv-08); executable ownership and packages go to [LPRIV-12](./lpriv-12).
 
 **If nothing stands out:** continue to [LPRIV-08](./lpriv-08).
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Privileged process consumes a writable path | [LPRIV-06](./lpriv-06) for the exact path and permissions. |
+| Recurring command or natural trigger | [LPRIV-05](./lpriv-05). |
+| Nonstandard executable or service wrapper | [LPRIV-12](./lpriv-12) for its installed behavior. |
+| Credential, config, or local service account lead | [LPRIV-08](./lpriv-08). |
+| No relevant consumer or listener visible | [LPRIV-08](./lpriv-08); keep the visibility limit. |

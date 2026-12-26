@@ -1,4 +1,4 @@
-# LPRIV-17. Writable MOTD script
+# LPRIV-17. MOTD script execution context
 
 **Run this when:** `/etc/update-motd.d/` or a script under it is writable.
 
@@ -12,17 +12,16 @@ find /etc/update-motd.d -maxdepth 1 -type f -writable -ls 2>/dev/null
 cat /etc/pam.d/sshd 2>/dev/null | grep -n pam_motd
 ```
 
-**Look for:** a writable executable script invoked by `pam_motd` on SSH login. It runs as the logging-in user, not root, so use it for a callback or a readable proof.
+**Look for:** a writable executable script invoked by `pam_motd` on SSH login, and the identity that actually runs it. A normal login executes the script as the logging-in user and does not establish root execution.
 
-## Create one login proof
+## Route by the observed login identity
 
-**If found:** replace the script body and reconnect over SSH:
+**If found:** keep the exact login trigger and current user. Treat a same-user result as a negative privilege finding. Only an independently evidenced higher-privilege login consumer would justify reviewing a reversible proof at [LPRIV-14](./lpriv-14).
 
-Proof on next login:
+## Next by result
 
-```bash
-printf '#!/bin/sh\nid > /tmp/owb-motd\n' > /etc/update-motd.d/<WRITABLE_SCRIPT>
-chmod +x /etc/update-motd.d/<WRITABLE_SCRIPT>
-```
-
-`/tmp/owb-motd` is written by the next login. For a root-owned file, chain into [LPRIV-18](./lpriv-18) or a root job.
+| Result | Next |
+| --- | --- |
+| Script runs as the same login user | Return to [LPRIV-06](./lpriv-06) for a different observed path; no identity boundary changed. |
+| Higher-privilege consumer and trigger are independently verified | [LPRIV-14](./lpriv-14) for the exact proof and recovery plan. |
+| Script is not invoked or cannot be changed | [LPRIV-07](./lpriv-07) for another live consumer. |

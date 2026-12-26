@@ -14,11 +14,11 @@ grep -R 'LD_PRELOAD' /etc/sudoers /etc/sudoers.d 2>/dev/null
 ls -l /etc/ld.so.preload 2>/dev/null
 ```
 
-**Look for:** `env_keep += "LD_PRELOAD"` with any allowed command, or a writable global preload file.
+**Look for:** an exact allowed sudo command that retains `LD_PRELOAD`, or a writable global preload file with a proved higher-privilege consumer. A sudo rule still has to permit the exact invocation; the variable's name alone is not execution.
 
 ## Use one matching constructor library
 
-**If found:** compile a constructor library and run the allowed command with it:
+**If found:** use the sudo branch only when the full rule, run-as identity, loader behavior, and cleanup have passed [LPRIV-14](./lpriv-14). The command below is for that matched branch; replace every placeholder with observed values:
 
 Root-raising constructor library:
 
@@ -33,4 +33,12 @@ sudo LD_PRELOAD=/tmp/owb.so <ALLOWED_COMMAND>
 
 If `gcc` is absent on the target, build the `.so` on Kali for the same architecture and upload it with [XFER-01](./xfer-01).
 
-For `/etc/ld.so.preload`, add the path and run any root-consumed binary. Remove the entry afterwards.
+Do not write `/etc/ld.so.preload` based on writability alone. A global loader change affects unrelated processes and needs an independently verified consumer and recovery path.
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Exact sudo rule preserves the variable and permits a matched command | [LPRIV-14](./lpriv-14) for the reversible execution plan; a verified new identity goes to [LPRIV-15](./lpriv-15). |
+| Global preload path is writable, but consumer or recovery is unknown | [LPRIV-07](./lpriv-07) for the consumer; do not edit the loader file. |
+| Variable is stripped, rule does not match, or the loader refuses the library | Keep the denial and return to [LPRIV-03](./lpriv-03) or another observed lead. |

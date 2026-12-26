@@ -1,4 +1,4 @@
-# LPRIV-14. Delegated append to account transition
+# LPRIV-14. Validate and execute one privilege path
 
 **Run this when:** one earlier page produced a complete technique with an exact executable or path, verified identity, known trigger, and supported cleanup.
 
@@ -34,7 +34,7 @@ If the technique creates an absent file, record the parent, confirm the leaf is 
 
 ## Execute the documented branch once
 
-Return to the page that established the path and run only its matching command block. Sudo and executable escapes live at [LPRIV-03](./lpriv-03), SUID and capabilities at [LPRIV-04](./lpriv-04), scheduled execution at [LPRIV-05](./lpriv-05), writable paths at [LPRIV-06](./lpriv-06), PATH cases at [LPRIV-09](./lpriv-09), and containers at [LPRIV-11](./lpriv-11).
+Return to the page that established the path and run only its matching reviewed command block. Sudo and executable escapes live at [LPRIV-03](./lpriv-03), SUID and capabilities at [LPRIV-04](./lpriv-04), scheduled execution at [LPRIV-05](./lpriv-05), writable paths at [LPRIV-06](./lpriv-06), PATH cases at [LPRIV-09](./lpriv-09), and containers at [LPRIV-11](./lpriv-11). A page that establishes only a lead is not an execution recipe.
 
 Proof in the new identity:
 
@@ -64,3 +64,11 @@ sha256sum -- '<ABSOLUTE_RESTORED_FILE>' 2>/dev/null
 Remove only files you created and can still identify. Stop transfer servers and delete transferred binaries after hash and path checks. Do not erase logs or shell history.
 
 **If the path fails:** record the failed prerequisite, restore any changed state, and return to the page that supplied the lead. Change one assumption at a time.
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Exact prerequisite or recovery plan is missing | Return to the page that supplied the lead; do not execute. |
+| New identity is independently verified | Finish cleanup, then [LPRIV-15](./lpriv-15). |
+| No identity change or proof appears | Restore the changed state, record the failed condition, and revisit that one lead. |

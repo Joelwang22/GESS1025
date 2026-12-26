@@ -55,3 +55,12 @@ command -v bash vim vi python3 2>/dev/null
 Verify a recovered shell with `hostname`, `id`, and `pwd`. The editor escape changes the shell boundary, not the user.
 
 **If nothing stands out:** continue to [LPRIV-02](./lpriv-02) and enumerate users and homes.
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Allowed sudo rule | [LPRIV-03](./lpriv-03) with the complete rule. |
+| Current identity has Docker or LXD access, or a container boundary is suspected | [LPRIV-11](./lpriv-11). |
+| `id` confirms `disk` membership | [LPRIV-20](./lpriv-20.md) only when an exact file and its filesystem matter. |
+| No immediate privilege or boundary lead | [LPRIV-02](./lpriv-02). |

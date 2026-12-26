@@ -58,3 +58,13 @@ getfacl -p -- '<PREVIOUSLY_BLOCKED_PATH>' 2>/dev/null
 - Verified final privilege path: return to [LPRIV-14](./lpriv-14) for cleanup and evidence
 
 **If nothing changed:** keep the verified identity and return to the strongest unresolved lead. Do not repeat broad searches that produced no evidence under the same permissions.
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| New sudo rule or group access | [LPRIV-03](./lpriv-03), [LPRIV-11](./lpriv-11), or [LPRIV-20](./lpriv-20.md) for the exact right. |
+| Newly readable account material | [LPRIV-08](./lpriv-08). |
+| Newly writable path with a privileged consumer | [LPRIV-06](./lpriv-06), then [LPRIV-07](./lpriv-07). |
+| Expected final identity is verified | Complete the authorized evidence step and cleanup at [LPRIV-14](./lpriv-14). |
+| No new access relevant to the goal | Return to the strongest unresolved lead; do not restart every check. |

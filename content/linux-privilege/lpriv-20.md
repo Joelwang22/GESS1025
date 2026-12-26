@@ -41,3 +41,11 @@ debugfs -R 'cat <EXACT_RELEVANT_FILE>' '<EXACT_FILESYSTEM_DEVICE>'
 ```
 
 **Look for:** only the evidence that motivated this file read. A captured password hash goes to [PASS-02](./pass-02.md); a recovered credential is tested only against its observed account or service, then a changed identity goes to [LPRIV-15](./lpriv-15.md). If the read fails, recheck the mount, device, and path before drawing a conclusion. `disk` may also grant write access to the device; leave `debugfs -w` unused.
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Verified read yields a relevant password hash | [PASS-02](./pass-02.md) for the observed format; an authorized identity change goes to [LPRIV-15](./lpriv-15.md). |
+| Device is unreadable, filesystem unsupported, or verification differs | Recheck the exact mount at [LPRIV-10](./lpriv-10); do not infer the target file is absent. |
+| File is readable but contains no useful lead | Return to the evidence that selected the file, or [LPRIV-02](./lpriv-02) for another account or application lead. |

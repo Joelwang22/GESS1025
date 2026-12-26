@@ -47,3 +47,12 @@ Avoid recursive ACL dumps. Test the exact operation after reading the path chain
 **If found:** writable privileged paths route to [LPRIV-06](./lpriv-06). A container-managed service routes to [LPRIV-07](./lpriv-07).
 
 **If nothing stands out:** continue to [LPRIV-12](./lpriv-12).
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Container administration is actually available | [LPRIV-14](./lpriv-14) for exact host-boundary and recovery checks before an action. |
+| ACL grants access to a path consumed at higher privilege | [LPRIV-06](./lpriv-06), then [LPRIV-07](./lpriv-07). |
+| Apparent UID 0 is confined to a namespace | Keep the host boundary unresolved; [LPRIV-01](./lpriv-01) for host attribution. |
+| No relevant container or ACL access | [LPRIV-12](./lpriv-12). |

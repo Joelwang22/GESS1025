@@ -13,7 +13,7 @@ find /home -xdev -maxdepth 4 -type f -readable -name '.*history' -ls 2>/dev/null
 
 **Look for:** passwords, usernames, internal hosts, database commands, private paths, and commands run by another account.
 
-**If found:** a plausible normal-user credential returns to [LPRIV-01](./lpriv-01) after use. A service lead routes to [LPRIV-07](./lpriv-07).
+**If found:** a plausible normal-user credential goes to [LPRIV-15](./lpriv-15) only after an authorized account switch succeeds. A service lead routes to [LPRIV-07](./lpriv-07).
 
 ## Find likely configuration and backups
 
@@ -64,3 +64,12 @@ ssh-keygen -lf '<READABLE_PUBLIC_OR_PRIVATE_KEY>' 2>/dev/null
 **Look for:** readable private keys, permitted usernames, reused keys, and internal hostnames. Verify the target host key before any SSH login. Copy a relevant key back to Kali with [XFER-02](./xfer-02) before using it.
 
 **If nothing stands out:** continue to [LPRIV-09](./lpriv-09).
+
+## Next by result
+
+| Result | Next |
+| --- | --- |
+| Captured password hash | [PASS-02](./pass-02.md) for offline identification and one selected wordlist. |
+| Plaintext credential or key | Validate it against its observed account or service; a changed identity goes to [LPRIV-15](./lpriv-15). |
+| Writable configuration consumed at higher privilege | [LPRIV-06](./lpriv-06), then [LPRIV-07](./lpriv-07) for the consumer. |
+| No usable credential in the inspected files | [LPRIV-09](./lpriv-09); do not infer that every config was searched. |

@@ -54,6 +54,7 @@ getfacl -p -- '<PREVIOUSLY_BLOCKED_PATH>' 2>/dev/null
 - New cron or timer visibility: [LPRIV-05](./lpriv-05)
 - New credentials or SSH keys: [LPRIV-08](./lpriv-08)
 - New Docker or LXD access: [LPRIV-11](./lpriv-11)
+- New `disk` group access: [LPRIV-20](./lpriv-20.md)
 - Verified final privilege path: return to [LPRIV-14](./lpriv-14) for cleanup and evidence
 
 **If nothing changed:** keep the verified identity and return to the strongest unresolved lead. Do not repeat broad searches that produced no evidence under the same permissions.

@@ -3025,23 +3025,41 @@ nxc smb '<DC_IP>' -u users.txt -p '<PASSWORD>' --continue-on-success
 
 ## PASS-02. Can a captured hash be identified and cracked?
 
+Save one captured hash per line in a local file. For a Linux `/etc/shadow`
+entry, copy only its hash field (such as `$6$...`) to `shadow.hash`, omitting
+the username and aging fields. For an application bcrypt hash, save the hash
+alone. Keep captured hashes and recovered values private.
+
 ```bash
 hashid '<HASH>'
 hashcat -m 1000 '<NTLM_HASH>' /usr/share/wordlists/rockyou.txt
 hashcat -m 5600 '<NETNTLMv2_HASH>' /usr/share/wordlists/rockyou.txt
 hashcat -m 7300 '<IPMI_HASH>' /usr/share/wordlists/rockyou.txt
+hashcat -m 3200 bcrypt.hash /usr/share/wordlists/rockyou.txt
+hashcat -m 3200 --show bcrypt.hash
+hashcat -m 1800 shadow.hash /usr/share/wordlists/rockyou.txt
+hashcat -m 1800 --show shadow.hash
+john --format=bcrypt --wordlist=/usr/share/wordlists/rockyou.txt bcrypt.hash
+john --show --format=bcrypt bcrypt.hash
+john --wordlist=/usr/share/wordlists/rockyou.txt shadow.hash
+john --show shadow.hash
 ```
 
-`-m 1000` is NTLM, `-m 5600` is NetNTLMv2, `-m 7300` is IPMI2 RAKP HMAC-SHA1. `--show` lists a recovered value.
+`-m 1000` is NTLM, `-m 5600` is NetNTLMv2, `-m 7300` is IPMI2 RAKP HMAC-SHA1, `-m 3200` is bcrypt (`$2a$`, `$2b$` or `$2y$`), and `-m 1800` is SHA-512 crypt (`$6$`). Select a mode from the actual hash format. John can identify a supported `/etc/shadow` hash from its prefix. Use the matching `--show` command to display recovered values.
+
+Use Hashcat's `--username` only if the input file has `username:<hash>` on each
+line. A bare hash with `--username` produces a parse error. Do not pass the
+wordlist to `--show`.
 
 | Result | Next |
 | --- | --- |
 | Plaintext recovered | **AD-03** for one host, or **WIN-10** for a process switch. |
+| Linux account password recovered | Test it once with `su - <account>`; if the identity changes, return to **LNX-01**. An application password may not be reused by the local account. |
 | Not in rockyou | Record it; **PAUSE-COVERAGE** or a selected rule set. |
-
-`--show` lists recovered values; delete the hash file when done.
 | Wrong mode | **hashid** output again; do not try every mode. |
 | NTLM used directly | Pass-the-hash at **AD-03** with `-H`. |
+
+Delete the local hash file when done.
 
 ## PASS-03. Can one observed service account be guessed from a short list?
 
@@ -6267,16 +6285,15 @@ ls -la -- .
 If none is known, use LNX-08 or return to one process/service lead at LNX-06.
 Do not invent an application directory to run this template.
 
-Read one relevant regular config, backup or history file after LNX-04's
+List an observed configuration subdirectory with `ls -la --` as well; hidden
+PHP account files may not match common config filename patterns. Read one
+relevant regular text config, backup or history file after LNX-04's
 permissions/symlink check. A denied directory listing does not settle whether an
-exact file named by a service or application is readable. The subshell makes
-the reader's exit visible even though the output passes through `cat -v`:
+exact file named by a service or application is readable. This bounded read
+works in `/bin/sh` and reports the reader's exit status:
 
 ```bash
-(
-  set -o pipefail
-  head -c 8192 -- '<absolute-observed-relevant-file>' | cat -v
-)
+head -c 8192 -- '<absolute-observed-relevant-file>'
 printf 'Read exit: %s\n' "$?"
 ```
 
@@ -6286,13 +6303,10 @@ If local mail is a justified observed lead, inspect only its known account file:
 stat -- '<absolute-observed-local-mail-file>'
 ```
 
-Only if that exact file check succeeds, run its bounded read:
+Only if that exact file check succeeds, run its bounded text read:
 
 ```bash
-(
-  set -o pipefail
-  head -c 8192 -- '<absolute-observed-local-mail-file>' | cat -v
-)
+head -c 8192 -- '<absolute-observed-local-mail-file>'
 printf 'Read exit: %s\n' "$?"
 ```
 
@@ -6303,6 +6317,7 @@ another account's mailbox or copy sensitive output into shared checklist files.
 | Result                                                                   | Next action                                                                                                                            |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Exact application/database relationship or supplied credential candidate | Record file/path/source privately. **DB-01**, **SSH-01** or the matching service decision only when that identity's use is authorized. |
+| Password hash in an observed application account file                     | Record its account and source privately; **PASS-02** for offline identification and cracking. A recovered application password is not proof of local account reuse. |
 | Observed hostname                                                        | **DNS-01**, not automatic contact with every configured host.                                                                          |
 | Local endpoint                                                           | **LNX-08**, retain bound address and scope.                                                                                            |
 | Writable path referenced by privileged consumer                          | **LNX-06**, then **LNX-09**.                                                                                                           |

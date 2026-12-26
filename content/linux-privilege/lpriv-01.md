@@ -21,7 +21,7 @@ Group records use `name:password-placeholder:GID:members`; `id` remains the reli
 
 **Look for:** an unexpected account or host, useful groups, an unrestricted or executable-specific sudo rule, and files already present in the current home.
 
-**If found:** keep the complete sudo rule and go to [LPRIV-03](./lpriv-03). Docker or LXD membership goes to [LPRIV-11](./lpriv-11). A new identity returns here before any other action.
+**If found:** keep the complete sudo rule and go to [LPRIV-03](./lpriv-03). Docker or LXD membership goes to [LPRIV-11](./lpriv-11). If `id` shows `disk`, go to [LPRIV-20](./lpriv-20.md) to check the exact block-device boundary. A new identity returns here before any other action.
 
 ## Confirm the operating-system boundary
 
